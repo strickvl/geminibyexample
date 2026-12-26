@@ -3,29 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Extract structured data from a PDF - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <title>Structured Data Extraction from PDFs - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,267 +210,228 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">PDFs and other data types</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Documents &amp; Managed RAG</a>
                     </div>
-                    <h1 style="margin: 0; margin-bottom: 10px;">Extract structured data from a PDF</h1>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Structured Data Extraction from PDFs</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">import os
-import requests
-import json
-import re
-from pydantic import BaseModel, Field
-from typing import List, Union
+                    <pre id="all-python-code" style="display: none;">import base64
+
+import httpx
 from google import genai
-from google.genai import types
-class Item(BaseModel):
+from pydantic import BaseModel
+
+
+# Define clean Pydantic models for the invoice schema
+class LineItem(BaseModel):
     name: str
-    price_per_kg: Union[float, str] = Field(..., alias=&quot;price/kg&quot;)
-    quantity_kg: Union[float, int] = Field(..., alias=&quot;quantity (kg)&quot;)
+    unit_price: float
+    quantity_kg: float
 
 
-class InvoiceContents(BaseModel):
+class Invoice(BaseModel):
     sender: str
     recipient: str
     address: str
-    full_total: Union[float, str]
-    subtotal: Union[float, str]
-    gst_value: Union[float, str] = Field(..., alias=&quot;GST&quot;)
-    items: List[Item]
+    subtotal: float
+    gst: float
+    total: float
+    items: list[LineItem]
+
+
+# Download a sample PDF invoice and base64-encode it for inline input
 pdf_url = &quot;https://www.princexml.com/samples/invoice/invoicesample.pdf&quot;
-response = requests.get(pdf_url)
-response.raise_for_status()  # Ensure the download was successful
-pdf_data = response.content
-client = genai.Client(api_key=os.environ.get(&quot;GEMINI_API_KEY&quot;, &quot;YOUR_API_KEY&quot;))
-model = &quot;gemini-2.5-pro-preview-03-25&quot;
-prompt_text = (
-    &quot;Extract the following information from the invoice: &quot;
-    &quot;sender, recipient, address, full_total, subtotal, GST, &quot;
-    &quot;and a list of items (name, price/kg, quantity (kg)).&quot;
-)
-response = client.models.generate_content(
-    model=model,
-    contents=[
-        types.Part.from_bytes(data=pdf_data, mime_type=&quot;application/pdf&quot;),
-        prompt_text,
+response = httpx.get(pdf_url)
+response.raise_for_status()
+pdf_b64 = base64.b64encode(response.content).decode(&quot;utf-8&quot;)
+
+# Initialize the client using your GEMINI_API_KEY environment variable
+client = genai.Client()
+
+# Enforce the Pydantic JSON Schema directly via response_format—no regex parsing needed
+interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {&quot;type&quot;: &quot;document&quot;, &quot;data&quot;: pdf_b64, &quot;mime_type&quot;: &quot;application/pdf&quot;},
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Extract the invoice header, totals, and line items with numeric prices.&quot;,
+        },
     ],
-    config=genai.types.GenerateContentConfig(temperature=0.0),
+    response_format={
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;mime_type&quot;: &quot;application/json&quot;,
+        &quot;schema&quot;: Invoice.model_json_schema(),
+    },
 )
-response_text = response.text
-json_match = re.search(r&quot;```(?:json)?\n(.*?)```&quot;, response_text, re.DOTALL)
-if json_match:
-    json_str = json_match.group(1).strip()
-else:
-    json_str = response_text.strip()
-invoice_data = json.loads(json_str)
-invoice = InvoiceContents(**invoice_data)
-print(invoice.model_dump_json(indent=2))
-</div>
-                </div>            </div>
+
+# Validate the JSON output directly into the Pydantic model
+invoice = Invoice.model_validate_json(interaction.output_text)
+print(invoice.model_dump_json(indent=2))</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates how to extract structured data from a PDF invoice using the Gemini API and Pydantic.
+                Extract schema-enforced JSON directly from a PDF invoice using Pydantic and the Interactions API.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import necessary libraries. You'll need Pydantic for this one.</div>
-
+                    <div style="font-size: 0.9em; color: #555;"></div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">import os
-import requests
-import json
-import re
-from pydantic import BaseModel, Field
-from typing import List, Union
+                    <pre><code class="language-python">import base64
+
+import httpx
 from google import genai
-from google.genai import types</code></pre>
+from pydantic import BaseModel</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Define Pydantic models for structured data</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Define clean Pydantic models for the invoice schema</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">class Item(BaseModel):
+                    <pre><code class="language-python">class LineItem(BaseModel):
     name: str
-    price_per_kg: Union[float, str] = Field(..., alias=&quot;price/kg&quot;)
-    quantity_kg: Union[float, int] = Field(..., alias=&quot;quantity (kg)&quot;)
+    unit_price: float
+    quantity_kg: float
 
 
-class InvoiceContents(BaseModel):
+class Invoice(BaseModel):
     sender: str
     recipient: str
     address: str
-    full_total: Union[float, str]
-    subtotal: Union[float, str]
-    gst_value: Union[float, str] = Field(..., alias=&quot;GST&quot;)
-    items: List[Item]</code></pre>
+    subtotal: float
+    gst: float
+    total: float
+    items: list[LineItem]</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Load the PDF invoice inline from a URL.
-For PDFs larger than 20MB, you'll need to use the Files API for uploading</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Download a sample PDF invoice and base64-encode it for inline input</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">pdf_url = &quot;https://www.princexml.com/samples/invoice/invoicesample.pdf&quot;
-response = requests.get(pdf_url)
-response.raise_for_status()  # Ensure the download was successful
-pdf_data = response.content</code></pre>
+response = httpx.get(pdf_url)
+response.raise_for_status()
+pdf_b64 = base64.b64encode(response.content).decode(&quot;utf-8&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Initialize the Gemini client with your API key</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=os.environ.get(&quot;GEMINI_API_KEY&quot;, &quot;YOUR_API_KEY&quot;))</code></pre>
+                    <pre><code class="language-python">client = genai.Client()</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Configure the model for structured output.
-Specify the prompt text.</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Enforce the Pydantic JSON Schema directly via response_format—no regex parsing needed</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">model = &quot;gemini-2.5-pro-preview-03-25&quot;
-prompt_text = (
-    &quot;Extract the following information from the invoice: &quot;
-    &quot;sender, recipient, address, full_total, subtotal, GST, &quot;
-    &quot;and a list of items (name, price/kg, quantity (kg)).&quot;
-)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Call the Gemini API to extract structured data from the PDF</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">response = client.models.generate_content(
-    model=model,
-    contents=[
-        types.Part.from_bytes(data=pdf_data, mime_type=&quot;application/pdf&quot;),
-        prompt_text,
+                    <pre><code class="language-python">interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {&quot;type&quot;: &quot;document&quot;, &quot;data&quot;: pdf_b64, &quot;mime_type&quot;: &quot;application/pdf&quot;},
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Extract the invoice header, totals, and line items with numeric prices.&quot;,
+        },
     ],
-    config=genai.types.GenerateContentConfig(temperature=0.0),
+    response_format={
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;mime_type&quot;: &quot;application/json&quot;,
+        &quot;schema&quot;: Invoice.model_json_schema(),
+    },
 )</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Extract JSON from response text which might be formatted as a markdown code block.
-Check if the response is a markdown code block and extract the JSON content.</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Validate the JSON output directly into the Pydantic model</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">response_text = response.text
-json_match = re.search(r&quot;```(?:json)?\n(.*?)```&quot;, response_text, re.DOTALL)
-if json_match:
-    json_str = json_match.group(1).strip()
-else:
-    json_str = response_text.strip()</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Parse the JSON response into the Pydantic model</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">invoice_data = json.loads(json_str)
-invoice = InvoiceContents(**invoice_data)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print the extracted data as a JSON string</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">print(invoice.model_dump_json(indent=2))</code></pre>
+                    <pre><code class="language-python">invoice = Invoice.model_validate_json(interaction.output_text)
+print(invoice.model_dump_json(indent=2))</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Install the Google Generative AI library and Pydantic
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK, httpx, and Pydantic
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai pydantic requests</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai httpx pydantic</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the script
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python structured-data-extraction.py</span></span>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run structured-data-extraction.py</span></span>
 {
   &quot;sender&quot;: &quot;SUNNY FARM&quot;,
   &quot;recipient&quot;: &quot;Denny Gunawan&quot;,
-  &quot;address&quot;: &quot;221 Queen St\nMelbourne VIC 3000&quot;,
-  &quot;full_total&quot;: &quot;$39.60&quot;,
-  &quot;subtotal&quot;: &quot;$36.00&quot;,
-  &quot;gst_value&quot;: &quot;$3.60&quot;,
+  &quot;address&quot;: &quot;221 Queen St, Melbourne VIC 3000&quot;,
+  &quot;subtotal&quot;: 36.0,
+  &quot;gst&quot;: 3.6,
+  &quot;total&quot;: 39.6,
   &quot;items&quot;: [
     {
       &quot;name&quot;: &quot;Apple&quot;,
-      &quot;price_per_kg&quot;: &quot;$5.00&quot;,
-      &quot;quantity_kg&quot;: 1
+      &quot;unit_price&quot;: 5.0,
+      &quot;quantity_kg&quot;: 1.0
     },
     {
       &quot;name&quot;: &quot;Orange&quot;,
-      &quot;price_per_kg&quot;: &quot;$1.99&quot;,
-      &quot;quantity_kg&quot;: 2
+      &quot;unit_price&quot;: 1.99,
+      &quot;quantity_kg&quot;: 2.0
     },
     {
       &quot;name&quot;: &quot;Watermelon&quot;,
-      &quot;price_per_kg&quot;: &quot;$1.69&quot;,
-      &quot;quantity_kg&quot;: 3
+      &quot;unit_price&quot;: 1.69,
+      &quot;quantity_kg&quot;: 3.0
     },
     {
       &quot;name&quot;: &quot;Mango&quot;,
-      &quot;price_per_kg&quot;: &quot;$9.56&quot;,
-      &quot;quantity_kg&quot;: 2
+      &quot;unit_price&quot;: 9.56,
+      &quot;quantity_kg&quot;: 2.0
     },
     {
       &quot;name&quot;: &quot;Peach&quot;,
-      &quot;price_per_kg&quot;: &quot;$2.99&quot;,
-      &quot;quantity_kg&quot;: 1
+      &quot;unit_price&quot;: 2.99,
+      &quot;quantity_kg&quot;: 1.0
     }
   ]
 }</code></pre>
@@ -469,55 +440,48 @@ invoice = InvoiceContents(**invoice_data)</code></pre>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/document-processing"
-                         target="_blank">Gemini docs link 1</a></li>
-                <li><a href="https://ai.google.dev/gemini-api/docs/structured-output?lang=python"
-                         target="_blank">Gemini docs link 2</a></li>
+                <li><a href="https://aistudio.google.com/docs/document-processing" target="_blank" rel="noopener noreferrer">Gemini API Docs: Document Processing</a></li>
+                <li><a href="https://aistudio.google.com/docs/structured-output" target="_blank" rel="noopener noreferrer">Gemini API Docs: Structured Output</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../017-content-translation/">Translate documents</a>
+                    <span>← Previous:</span> <a href="../016-pdf-csv-analysis/">PDF &amp; Office Document Analysis</a>
                 </p>
                 <p class="next">
-                    <span>Next:</span> <a href="../019-reasoning-models/">Reasoning models</a> →
+                    <span>Next:</span> <a href="../036-file-search-rag/">Managed RAG with File Search</a> →
                 </p>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -525,12 +489,10 @@ invoice = InvoiceContents(**invoice_data)</code></pre>
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -538,52 +500,40 @@ invoice = InvoiceContents(**invoice_data)</code></pre>
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

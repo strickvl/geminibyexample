@@ -3,29 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDF and CSV data analysis and summarization - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <title>PDF &amp; Office Document Analysis - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,287 +210,264 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">PDFs and other data types</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Documents &amp; Managed RAG</a>
                     </div>
-                    <h1 style="margin: 0; margin-bottom: 10px;">PDF and CSV data analysis and summarization</h1>
+                    <h1 style="margin: 0; margin-bottom: 10px;">PDF &amp; Office Document Analysis</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">from google import genai
-from google.genai import types
+                    <pre id="all-python-code" style="display: none;">import base64
+
 import httpx
-import os
-client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))
+from google import genai
+
+# Initialize the client using your GEMINI_API_KEY environment variable
+client = genai.Client()
+
+# Part 1: PDF analysis with page slicing and explicit content layers.
+# Download a sample invoice PDF and encode it inline.
 pdf_url = &quot;https://www.princexml.com/samples/invoice/invoicesample.pdf&quot;
-pdf_data = httpx.get(pdf_url).content
-pdf_prompt = (
-    &quot;Identify the main companies or entities mentioned in this invoice. &quot;
-    &quot;Summarize the data.&quot;
-)
-pdf_response = client.models.generate_content(
-    model=&quot;gemini-2.0-flash&quot;,
-    contents=[
-        types.Part.from_bytes(data=pdf_data, mime_type=&quot;application/pdf&quot;),
-        pdf_prompt,
+response = httpx.get(pdf_url)
+response.raise_for_status()
+pdf_b64 = base64.b64encode(response.content).decode(&quot;utf-8&quot;)
+
+pdf_interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;document&quot;,
+            &quot;data&quot;: pdf_b64,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;processing&quot;: {
+                &quot;type&quot;: &quot;static&quot;,
+                &quot;page_options&quot;: {
+                    &quot;start_page&quot;: 1,
+                    &quot;end_page&quot;: 3,
+                    &quot;content_layers&quot;: [&quot;page_image&quot;, &quot;page_text&quot;],
+                },
+            },
+        },
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Identify the main vendor, recipient, and total amount on this invoice.&quot;,
+        },
     ],
 )
-print(&quot;PDF Analysis Result:\n&quot;, pdf_response.text)
-csv_url = &quot;https://gist.githubusercontent.com/suellenstringer-hye/f2231b3383538bcb1a5b051c7908f5b7/raw/0f4e0733a434733cda8e749bbbf33a93c2b5bbde/test.csv&quot;
-csv_data = httpx.get(csv_url).content
-csv_prompt = &quot;Analyze this data and tell me about the contents. Summarize the data.&quot;
-csv_response = client.models.generate_content(
-    model=&quot;gemini-2.0-flash&quot;,
-    contents=[
-        types.Part.from_bytes(
-            data=csv_data,
-            mime_type=&quot;text/csv&quot;,
-        ),
-        csv_prompt,
+print(&quot;PDF Analysis:\n&quot;, pdf_interaction.output_text)
+
+# Part 2: Native Excel (.xlsx) analysis via the Files API.
+# Inspect a specific sheet, cell range, and both evaluated values and underlying formulas.
+sheet_file = client.files.upload(file=&quot;budget.xlsx&quot;)
+
+sheet_interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;document&quot;,
+            &quot;uri&quot;: sheet_file.uri,
+            &quot;mime_type&quot;: sheet_file.mime_type,
+            &quot;processing&quot;: {
+                &quot;type&quot;: &quot;static&quot;,
+                &quot;spreadsheet_options&quot;: {
+                    &quot;sheet_index&quot;: 1,
+                    &quot;visible_cells&quot;: &quot;A1:F30&quot;,
+                    &quot;content_layers&quot;: [&quot;data&quot;, &quot;formulas&quot;],
+                },
+            },
+        },
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Summarize the budget totals and flag any broken or inconsistent formulas.&quot;,
+        },
     ],
 )
-print(&quot;\nCSV Analysis Result:\n&quot;, csv_response.text)
-</div>
-                </div>            </div>
+print(&quot;\nSpreadsheet Analysis:\n&quot;, sheet_interaction.output_text)</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates how to use the Gemini API to analyze data from PDF and CSV files.
+                Analyze PDFs with page slicing and content layers, and inspect native Excel spreadsheets with cell ranges and formulas.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import necessary libraries</div>
-
+                    <div style="font-size: 0.9em; color: #555;"></div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">from google import genai
-from google.genai import types
+                    <pre><code class="language-python">import base64
+
 import httpx
-import os</code></pre>
+from google import genai</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Initialize the Gemini client with your API key</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))</code></pre>
+                    <pre><code class="language-python">client = genai.Client()</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>We start with the PDF analysis.
-Download the PDF file</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Part 1: PDF analysis with page slicing and explicit content layers.<br>Download a sample invoice PDF and encode it inline.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">pdf_url = &quot;https://www.princexml.com/samples/invoice/invoicesample.pdf&quot;
-pdf_data = httpx.get(pdf_url).content</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Prompt to extract main players from the PDF</div>
+response = httpx.get(pdf_url)
+response.raise_for_status()
+pdf_b64 = base64.b64encode(response.content).decode(&quot;utf-8&quot;)
 
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">pdf_prompt = (
-    &quot;Identify the main companies or entities mentioned in this invoice. &quot;
-    &quot;Summarize the data.&quot;
-)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Generate content with the PDF and the prompt</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">pdf_response = client.models.generate_content(
-    model=&quot;gemini-2.0-flash&quot;,
-    contents=[
-        types.Part.from_bytes(data=pdf_data, mime_type=&quot;application/pdf&quot;),
-        pdf_prompt,
+pdf_interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;document&quot;,
+            &quot;data&quot;: pdf_b64,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;processing&quot;: {
+                &quot;type&quot;: &quot;static&quot;,
+                &quot;page_options&quot;: {
+                    &quot;start_page&quot;: 1,
+                    &quot;end_page&quot;: 3,
+                    &quot;content_layers&quot;: [&quot;page_image&quot;, &quot;page_text&quot;],
+                },
+            },
+        },
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Identify the main vendor, recipient, and total amount on this invoice.&quot;,
+        },
     ],
-)</code></pre>
+)
+print(&quot;PDF Analysis:\n&quot;, pdf_interaction.output_text)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print the PDF analysis result</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Part 2: Native Excel (.xlsx) analysis via the Files API.<br>Inspect a specific sheet, cell range, and both evaluated values and underlying formulas.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">print(&quot;PDF Analysis Result:\n&quot;, pdf_response.text)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Moving on to the CSV analysis now. You'll note that the process is very
-similar.
-You can also pass in code files, XML, RTF, Markdown, and more.
-We download the CSV file here.</div>
+                    <pre><code class="language-python">sheet_file = client.files.upload(file=&quot;budget.xlsx&quot;)
 
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">csv_url = &quot;https://gist.githubusercontent.com/suellenstringer-hye/f2231b3383538bcb1a5b051c7908f5b7/raw/0f4e0733a434733cda8e749bbbf33a93c2b5bbde/test.csv&quot;
-csv_data = httpx.get(csv_url).content</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Prompt to analyze the CSV data</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">csv_prompt = &quot;Analyze this data and tell me about the contents. Summarize the data.&quot;</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Generate content with the CSV data and the prompt</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">csv_response = client.models.generate_content(
-    model=&quot;gemini-2.0-flash&quot;,
-    contents=[
-        types.Part.from_bytes(
-            data=csv_data,
-            mime_type=&quot;text/csv&quot;,
-        ),
-        csv_prompt,
+sheet_interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;document&quot;,
+            &quot;uri&quot;: sheet_file.uri,
+            &quot;mime_type&quot;: sheet_file.mime_type,
+            &quot;processing&quot;: {
+                &quot;type&quot;: &quot;static&quot;,
+                &quot;spreadsheet_options&quot;: {
+                    &quot;sheet_index&quot;: 1,
+                    &quot;visible_cells&quot;: &quot;A1:F30&quot;,
+                    &quot;content_layers&quot;: [&quot;data&quot;, &quot;formulas&quot;],
+                },
+            },
+        },
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Summarize the budget totals and flag any broken or inconsistent formulas.&quot;,
+        },
     ],
-)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print the CSV analysis result</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">print(&quot;\nCSV Analysis Result:\n&quot;, csv_response.text)</code></pre>
+)
+print(&quot;\nSpreadsheet Analysis:\n&quot;, sheet_interaction.output_text)</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    First, install the Google Generative AI library and httpx (for downloading files)
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK and httpx for downloading the sample PDF
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai httpx pandas</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai httpx</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the script (requires a local budget.xlsx file for Part 2)
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python pdf_csv_analysis.py</span></span>
-PDF Analysis Result:
- The main company mentioned in the invoice is Sunny Farm.
-CSV Analysis Result:
- Okay, I&#x27;ve analyzed the provided data. Here&#x27;s a summary of its contents:
-**Data Format:**
-*   The data appears to be in CSV (Comma Separated Values) format.
-*   The first line is a header row defining the fields.
-*   Each subsequent line represents a record containing information about a person.
-**Fields Present:**
-The data includes the following fields for each person:
-1.  **first\_name:** The person&#x27;s first name.
-2.  **last\_name:** The person&#x27;s last name.
-3.  **company\_name:** The name of the company they are associated with.
-4.  **address:** The street address.
-5.  **city:** The city.
-6.  **county:** The county.
-7.  **state:** The state.
-8.  **zip:** The zip code.
-9.  **phone1:** The primary phone number.
-10. **phone2:** A secondary phone number.
-11. **email:** The email address.
-12. **web:** The website address (presumably for the associated company).</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run pdf-csv-analysis.py</span></span>
+PDF Analysis:
+ - **Vendor:** Sunny Farm
+- **Recipient:** Denny Gunawan (221 Queen St, Melbourne VIC 3000)
+- **Total Amount:** $39.60 ($36.00 subtotal plus $3.60 GST)
+
+Spreadsheet Analysis:
+ - **Q1–Q4 Planned Budget:** $148,500 across 6 departments (Sheet 1, A1:F30).
+- **Formula check:** Cell `F18` sums `B18:D18` instead of `B18:E18`, omitting Q4 spend for Infrastructure.</code></pre>
                 </div>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/document-processing?lang=python"
-                         target="_blank">Gemini docs link 1</a></li>
-                <li><a href="https://ai.google.dev/gemini-api/docs/document-processing?lang=rest"
-                         target="_blank">Gemini docs link 2</a></li>
+                <li><a href="https://aistudio.google.com/docs/document-processing" target="_blank" rel="noopener noreferrer">Gemini API Docs: Document Processing</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../015-youtube-video-summarization/">YouTube video summarization</a>
+                    <span>← Previous:</span> <a href="../043-video-generation-editing/">Video generation and editing</a>
                 </p>
                 <p class="next">
-                    <span>Next:</span> <a href="../017-content-translation/">Translate documents</a> →
+                    <span>Next:</span> <a href="../018-structured-data-extraction/">Structured Data Extraction from PDFs</a> →
                 </p>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -488,12 +475,10 @@ The data includes the following fields for each person:
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -501,52 +486,40 @@ The data includes the following fields for each person:
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

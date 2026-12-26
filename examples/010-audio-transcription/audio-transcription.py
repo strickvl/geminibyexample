@@ -1,39 +1,40 @@
-# Audio transcription
-# This example demonstrates how to transcribe an audio file by providing the audio data inline with the request.
+# Audio Transcription
+# Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated gemini-transcribe-1 model.
 
-# Import the necessary modules
 from google import genai
-from google.genai import types
-import requests
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key="YOUR_API_KEY")
+# gemini-transcribe-1 currently requires the v1beta API version
+client = genai.Client(http_options={"api_version": "v1beta"})
 
-# Define a descriptive User-Agent following Wikimedia's policy
-user_agent = "GeminiByExample/1.0 (https://github.com/strickvl/geminibyexample; contact@example.org) python-requests/2.0"
+# Upload a local audio file with the Files API
+audio_file = client.files.upload(file="meeting.mp3")
 
-# Download the audio file from the URL
-url = "https://upload.wikimedia.org/wikipedia/commons/1/1f/%22DayBreak%22_with_Jay_Young_on_the_USA_Radio_Network.ogg"
-headers = {"User-Agent": user_agent}
-response = requests.get(url, headers=headers)
-response.raise_for_status()  # Raise an exception for bad status codes
-
-# Read the audio file as bytes
-# Note: If your audio file is larger than 20MB, you should use the File API to upload the file first.
-# The File API allows you to upload larger files and then reference them in your requests.
-audio_bytes = response.content
-
-# Call the API to generate a transcription of the audio clip
-response = client.models.generate_content(
-    model="gemini-2.0-flash",
-    contents=[
-        "Transcribe this audio clip",
-        types.Part.from_bytes(
-            data=audio_bytes,
-            mime_type="audio/ogg",
-        ),
-    ],
+# Run verbatim transcription with speaker labels, word timestamps, and domain vocabulary
+response = client.interactions.create(
+    model="gemini-transcribe-1",
+    input=[{"type": "audio", "uri": audio_file.uri, "mime_type": audio_file.mime_type}],
+    generation_config={
+        "transcription_config": {
+            "language_codes": ["en-US"],
+            "custom_vocabulary": ["Gemini", "Interactions API"],
+            "mode": {
+                "type": "verbatim",
+                "diarization_mode": "speaker",
+                "timestamp_granularities": ["word"],
+            },
+        }
+    },
 )
 
-# Print the transcribed text
-print(response.text)
+# Print the full transcript
+print("Transcript:\n", response.output_text)
+
+# Inspect word-level speaker and timestamp annotations from the model output
+print("\nWord timestamps:")
+for step in response.steps or []:
+    if step.type != "model_output":
+        continue
+    for content in step.content or []:
+        for ann in getattr(content, "annotations", None) or []:
+            if ann.type == "word_info":
+                print(f"[{ann.start_offset} - {ann.end_offset}] {ann.speaker}: {ann.text}")

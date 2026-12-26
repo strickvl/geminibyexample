@@ -1,40 +1,46 @@
-# Edit an image
-# This example demonstrates how to edit an existing image of a cat to add a hat using the Gemini API.
+# Editing images
+# Edit an existing image and apply multi-turn follow-up refinements with Nano Banana 3.
 
-# Import necessary libraries. Make sure Pillow is installed!
+# Import standard library helpers, httpx, and the Google GenAI SDK.
+import base64
+from pathlib import Path
+
+import httpx
 from google import genai
-from google.genai import types
-from PIL import Image
-import requests
-from io import BytesIO
-import os
 
-# Set your Gemini API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
 
-# Download the cat image from cataas.com
-image_url = "https://cataas.com/cat"
-response = requests.get(image_url)
-cat_image = Image.open(BytesIO(response.content))
+# Download a cat image to edit and base64-encode its bytes.
+resp = httpx.get("https://cataas.com/cat", follow_redirects=True)
+resp.raise_for_status()
+mime_type = resp.headers.get("content-type", "image/jpeg").split(";")[0]
+image_b64 = base64.b64encode(resp.content).decode("utf-8")
 
-# Prepare a prompt.
-text_prompt = "Please add a stylish top hat to this cat."
-
-# Generate content with the Gemini API
-model = "gemini-2.0-flash-exp-image-generation"
-response = client.models.generate_content(
-    model=model,
-    contents=[text_prompt, cat_image],
-    config=types.GenerateContentConfig(response_modalities=["Text", "Image"]),
+# Edit the uploaded image directly by pairing the image block with an editing instruction.
+interaction = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input=[
+        {"type": "image", "data": image_b64, "mime_type": mime_type},
+        {"type": "text", "text": "Add a small red wizard hat on the cat."},
+    ],
+    response_format={"type": "image", "mime_type": "image/png"},
 )
 
-# Process the response. Retry if you get a 500 error.
-for part in response.candidates[0].content.parts:
-    if part.text is not None:
-        print(part.text)
-    elif part.inline_data is not None:
-        print(f"Received {part.inline_data.mime_type} data")
-        # The data is provided as raw bytes, not base64-encoded
-        image = Image.open(BytesIO(part.inline_data.data))
-        image.save("cat_with_hat.png")
-        print("\nImage saved as cat_with_hat.png")
+# Save the first edited image.
+first_edit = Path("cat_with_hat.png")
+first_edit.write_bytes(base64.b64decode(interaction.output_image.data))
+print(f"Saved first edit to {first_edit}")
+
+# Refine the edited image in a second turn by chaining previous_interaction_id.
+follow_up = client.interactions.create(
+    model="gemini-nano-banana-3",
+    previous_interaction_id=interaction.id,
+    input="Now add a cozy starry night background behind the cat.",
+    response_format={"type": "image", "mime_type": "image/png"},
+)
+
+# Save the multi-turn refined image.
+final_edit = Path("cat_with_hat_night.png")
+final_edit.write_bytes(base64.b64decode(follow_up.output_image.data))
+print(f"Saved follow-up edit to {final_edit}")

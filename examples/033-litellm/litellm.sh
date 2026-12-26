@@ -1,7 +1,8 @@
-# First, install the LiteLLM and Pydantic libraries
-$ pip install litellm pydantic
+# Install LiteLLM and Pydantic
+$ uv pip install litellm pydantic
 
-# Then run the program with Python
-$ python litellm.py
-I am a large language model, trained by Google. I don't have a name in the traditional sense. You can just call me by what I am!
-{'good_response': False, 'response': "I am a large language model, I don't have a name."}
+# Set GEMINI_API_KEY in your environment, then run the script
+$ export GEMINI_API_KEY="<your-gemini-api-key>"
+$ uv run litellm-example.py
+Siamese cats have temperature-sensitive fur: cooler parts of their body like their ears, paws, and tail grow darker than their warmer torso.
+{'topic': 'Maine Coon cats', 'summary': 'One of the largest domestic cat breeds, known for shaggy coats, tufted ears, and a friendly temperament.', 'fun_fact': 'Many Maine Coons are polydactyl, meaning they are born with extra toes that help them walk on snow.'}

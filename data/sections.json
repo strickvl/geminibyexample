@@ -2,96 +2,106 @@
   "sections": [
     {
       "id": "001-basic-text",
-      "title": "Text",
-      "description": "",
+      "title": "Text & Reasoning",
+      "description": "Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.",
       "order": 1,
       "examples": [
         "001-basic-generation",
         "002-streaming-text",
         "003-system-prompt",
+        "034-multi-turn-conversations",
+        "017-content-translation",
         "019-reasoning-models",
-        "020-structured-output"
+        "020-structured-output",
+        "035-background-execution-long-decode"
       ]
     },
     {
       "id": "002-basic-images",
       "title": "Images",
-      "description": "",
+      "description": "Image understanding, Nano Banana 3 generation, multi-turn editing, layers, masks, SVG output, bounding boxes, and segmentation.",
       "order": 2,
       "examples": [
         "004-image-q-a",
         "005-image-generation",
         "006-editing-images",
+        "044-advanced-image-editing",
         "007-bounding-boxes",
         "008-image-segmentation"
       ]
     },
     {
       "id": "003-basic-audio",
-      "title": "Audio",
-      "description": "",
+      "title": "Audio & Speech",
+      "description": "Audio understanding, dedicated transcription with diarization, native text-to-speech, and real-time voice with the Live API.",
       "order": 3,
       "examples": [
         "009-audio-q-a",
         "010-audio-transcription",
-        "011-audio-summarization"
+        "042-text-to-speech",
+        "045-live-api-realtime"
       ]
     },
     {
       "id": "004-basic-video",
       "title": "Video",
-      "description": "",
+      "description": "Video understanding with Auto/Agentic processing, transcription, YouTube summaries, and Omni 1.2 Flash video generation and editing.",
       "order": 4,
       "examples": [
         "012-video-q-a",
-        "013-video-summarization",
         "014-video-transcription",
-        "015-youtube-video-summarization"
+        "015-youtube-video-summarization",
+        "043-video-generation-editing"
       ]
     },
     {
       "id": "005-other-data-types",
-      "title": "PDFs and other data types",
-      "description": "",
+      "title": "Documents & Managed RAG",
+      "description": "PDF and Office document processing, page/spreadsheet slicing, typed JSON extraction, and File Search managed RAG.",
       "order": 5,
       "examples": [
         "016-pdf-csv-analysis",
-        "017-content-translation",
-        "018-structured-data-extraction"
+        "018-structured-data-extraction",
+        "036-file-search-rag"
       ]
     },
     {
       "id": "006-agentic",
-      "title": "Agentic behaviour",
-      "description": "",
+      "title": "Tools, Grounding & Agents",
+      "description": "Function calling, code execution, MCP, Google Search, URL Context, Google Maps, tool combinations, Decisions API, and Deep Research.",
       "order": 6,
       "examples": [
         "021-tool-use-function-calling",
         "022-code-execution",
         "023-mcp-model-context-protocol",
-        "024-grounded-responses"
+        "024-grounded-responses",
+        "037-url-context",
+        "038-google-maps-grounding",
+        "039-combining-tools-structured-output",
+        "040-decisions-api",
+        "041-deep-research-agent"
       ]
     },
     {
       "id": "007-tokens-context-windows",
-      "title": "Token counting & context windows",
-      "description": "",
+      "title": "Tokens, Models & Caching",
+      "description": "Inspecting model limits, counting text and multimodal tokens, and Gemini 4 implicit context caching.",
       "order": 7,
       "examples": [
         "025-model-context-windows",
         "026-token-counting",
-        "027-calculate-input-tokens",
         "028-context-caching"
       ]
     },
     {
       "id": "008-misc",
-      "title": "Miscellaneous",
-      "description": "",
+      "title": "Production & Ecosystem",
+      "description": "Retries and error handling, async requests, Batch API and Flex/Priority tiers, multimodal embeddings, safety settings, and LiteLLM.",
       "order": 8,
       "examples": [
         "029-rate-limits-retries",
         "030-async-requests",
+        "046-batch-and-service-tiers",
         "031-embeddings",
         "032-safety-filters",
         "033-litellm"

@@ -1,42 +1,38 @@
 # Structured output
-# This example shows how to generate structured data using a pydantic model to represent Cats with name, colour, and special ability.
+# Constrain Gemini to return valid JSON matching a Pydantic schema using response_format.
 
-# Import the Gemini API and pydantic
+# Import the Google GenAI SDK and Pydantic.
 from google import genai
 from pydantic import BaseModel
-import os
 
 
-# Define a Pydantic model for a Cat
+# Define the Pydantic schema for each cat and the top-level list wrapper.
 class Cat(BaseModel):
     name: str
     colour: str
     special_ability: str
 
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+class CatList(BaseModel):
+    cats: list[Cat]
 
-# Define the prompt. Note: It asks for 3 cats
-prompt = "Generate data for 3 cats, including their name, colour and special ability."
 
-# Call the API to generate content, specifying the response schema.
-# Note that it expects a `list` and not a `typing.List` object.
-# For some reason Gemini models are finicky about that.
-response = client.models.generate_content(
-    model="gemini-2.0-flash-lite",
-    contents=prompt,
-    config={
-        "response_mime_type": "application/json",
-        "response_schema": list[Cat],
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# Pass the JSON schema in response_format so the model outputs schema-valid JSON.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input="Generate data for 3 fictional cats with a name, colour, and special ability.",
+    response_format={
+        "type": "text",
+        "mime_type": "application/json",
+        "schema": CatList.model_json_schema(),
     },
 )
 
-# Parse the json response to a list of Cat objects
-my_cats: list[Cat] = response.parsed
+# Parse and validate the JSON response back into typed Pydantic objects.
+result = CatList.model_validate_json(interaction.output_text)
 
-# Print the generated cat data
-for cat in my_cats:
-    print(
-        f"Name: {cat.name}, Colour: {cat.colour}, Special Ability: {cat.special_ability}"
-    )
+for cat in result.cats:
+    print(f"Name: {cat.name}, Colour: {cat.colour}, Special Ability: {cat.special_ability}")

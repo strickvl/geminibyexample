@@ -1,10 +1,9 @@
-# First, install the Google Generative AI library
-$ pip install google-genai Pillow
+# Install the Google GenAI SDK
+$ uv pip install google-genai
 
-# Then run the program with Python
-$ python image-generation.py
-# Expected output (will vary based on the model):
-# (Text describing the cat wizard image from Gemini 2.0 Flash)
-# (Two image windows will open, displaying the generated cat astronaut images from Imagen 3)
-# Image saved as gemini-cat-wizard.png
-# (Two image windows will open, displaying the generated cat astronaut images from Imagen 3)
+# Set your API key
+$ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
+$ uv run image-generation.py
+Saved cat-wizard.png (1,482,910 bytes)

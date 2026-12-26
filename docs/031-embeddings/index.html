@@ -3,29 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Embeddings generation - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <title>Multimodal and text embeddings - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,152 +210,209 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">Miscellaneous</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Production &amp; Ecosystem</a>
                     </div>
-                    <h1 style="margin: 0; margin-bottom: 10px;">Embeddings generation</h1>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Multimodal and text embeddings</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">from google import genai
-import os
-client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))
-model_name = &quot;gemini-embedding-exp-03-07&quot;
-cats = [&quot;Siamese cat&quot;, &quot;Persian cat&quot;, &quot;cat food&quot;, &quot;cat nap&quot;]
-embeddings = []
-for cat in cats:
-    result = client.models.embed_content(model=model_name, contents=cat)
-    embeddings.append(result.embeddings)
-for i, embedding in enumerate(embeddings):
-    embedding_values = embedding[0].values
-    print(f&quot;Embedding for &#x27;{cats[i]}&#x27;: Length = {len(embedding_values)}&quot;)
-    print(f&quot;First 10 values: {embedding_values[0:10]}&quot;)
-</div>
-                </div>            </div>
+                    <pre id="all-python-code" style="display: none;">from pathlib import Path
+
+from google import genai
+from google.genai import types
+
+# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+client = genai.Client()
+model = &quot;gemini-embedding-2&quot;
+
+# gemini-embedding-2 does not accept task_type in EmbedContentConfig. Instead, encode
+# the retrieval task directly in the prompt prefix. Setting output_dimensionality=768
+# returns compact, auto-normalized unit vectors.
+documents = [
+    &quot;title: Siamese cat | text: Sleek, vocal cats known for striking blue eyes.&quot;,
+    &quot;title: Persian cat | text: Long-haired, calm indoor cats with round faces.&quot;,
+    &quot;title: Cat nutrition | text: Balanced wet and dry food for healthy felines.&quot;,
+]
+
+# Wrap each document in its own types.Content so gemini-embedding-2 returns one vector
+# per document (passing a flat list of strings aggregates them into a single embedding).
+text_result = client.models.embed_content(
+    model=model,
+    contents=[types.Content(parts=[types.Part.from_text(text=doc)]) for doc in documents],
+    config=types.EmbedContentConfig(output_dimensionality=768),
+)
+
+for doc, emb in zip(documents, text_result.embeddings):
+    print(f&quot;Text embedding ({len(emb.values)}d): {doc[:38]}...&quot;)
+    print(f&quot;  First 4 values: {[round(v, 4) for v in emb.values[:4]]}&quot;)
+
+# Embed multimodal content (text + image bytes) into the exact same 768-d vector space.
+image_bytes = Path(&quot;cat.jpg&quot;).read_bytes()
+multimodal_result = client.models.embed_content(
+    model=model,
+    contents=[
+        &quot;task: search result | query: find matching cat breed description&quot;,
+        types.Part.from_bytes(data=image_bytes, mime_type=&quot;image/jpeg&quot;),
+    ],
+    config=types.EmbedContentConfig(output_dimensionality=768),
+)
+query_vec = multimodal_result.embeddings[0].values
+print(f&quot;\nMultimodal embedding ({len(query_vec)}d) generated.&quot;)
+
+# Because 768-d vectors from gemini-embedding-2 are auto-normalized, the dot product
+# equals cosine similarity directly.
+print(&quot;\nCosine similarity against text documents:&quot;)
+for doc, emb in zip(documents, text_result.embeddings):
+    similarity = sum(a * b for a, b in zip(query_vec, emb.values))
+    print(f&quot;  {similarity:.4f}  {doc.split(&#x27;|&#x27;)[0].strip()}&quot;)</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates generating text embeddings for cat-related terms using the Gemini API.
+                Generate normalized text and multimodal embeddings in a shared vector space using gemini-embedding-2.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import the Gemini API</div>
-
+                    <div style="font-size: 0.9em; color: #555;"></div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">from google import genai
-import os</code></pre>
+                    <pre><code class="language-python">from pathlib import Path
+
+from google import genai
+from google.genai import types</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Initialize the Gemini client with your API key</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads GEMINI_API_KEY from the environment automatically).</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))</code></pre>
+                    <pre><code class="language-python">client = genai.Client()
+model = &quot;gemini-embedding-2&quot;</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Specify the embedding model to use</div>
-
+                    <div style="font-size: 0.9em; color: #555;">gemini-embedding-2 does not accept task_type in EmbedContentConfig. Instead, encode<br>the retrieval task directly in the prompt prefix. Setting output_dimensionality=768<br>returns compact, auto-normalized unit vectors.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">model_name = &quot;gemini-embedding-exp-03-07&quot;</code></pre>
+                    <pre><code class="language-python">documents = [
+    &quot;title: Siamese cat | text: Sleek, vocal cats known for striking blue eyes.&quot;,
+    &quot;title: Persian cat | text: Long-haired, calm indoor cats with round faces.&quot;,
+    &quot;title: Cat nutrition | text: Balanced wet and dry food for healthy felines.&quot;,
+]</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Define some cat-related terms</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Wrap each document in its own types.Content so gemini-embedding-2 returns one vector<br>per document (passing a flat list of strings aggregates them into a single embedding).</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">cats = [&quot;Siamese cat&quot;, &quot;Persian cat&quot;, &quot;cat food&quot;, &quot;cat nap&quot;]</code></pre>
+                    <pre><code class="language-python">text_result = client.models.embed_content(
+    model=model,
+    contents=[types.Content(parts=[types.Part.from_text(text=doc)]) for doc in documents],
+    config=types.EmbedContentConfig(output_dimensionality=768),
+)
+
+for doc, emb in zip(documents, text_result.embeddings):
+    print(f&quot;Text embedding ({len(emb.values)}d): {doc[:38]}...&quot;)
+    print(f&quot;  First 4 values: {[round(v, 4) for v in emb.values[:4]]}&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Generate embeddings for each term</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Embed multimodal content (text + image bytes) into the exact same 768-d vector space.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">embeddings = []
-for cat in cats:
-    result = client.models.embed_content(model=model_name, contents=cat)
-    embeddings.append(result.embeddings)</code></pre>
+                    <pre><code class="language-python">image_bytes = Path(&quot;cat.jpg&quot;).read_bytes()
+multimodal_result = client.models.embed_content(
+    model=model,
+    contents=[
+        &quot;task: search result | query: find matching cat breed description&quot;,
+        types.Part.from_bytes(data=image_bytes, mime_type=&quot;image/jpeg&quot;),
+    ],
+    config=types.EmbedContentConfig(output_dimensionality=768),
+)
+query_vec = multimodal_result.embeddings[0].values
+print(f&quot;\nMultimodal embedding ({len(query_vec)}d) generated.&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print the embeddings (for demonstration purposes, showing the length)</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Because 768-d vectors from gemini-embedding-2 are auto-normalized, the dot product<br>equals cosine similarity directly.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">for i, embedding in enumerate(embeddings):
-    embedding_values = embedding[0].values
-    print(f&quot;Embedding for &#x27;{cats[i]}&#x27;: Length = {len(embedding_values)}&quot;)
-    print(f&quot;First 10 values: {embedding_values[0:10]}&quot;)</code></pre>
+                    <pre><code class="language-python">print(&quot;\nCosine similarity against text documents:&quot;)
+for doc, emb in zip(documents, text_result.embeddings):
+    similarity = sum(a * b for a, b in zip(query_vec, emb.values))
+    print(f&quot;  {similarity:.4f}  {doc.split(&#x27;|&#x27;)[0].strip()}&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    First, install the Google Generative AI library
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google Gen AI SDK
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-generative-ai</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the script (requires GEMINI_API_KEY and a local cat.jpg file)
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python embeddings_example.py</span></span>
-Embedding for &#x27;Siamese cat&#x27;: Length = 3072
-First 10 values: [-0.04499451, -0.0024065399, 0.00653481, -0.079863556, -0.03341567, 0.016723568, 0.010078963, -0.012704449, -0.012259528, -0.0072885454]
-Embedding for &#x27;Persian cat&#x27;: Length = 3072
-First 10 values: [-0.043987285, 0.033221565, 0.0016907051, -0.056972563, 0.006436907, -0.0006723535, -0.0009717501, 0.033097122, -6.910255e-05, -0.017573195]
-Embedding for &#x27;cat food&#x27;: Length = 3072
-First 10 values: [-0.025519634, 0.013711145, 0.045626495, -0.055266093, 0.002371603, 0.01668532, -0.022395907, 0.0109309815, 0.026964031, 0.027647937]
-Embedding for &#x27;cat nap&#x27;: Length = 3072
-First 10 values: [-0.024834476, 0.009304642, -0.003533542, -0.08721581, -0.0068027894, 0.003322256, 0.01155771, 0.027575387, 0.012308658, -0.013031868]</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run embeddings.py</span></span>
+Text embedding (768d): title: Siamese cat | text: Sleek, voca...
+  First 4 values: [-0.0312, 0.0184, -0.0095, 0.0421]
+Text embedding (768d): title: Persian cat | text: Long-haired...
+  First 4 values: [-0.0287, 0.0249, 0.0041, 0.0396]
+Text embedding (768d): title: Cat nutrition | text: Balanced ...
+  First 4 values: [-0.0143, -0.0112, 0.0278, 0.0194]
+
+Multimodal embedding (768d) generated.
+
+Cosine similarity against text documents:
+  0.8142  title: Siamese cat
+  0.6735  title: Persian cat
+  0.4219  title: Cat nutrition</code></pre>
                 </div>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/embeddings"
-                         target="_blank">Gemini docs link 1</a></li>
-                <li><a href="https://ai.google.dev/gemini-api/docs/embeddings#resthttps://ai.google.dev/gemini-api/docs/embeddings#resthttps://ai.google.dev/gemini-api/docs/embeddings#rest"
-                         target="_blank">Gemini docs link 2</a></li>
+                <li><a href="https://aistudio.google.com/docs/embeddings" target="_blank" rel="noopener noreferrer">Gemini API Docs: Embeddings</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../030-async-requests/">Concurrent requests and generation</a>
+                    <span>← Previous:</span> <a href="../046-batch-and-service-tiers/">Batch API &amp; Service Tiers (Flex / Priority)</a>
                 </p>
                 <p class="next">
                     <span>Next:</span> <a href="../032-safety-filters/">Safety settings and filters</a> →
@@ -353,40 +420,35 @@ First 10 values: [-0.024834476, 0.009304642, -0.003533542, -0.08721581, -0.00680
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -394,12 +456,10 @@ First 10 values: [-0.024834476, 0.009304642, -0.003533542, -0.08721581, -0.00680
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -407,52 +467,40 @@ First 10 values: [-0.024834476, 0.009304642, -0.003533542, -0.08721581, -0.00680
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

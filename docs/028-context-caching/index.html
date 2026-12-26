@@ -4,28 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Context caching - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,277 +210,208 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">Token counting & context windows</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Tokens, Models &amp; Caching</a>
                     </div>
                     <h1 style="margin: 0; margin-bottom: 10px;">Context caching</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">from google import genai
-from google.genai.types import CreateCachedContentConfig, GenerateContentConfig
-import os
-import time
-import requests
-client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))
-model_id = &quot;gemini-1.5-flash-001&quot;
-response = requests.get(&quot;https://zenml.io/llms.txt&quot;)
-response.raise_for_status()  # Raise an exception for HTTP errors
-api_docs = response.text
-cache = client.caches.create(
-    model=model_id,
-    config=CreateCachedContentConfig(
-        display_name=&quot;ZenML LLMs.txt Documentation Cache&quot;,  # Used to identify the cache
-        system_instruction=(
-            &quot;You are a technical documentation expert. &quot;
-            &quot;Answer questions about the ZenML documentation provided. &quot;
-            &quot;Keep your answers concise and to the point.&quot;
-        ),
-        contents=[api_docs],
-        ttl=&quot;900s&quot;,  # Cache for 15 minutes
-    ),
-)
-print(f&quot;Cache created with name: {cache.name}&quot;)
-print(f&quot;Cached token count: {cache.usage_metadata.total_token_count}&quot;)
-print(f&quot;Cache expires at: {cache.expire_time}&quot;)
-queries = [
-    &quot;What are the recommended use cases for ZenML&#x27;s pipeline orchestration?&quot;,
-    &quot;How does ZenML integrate with cloud providers?&quot;,
-]
-for query in queries:
-    print(f&quot;\nQuery: {query}&quot;)
-response = client.models.generate_content(
-        model=model_id,
-        contents=query,
-        config=GenerateContentConfig(cached_content=cache.name),
-    )
-print(f&quot;Total tokens: {response.usage_metadata.total_token_count}&quot;)
-    print(f&quot;Cached tokens: {response.usage_metadata.cached_content_token_count}&quot;)
-    print(f&quot;Output tokens: {response.usage_metadata.candidates_token_count}&quot;)
-print(f&quot;Response: {response.text}...&quot;)
+                    <pre id="all-python-code" style="display: none;">from google import genai
 
-    time.sleep(1)  # Short delay between requests
-client.caches.delete(name=cache.name)
-</div>
-                </div>            </div>
+# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+client = genai.Client()
+
+# Gemini 4 uses implicit context caching automatically — explicit client.caches.create()
+# is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens
+# is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours
+# of encrypted SSD durability.
+
+# Upload a large document once via the Files API so we can reuse its URI across queries.
+manual = client.files.upload(file=&quot;manual.pdf&quot;)
+print(f&quot;Uploaded {manual.name} ({manual.mime_type})&quot;)
+
+# Keep the static system instruction and uploaded document identical and FIRST in every
+# request, placing each varying question LAST so the prefix stays cacheable.
+system_instruction = (
+    &quot;You are a technical documentation assistant. Answer questions concisely &quot;
+    &quot;using only the provided product manual.&quot;
+)
+
+questions = [
+    &quot;What are the safety precautions before first startup?&quot;,
+    &quot;How do I reset the device to factory defaults?&quot;,
+]
+
+try:
+    for index, question in enumerate(questions, start=1):
+        interaction = client.interactions.create(
+            model=&quot;gemini-helium&quot;,
+            system_instruction=system_instruction,
+            input=[
+                {
+                    &quot;type&quot;: &quot;document&quot;,
+                    &quot;uri&quot;: manual.uri,
+                    &quot;mime_type&quot;: &quot;application/pdf&quot;,
+                },
+                {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: question},
+            ],
+        )
+
+        # Compare total_cached_tokens across requests to observe the implicit cache hit.
+        usage = interaction.usage
+        cached = usage.total_cached_tokens if usage else 0
+        total_in = usage.total_input_tokens if usage else 0
+        print(f&quot;\nQuery {index}: {question}&quot;)
+        print(f&quot;  Input tokens:  {total_in:,} (cached: {cached:,})&quot;)
+        print(f&quot;  Answer: {interaction.output_text}&quot;)
+finally:
+    # Delete the uploaded file when you are finished querying it.
+    client.files.delete(name=manual.name)</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates how to use the Gemini API's context caching feature to
-efficiently query a large document multiple times without resending it with each request.
-This can reduce costs when repeatedly referencing the same content.
+                Reduce latency and input token costs on repeated queries over large documents using Gemini 4 implicit context caching.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Initialize the Gemini client with your API key</div>
-
+                    <div style="font-size: 0.9em; color: #555;"></div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))</code></pre>
+                    <pre><code class="language-python">from google import genai</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Specify a versioned model that supports context caching
-Note: Must use explicit version suffix (-001) for caching</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads GEMINI_API_KEY from the environment automatically).</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">model_id = &quot;gemini-1.5-flash-001&quot;</code></pre>
+                    <pre><code class="language-python">client = genai.Client()</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Load a large document (e.g., technical documentation).
-For this example, we assume the document is in markdown format.</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Gemini 4 uses implicit context caching automatically — explicit client.caches.create()<br>is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens<br>is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours<br>of encrypted SSD durability.<br><br>Upload a large document once via the Files API so we can reuse its URI across queries.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">response = requests.get(&quot;https://zenml.io/llms.txt&quot;)
-response.raise_for_status()  # Raise an exception for HTTP errors
-api_docs = response.text</code></pre>
+                    <pre><code class="language-python">manual = client.files.upload(file=&quot;manual.pdf&quot;)
+print(f&quot;Uploaded {manual.name} ({manual.mime_type})&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Create a cache with the document and system instructions</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Keep the static system instruction and uploaded document identical and FIRST in every<br>request, placing each varying question LAST so the prefix stays cacheable.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">cache = client.caches.create(
-    model=model_id,
-    config=CreateCachedContentConfig(
-        display_name=&quot;ZenML LLMs.txt Documentation Cache&quot;,  # Used to identify the cache
-        system_instruction=(
-            &quot;You are a technical documentation expert. &quot;
-            &quot;Answer questions about the ZenML documentation provided. &quot;
-            &quot;Keep your answers concise and to the point.&quot;
-        ),
-        contents=[api_docs],
-        ttl=&quot;900s&quot;,  # Cache for 15 minutes
-    ),
-)</code></pre>
+                    <pre><code class="language-python">system_instruction = (
+    &quot;You are a technical documentation assistant. Answer questions concisely &quot;
+    &quot;using only the provided product manual.&quot;
+)
+
+questions = [
+    &quot;What are the safety precautions before first startup?&quot;,
+    &quot;How do I reset the device to factory defaults?&quot;,
+]
+
+try:
+    for index, question in enumerate(questions, start=1):
+        interaction = client.interactions.create(
+            model=&quot;gemini-helium&quot;,
+            system_instruction=system_instruction,
+            input=[
+                {
+                    &quot;type&quot;: &quot;document&quot;,
+                    &quot;uri&quot;: manual.uri,
+                    &quot;mime_type&quot;: &quot;application/pdf&quot;,
+                },
+                {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: question},
+            ],
+        )</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Display cache information</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Compare total_cached_tokens across requests to observe the implicit cache hit.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">print(f&quot;Cache created with name: {cache.name}&quot;)
-print(f&quot;Cached token count: {cache.usage_metadata.total_token_count}&quot;)
-print(f&quot;Cache expires at: {cache.expire_time}&quot;)</code></pre>
+                    <pre><code class="language-python">        usage = interaction.usage
+        cached = usage.total_cached_tokens if usage else 0
+        total_in = usage.total_input_tokens if usage else 0
+        print(f&quot;\nQuery {index}: {question}&quot;)
+        print(f&quot;  Input tokens:  {total_in:,} (cached: {cached:,})&quot;)
+        print(f&quot;  Answer: {interaction.output_text}&quot;)
+finally:</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Define multiple queries to demonstrate reuse of cached content</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Delete the uploaded file when you are finished querying it.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">queries = [
-    &quot;What are the recommended use cases for ZenML&#x27;s pipeline orchestration?&quot;,
-    &quot;How does ZenML integrate with cloud providers?&quot;,
-]</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Run multiple queries using the same cached content</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">for query in queries:
-    print(f&quot;\nQuery: {query}&quot;)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Generate response using the cached content</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">response = client.models.generate_content(
-        model=model_id,
-        contents=query,
-        config=GenerateContentConfig(cached_content=cache.name),
-    )</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print token usage statistics to demonstrate savings</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">print(f&quot;Total tokens: {response.usage_metadata.total_token_count}&quot;)
-    print(f&quot;Cached tokens: {response.usage_metadata.cached_content_token_count}&quot;)
-    print(f&quot;Output tokens: {response.usage_metadata.candidates_token_count}&quot;)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print the response (truncated for brevity)</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">print(f&quot;Response: {response.text}...&quot;)
-
-    time.sleep(1)  # Short delay between requests</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>When done with the cache, you can delete it to free up resources</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">client.caches.delete(name=cache.name)</code></pre>
+                    <pre><code class="language-python">    client.files.delete(name=manual.name)</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Install the Google Generative AI library
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google Gen AI SDK
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Run the Python script
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the script (requires GEMINI_API_KEY and a local manual.pdf with 4,096+ tokens)
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python context-caching.py</span></span>
-Cache created with name: cachedContents/n8upgecthnz7
-Cached token count: 107203
-Cache expires at: 2025-04-05 20:21:48.818511+00:00
-Query: What are the recommended use cases for ZenML&#x27;s pipeline orchestration?
-Total tokens: 107387
-Cached tokens: 107203
-Output tokens: 168
-Response: ZenML&#x27;s pipeline orchestration is well-suited for a wide range of machine learning workflows, including:
-* **Data preprocessing:**  Ingesting, cleaning, transforming, and preparing data for model training.
-* **Model training:**  Training various types of machine learning models, including deep learning models.
-* **Model evaluation:**  Assessing model performance using different metrics and techniques.
-* **Model deployment:**  Deploying trained models to different environments for inference.
-* **Model monitoring:**  Monitoring the performance and health of deployed models in real-time.
-* **A/B testing:**  Experimenting with different model variations and comparing their performance.
-* **Hyperparameter tuning:**  Finding optimal hyperparameters for models.
-* **Feature engineering:**  Developing and evaluating new features for improving model performance. 
-...
-Query: How does ZenML integrate with cloud providers?
-Total tokens: 107326
-Cached tokens: 107203
-Output tokens: 113
-Response: ZenML integrates with cloud providers by offering stack components that are specific to each provider, such as:
-* **Artifact Stores:** S3 (AWS), GCS (GCP), Azure Blob Storage (Azure)
-* **Orchestrators:** Skypilot (AWS, GCP, Azure), Kubernetes (AWS, GCP, Azure)
-* **Container Registries:** ECR (AWS), GCR (GCP), ACR (Azure)
-These components allow you to run pipelines on cloud infrastructure, enabling you to scale and leverage the benefits of cloud computing. 
-...</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run context-caching.py</span></span>
+Uploaded files/9k3x2m8q4p1a (application/pdf)
+
+Query 1: What are the safety precautions before first startup?
+  Input tokens:  48,236 (cached: 0)
+  Answer: Verify the power supply matches the rated voltage, keep vents unobstructed, and place the unit on a dry, level surface before turning it on.
+
+Query 2: How do I reset the device to factory defaults?
+  Input tokens:  48,235 (cached: 48,210)
+  Answer: Hold the Reset button on the rear panel for 10 seconds while powered on until the status LED flashes amber three times.</code></pre>
                 </div>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/caching?lang=python"
-                         target="_blank">Gemini docs link 1</a></li>
-                <li><a href="https://ai.google.dev/api/caching"
-                         target="_blank">Gemini docs link 2</a></li>
+                <li><a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener noreferrer">Gemini API Docs: Caching</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../027-calculate-input-tokens/">Calculating multimodal input tokens</a>
+                    <span>← Previous:</span> <a href="../026-token-counting/">Token counting</a>
                 </p>
                 <p class="next">
                     <span>Next:</span> <a href="../029-rate-limits-retries/">Rate limits and retries</a> →
@@ -478,40 +419,35 @@ These components allow you to run pipelines on cloud infrastructure, enabling yo
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -519,12 +455,10 @@ These components allow you to run pipelines on cloud infrastructure, enabling yo
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -532,52 +466,40 @@ These components allow you to run pipelines on cloud infrastructure, enabling yo
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

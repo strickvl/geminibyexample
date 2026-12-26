@@ -3,29 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audio transcription - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <title>Audio Transcription - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,211 +210,227 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">Audio</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Audio &amp; Speech</a>
                     </div>
-                    <h1 style="margin: 0; margin-bottom: 10px;">Audio transcription</h1>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Audio Transcription</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">from google import genai
-from google.genai import types
-import requests
-client = genai.Client(api_key=&quot;YOUR_API_KEY&quot;)
-user_agent = &quot;GeminiByExample/1.0 (https://github.com/strickvl/geminibyexample; contact@example.org) python-requests/2.0&quot;
-url = &quot;https://upload.wikimedia.org/wikipedia/commons/1/1f/%22DayBreak%22_with_Jay_Young_on_the_USA_Radio_Network.ogg&quot;
-headers = {&quot;User-Agent&quot;: user_agent}
-response = requests.get(url, headers=headers)
-response.raise_for_status()  # Raise an exception for bad status codes
-audio_bytes = response.content
-response = client.models.generate_content(
-    model=&quot;gemini-2.0-flash&quot;,
-    contents=[
-        &quot;Transcribe this audio clip&quot;,
-        types.Part.from_bytes(
-            data=audio_bytes,
-            mime_type=&quot;audio/ogg&quot;,
-        ),
-    ],
+                    <pre id="all-python-code" style="display: none;">from google import genai
+
+# gemini-transcribe-1 currently requires the v1beta API version
+client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
+
+# Upload a local audio file with the Files API
+audio_file = client.files.upload(file=&quot;meeting.mp3&quot;)
+
+# Run verbatim transcription with speaker labels, word timestamps, and domain vocabulary
+response = client.interactions.create(
+    model=&quot;gemini-transcribe-1&quot;,
+    input=[{&quot;type&quot;: &quot;audio&quot;, &quot;uri&quot;: audio_file.uri, &quot;mime_type&quot;: audio_file.mime_type}],
+    generation_config={
+        &quot;transcription_config&quot;: {
+            &quot;language_codes&quot;: [&quot;en-US&quot;],
+            &quot;custom_vocabulary&quot;: [&quot;Gemini&quot;, &quot;Interactions API&quot;],
+            &quot;mode&quot;: {
+                &quot;type&quot;: &quot;verbatim&quot;,
+                &quot;diarization_mode&quot;: &quot;speaker&quot;,
+                &quot;timestamp_granularities&quot;: [&quot;word&quot;],
+            },
+        }
+    },
 )
-print(response.text)
-</div>
-                </div>            </div>
+
+# Print the full transcript
+print(&quot;Transcript:\n&quot;, response.output_text)
+
+# Inspect word-level speaker and timestamp annotations from the model output
+print(&quot;\nWord timestamps:&quot;)
+for step in response.steps or []:
+    if step.type != &quot;model_output&quot;:
+        continue
+    for content in step.content or []:
+        for ann in getattr(content, &quot;annotations&quot;, None) or []:
+            if ann.type == &quot;word_info&quot;:
+                print(f&quot;[{ann.start_offset} - {ann.end_offset}] {ann.speaker}: {ann.text}&quot;)</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates how to transcribe an audio file by providing the audio data inline with the request.
+                Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated gemini-transcribe-1 model.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import the necessary modules</div>
-
+                    <div style="font-size: 0.9em; color: #555;"></div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">from google import genai
-from google.genai import types
-import requests</code></pre>
+                    <pre><code class="language-python">from google import genai</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Initialize the Gemini client with your API key</div>
-
+                    <div style="font-size: 0.9em; color: #555;">gemini-transcribe-1 currently requires the v1beta API version</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=&quot;YOUR_API_KEY&quot;)</code></pre>
+                    <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Define a descriptive User-Agent following Wikimedia's policy</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Upload a local audio file with the Files API</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">user_agent = &quot;GeminiByExample/1.0 (https://github.com/strickvl/geminibyexample; contact@example.org) python-requests/2.0&quot;</code></pre>
+                    <pre><code class="language-python">audio_file = client.files.upload(file=&quot;meeting.mp3&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Download the audio file from the URL</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Run verbatim transcription with speaker labels, word timestamps, and domain vocabulary</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">url = &quot;https://upload.wikimedia.org/wikipedia/commons/1/1f/%22DayBreak%22_with_Jay_Young_on_the_USA_Radio_Network.ogg&quot;
-headers = {&quot;User-Agent&quot;: user_agent}
-response = requests.get(url, headers=headers)
-response.raise_for_status()  # Raise an exception for bad status codes</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Read the audio file as bytes
-Note: If your audio file is larger than 20MB, you should use the File API to upload the file first.
-The File API allows you to upload larger files and then reference them in your requests.</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">audio_bytes = response.content</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Call the API to generate a transcription of the audio clip</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">response = client.models.generate_content(
-    model=&quot;gemini-2.0-flash&quot;,
-    contents=[
-        &quot;Transcribe this audio clip&quot;,
-        types.Part.from_bytes(
-            data=audio_bytes,
-            mime_type=&quot;audio/ogg&quot;,
-        ),
-    ],
+                    <pre><code class="language-python">response = client.interactions.create(
+    model=&quot;gemini-transcribe-1&quot;,
+    input=[{&quot;type&quot;: &quot;audio&quot;, &quot;uri&quot;: audio_file.uri, &quot;mime_type&quot;: audio_file.mime_type}],
+    generation_config={
+        &quot;transcription_config&quot;: {
+            &quot;language_codes&quot;: [&quot;en-US&quot;],
+            &quot;custom_vocabulary&quot;: [&quot;Gemini&quot;, &quot;Interactions API&quot;],
+            &quot;mode&quot;: {
+                &quot;type&quot;: &quot;verbatim&quot;,
+                &quot;diarization_mode&quot;: &quot;speaker&quot;,
+                &quot;timestamp_granularities&quot;: [&quot;word&quot;],
+            },
+        }
+    },
 )</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print the transcribed text</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Print the full transcript</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">print(response.text)</code></pre>
+                    <pre><code class="language-python">print(&quot;Transcript:\n&quot;, response.output_text)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Inspect word-level speaker and timestamp annotations from the model output</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">print(&quot;\nWord timestamps:&quot;)
+for step in response.steps or []:
+    if step.type != &quot;model_output&quot;:
+        continue
+    for content in step.content or []:
+        for ann in getattr(content, &quot;annotations&quot;, None) or []:
+            if ann.type == &quot;word_info&quot;:
+                print(f&quot;[{ann.start_offset} - {ann.end_offset}] {ann.speaker}: {ann.text}&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    First, install the Google Generative AI library
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the script (requires a local meeting.mp3 audio file)
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python audio-transcription.py</span></span>
-We&#x27;re joined once again by our travel expert and also author of America&#x27;s Top Roller Coasters and Amusement Parks, Pete Trabucco. Good morning and welcome back to Daybreak USA. Well, thanks for having me on. If someone&#x27;s lucky enough to go on vacation to an exotic location, and then maybe not so lucky to have some kind of a disaster happen while they&#x27;re there, maybe some civil unrest. What should they do now? What&#x27;s the next step? Well, whenever you&#x27;re going on vacation whether it&#x27;s locally or internationally, you&#x27;ve got to be uh very careful.</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run audio-transcription.py</span></span>
+Transcript:
+ Welcome everyone. Today we are migrating our pipeline to the Gemini Interactions API. Sounds good, let&#x27;s start with the audio transcription endpoint.
+
+Word timestamps:
+[0.12s - 0.58s] Speaker 1: Welcome
+[0.60s - 1.05s] Speaker 1: everyone.
+[1.15s - 1.48s] Speaker 1: Today
+[1.50s - 1.62s] Speaker 1: we
+[1.64s - 1.78s] Speaker 1: are
+[1.80s - 2.34s] Speaker 1: migrating
+[3.40s - 3.85s] Speaker 1: Gemini
+[3.88s - 4.72s] Speaker 1: Interactions API.
+[5.10s - 5.45s] Speaker 2: Sounds
+[5.48s - 5.80s] Speaker 2: good,</code></pre>
                 </div>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/audio?lang=python"
-                         target="_blank">Gemini docs link 1</a></li>
+                <li><a href="https://aistudio.google.com/docs/transcribe" target="_blank" rel="noopener noreferrer">Gemini API Docs: Transcribe</a></li>
+                <li><a href="https://aistudio.google.com/docs/audio" target="_blank" rel="noopener noreferrer">Gemini API Docs: Audio</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../009-audio-q-a/">Audio question answering</a>
+                    <span>← Previous:</span> <a href="../009-audio-q-a/">Audio Understanding (Q&amp;A &amp; Summarization)</a>
                 </p>
                 <p class="next">
-                    <span>Next:</span> <a href="../011-audio-summarization/">Audio summarization</a> →
+                    <span>Next:</span> <a href="../042-text-to-speech/">Native text-to-speech</a> →
                 </p>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -412,12 +438,10 @@ We&#x27;re joined once again by our travel expert and also author of America&#x2
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -425,52 +449,40 @@ We&#x27;re joined once again by our travel expert and also author of America&#x2
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

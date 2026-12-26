@@ -1,53 +1,40 @@
-# Counting chat tokens
-# This example demonstrates how to count tokens in a chat history with the Gemini API, incorporating a cat theme.
+# Token counting
+# Count text and multimodal input tokens before sending a request, then inspect the billed token usage returned by the Interactions API.
 
-# Import the Gemini API
+from pathlib import Path
+
 from google import genai
 from google.genai import types
-import os
 
-# Configure the Gemini API with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+client = genai.Client()
+model = "gemini-helium"
 
-# Start a chat session with a cat-related history
-chat = client.chats.create(
-    model="gemini-2.0-flash",
-    history=[
-        types.Content(role="user", parts=[types.Part(text="Hey there! I love cats!")]),
-        types.Content(
-            role="model",
-            parts=[
-                types.Part(
-                    text="Me too! Cats are the best. What's your favorite breed?"
-                )
-            ],
-        ),
+# Token counting uses client.models.count_tokens (there is no
+# client.interactions.count_tokens method).
+prompt = "Explain why cats purr in three concise bullet points."
+text_count = client.models.count_tokens(model=model, contents=prompt)
+print(f"Text prompt tokens: {text_count.total_tokens}")
+
+# Count tokens for multimodal input by combining text with raw image bytes.
+image_bytes = Path("cat.jpg").read_bytes()
+multimodal_count = client.models.count_tokens(
+    model=model,
+    contents=[
+        "Describe this cat in one sentence.",
+        types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg"),
     ],
 )
+print(f"Multimodal prompt tokens (text + image): {multimodal_count.total_tokens}")
 
-# Count the tokens in the initial chat history
-token_count = client.models.count_tokens(
-    model="gemini-2.0-flash", contents=chat.get_history()
-)
-print(f"Tokens in initial chat history: {token_count.total_tokens} tokens")
+# Run the interaction and inspect the actual billed token counts in interaction.usage.
+interaction = client.interactions.create(model=model, input=prompt)
+print(f"\nResponse:\n{interaction.output_text}")
 
-# Send a new message to the chat, asking about cat breeds
-response = chat.send_message(message="Tell me more about Ragdoll cats.")
-
-# Print the token usage metadata from the response
-print(
-    f"Token usage for the last turn: input_tokens={response.usage_metadata.prompt_token_count}, output_tokens={response.usage_metadata.candidates_token_count}, total_tokens={response.usage_metadata.total_token_count}"
-)
-
-# Count tokens including next turn question
-extra = types.UserContent(
-    parts=[
-        types.Part(
-            text="Do you know Neko the cat?",
-        )
-    ]
-)
-history = chat.get_history()
-history.append(extra)
-final_count = client.models.count_tokens(model="gemini-2.0-flash", contents=history)
-print(f"Total tokens with additional question: {final_count.total_tokens} tokens")
+usage = interaction.usage
+if usage:
+    print("\nBilled token usage:")
+    print(f"  Input tokens:   {usage.total_input_tokens}")
+    print(f"  Output tokens:  {usage.total_output_tokens}")
+    print(f"  Thought tokens: {usage.total_thought_tokens}")
+    print(f"  Total tokens:   {usage.total_tokens}")

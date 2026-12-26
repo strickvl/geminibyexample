@@ -1,24 +1,35 @@
 # Reasoning models
-# This example demonstrates how to access the reasoning trace of a Gemini model
-# and then the final text output.
-# Reasoning models are a new type of model that 'think' a little bit before
-# giving a final answer. The 'thinking' response is visible in Google AI Studio
-# but not as part of the response to an API call.
+# Configure Gemini's thinking depth and inspect both thought summaries and the final answer.
 
-# Import the Gemini API
+# Import the Google GenAI SDK.
 from google import genai
-import os
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
 
-# Define a profound question about the universe
-prompt = "If the universe is expanding, what is it expanding into? Show your reasoning."
-
-# Generate content with the Gemini model
-response = client.models.generate_content(
-    model="gemini-2.5-pro-exp-03-25",
-    contents=prompt,
+# Enable high thinking effort and automatic thought summaries in generation_config.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input="If the universe is expanding, what is it expanding into? Answer concisely.",
+    generation_config={
+        "thinking_level": "high",
+        "thinking_summaries": "auto",
+    },
 )
 
-print(response.text)
+# Walk through the interaction steps to separate thought summaries from the final model output.
+for step in interaction.steps:
+    if step.type == "thought" and step.summary:
+        print("--- Thought summary ---")
+        for block in step.summary:
+            if block.type == "text":
+                print(block.text)
+    elif step.type == "model_output" and step.content:
+        print("\n--- Final answer ---")
+        for block in step.content:
+            if block.type == "text":
+                print(block.text)
+
+# Report how many tokens were spent on internal reasoning.
+if interaction.usage and interaction.usage.total_thought_tokens is not None:
+    print(f"\nThought tokens used: {interaction.usage.total_thought_tokens}")

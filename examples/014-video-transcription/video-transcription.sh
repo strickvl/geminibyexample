@@ -1,12 +1,10 @@
-# First, install the Google Generative AI library
-$ pip install google-genai
+# Install the Google GenAI SDK
+$ uv pip install google-genai
 
-# Save the code to video_transcription.py.
-# Then run the program with Python
-$ python video_transcription.py
-Okay, here's the transcription and visual descriptions of the video:
-**Video Description:**
-The video pans up from a low angle showing a park with lush green trees.  Sunlight filters through the leaves. In the distance, cars and a bus can be seen on a road next to the park. There is a paved walkway and low bushes.
-**Timestamps:**
-*   **0:00** Camera starts panning up showing a park with trees and sunlight. 
-*   **0:04** The camera reaches its highest point in its view.
+# Run the script
+$ uv run video-transcription.py
+[00:00] [Visual: Title card introduces Gemini multimodal capabilities over a clean studio backdrop.]
+[00:04] Speaker: "Welcome back. Today we're looking at how Gemini understands audio and video together."
+[00:18] [Visual: Screen cuts to a live code editor showing a short Python API request.]
+[00:22] Speaker: "Instead of splitting speech and frames into separate pipelines, you can pass the video directly and ask for timestamps."
+[00:45] [Visual: Output terminal prints a structured timeline matching both narration and on-screen slides.]

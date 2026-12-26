@@ -1,33 +1,46 @@
-# Video question answering
-# This example demonstrates how to ask questions about a video using the Gemini API.
-# Note: For videos larger than 20MB, you must use the File API for uploading.
+# Video Understanding (Q&A & Summarization)
+# Upload a video with the Files API, wait for processing, and run both summarization and visual Q&A with gemini-helium.
 
-# Import the Gemini API
+import time
+
 from google import genai
-from google.genai import types
-import os
-import requests
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client using your GEMINI_API_KEY environment variable
+client = genai.Client()
 
-video_url = "https://download.samplelib.com/mp4/sample-5s.mp4"
+# Upload a local video file with the Files API
+video_file = client.files.upload(file="demo.mp4")
 
-# Download the video file.
-# Read the video file as bytes for inline upload.
-response = requests.get(video_url)
-video_bytes = response.content
+# Poll until Gemini finishes indexing the video frames and audio track
+while video_file.state.name == "PROCESSING":
+    time.sleep(2)
+    video_file = client.files.get(name=video_file.name)
 
-# Create a Gemini request with the video and a question
-response = client.models.generate_content(
-    model="gemini-2.0-flash",
-    contents=types.Content(
-        parts=[
-            types.Part(text="Describe the tone and genre of this video."),
-            types.Part(inline_data=types.Blob(data=video_bytes, mime_type="video/mp4")),
-        ]
-    ),
+if video_file.state.name != "ACTIVE":
+    raise RuntimeError(f"Video processing failed with state: {video_file.state.name}")
+
+# Video processing modes control how frames are sampled:
+# - "auto": lets Gemini pick the best strategy for the prompt.
+# - "agentic": inspects the video iteratively to read small text or fast details.
+# - "static" (or {"type": "static", "start_offset": ..., "end_offset": ..., "fps": ...}):
+#   extracts a fixed slice at a fixed frame rate upfront.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input=[
+        {
+            "type": "video",
+            "uri": video_file.uri,
+            "mime_type": video_file.mime_type,
+            "processing": "auto",
+        },
+        {
+            "type": "text",
+            "text": (
+                "First, summarize what happens in this video in two sentences. "
+                "Then answer: what object is visible on the table near the end?"
+            ),
+        },
+    ],
 )
 
-# Print the model's response
-print(response.text)
+print(interaction.output_text)

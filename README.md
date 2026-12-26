@@ -1,111 +1,79 @@
 # Gemini by Example
 
-A hands-on introduction to using the Google Gemini API through annotated example programs.
+A hands-on introduction to the Google Gemini API in Python through annotated example programs.
 
 ## Overview
 
-Gemini by Example provides step-by-step tutorials for learning how to use the Gemini API in Python. The project features:
+Gemini by Example provides step-by-step tutorials for learning the Google Gemini API with the `google-genai` Python SDK (`>=3.12.0`, Python `>=3.11`). New workflows default to the **Interactions API** (`client.interactions.create`), with `client.models.*` used for model metadata, token counting, embeddings, and local MCP sessions.
 
-- Simple, commented examples that build from basic to advanced usage
-- Side-by-side code and explanations
+The project features:
+
+- Annotated Python examples paired side by side with explanations
 - Runnable shell commands with expected outputs
-- Examples organized by category
-- Support for images to illustrate concepts
+- Examples organized into logical sections
+- Automated verification tests (`pytest` and `ruff`)
+- AI-ready documentation exports (`docs/llms.txt` and `docs/llms-ctx.txt`)
 
 ## Project Structure
 
 ```
 geminibyexample/
-├── data/               # Processed data files
-│   ├── examples.json   # Structured example data
-│   └── sections.json   # Section definitions for organizing examples
-├── examples/           # Source examples
-│   ├── 001-basic-generation/
-│   │   ├── basic-generation.py  # Python code with comments
-│   │   ├── basic-generation.sh  # Shell commands and output
-│   │   └── basic-generation.png # Optional example image
-│   ├── 002-streaming-text/
+├── .github/workflows/ci.yml # Lint, test, and build checks
+├── build_examples/
+│   └── build_examples.py    # Compiles examples/ into data/examples.json
+├── build_static_site.py     # Builds data/examples.json and static site in docs/
+├── data/
+│   ├── examples.json        # Compiled example data
+│   └── sections.json        # Section definitions and example ordering
+├── docs/                    # Generated static site (GitHub Pages)
+│   ├── index.html
+│   ├── llms.txt             # Simplified index with links
+│   ├── llms-ctx.txt         # Full code context for coding agents
 │   └── ...
-├── build_examples/     # Scripts to build data files
-│   └── build_examples.py
-├── build_static_site.py # Generate static HTML site
-├── docs/               # Generated static site (GitHub Pages)
-│   ├── llms.txt        # Simplified documentation with links
-│   ├── llms-ctx.txt    # Comprehensive documentation with code
-│   └── ...
-├── templates/          # Site templates
-└── static/             # Static assets
+├── examples/                # Source examples (001-basic-generation/, etc.)
+├── generate_new_example.py  # Helper to draft a new example from official docs
+├── pyproject.toml           # Project dependencies and tool config (uv)
+└── tests/                   # Unit and repo-wide example quality tests
 ```
 
 ## Quickstart
 
-To build and preview the site locally:
+Install dependencies with [`uv`](https://docs.astral.sh/uv/), run verification checks, and build the static site:
 
 ```bash
-# One command to build both examples data and static site
-python build_static_site.py
-
-# Open the generated site
+uv sync --dev
+uv run ruff check build_examples build_static_site.py tests examples
+uv run pytest
+uv run python build_static_site.py
 open docs/index.html
 ```
 
-## Features
+To run any individual example locally, export your Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey):
 
-- **Organized Sections**: Examples are grouped into logical sections
-- **Copy All Python**: Each example has a "Copy All Python" button to easily copy the complete code
-- **Annotated Code**: Line-by-line explanations paired with code
-- **Visual Examples**: Support for images to illustrate concepts
-- **Shell Commands**: Example commands with expected output
-- **AI-Ready Documentation**: Generated files (`llms.txt` and `llms-ctx.txt`) that can be used as context in AI coding tools
-- **Keyboard Navigation**: Use arrow keys to move between examples
+```bash
+export GEMINI_API_KEY="your-api-key"
+uv run examples/001-basic-generation/basic-generation.py
+```
 
 ## Working with Examples
 
-Examples are Python files with special comment formatting:
+Each example lives in `examples/NNN-example-name/` with a `.py` file, a `.sh` file, and a `<example-name>_links.txt` file:
 
 ```python
 # Title of the Example
-# This is a description of what this example demonstrates.
+# One or two sentences describing what this example shows.
 
-# This is a comment that explains the next line of code
-code_here()
+# Comments explain the code block that follows
+from google import genai
 
-# Another explanation
-more_code()
+client = genai.Client()
 ```
 
-- The first comment block becomes the title and description
-- Each comment block explains the code that follows it
-- Comments without following code create section headers
+- The first comment block (with no blank line between title and description) becomes the page title and intro paragraph.
+- Each following comment block appears in the left column alongside the code below it.
+- The **Copy All Python** button and `llms-ctx.txt` copy the exact runnable source file verbatim.
 
-For detailed instructions on creating new examples, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Building the Site
-
-Build both the examples data and static site with a single command:
-
-```bash
-python build_static_site.py
-```
-
-This will:
-1. Process all examples and create `data/examples.json`
-2. Generate the static site in the `docs/` directory
-3. Copy all assets and images
-4. Generate two documentation files:
-   - `llms.txt`: A simplified summary with links to examples
-   - `llms-ctx.txt`: Comprehensive documentation with full code examples
-
-These text files are useful for context injection into AI tools like Cursor, Claude, or Gemini, allowing developers to ask questions about the Gemini API with these examples as context.
-
-## Contributing
-
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed instructions on how to:
-
-- Add new examples
-- Create example categories
-- Include images
-- Format your code and comments
+For full guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

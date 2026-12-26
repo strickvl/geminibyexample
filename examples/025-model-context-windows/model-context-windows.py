@@ -1,33 +1,27 @@
 # Model context windows
-# This example demonstrates how to access the input and output token limits for different Gemini models.
+# Query the input and output token limits of Gemini models dynamically using the Models API.
 
-# Import the Gemini API
 from google import genai
-import os
 
-# Configure the client with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+client = genai.Client()
 
-# Get information about the gemini-2.0-flash model
-model_info = client.models.get(model="models/gemini-2.0-flash")
+# Inspect live token limits for current Gemini models rather than hardcoding them,
+# since context windows and output limits can change across model generations.
+models = [
+    "gemini-helium",
+    "gemini-4-carbon",
+    "gemini-3.5-flash-lite",
+]
 
-# Print the input and output token limits for gemini-2.0-flash
-print("Gemini 2.0 Flash:")
-print(
-    f"  Input token limit: {model_info.input_token_limit:,} tokens (1 million tokens)"
-)
-print(
-    f"  Output token limit: {model_info.output_token_limit:,} tokens (8 thousand tokens)"
-)
+for model_name in models:
+    model_info = client.models.get(model=model_name)
+    print(f"{model_name}:")
+    print(f"  Input token limit:  {model_info.input_token_limit:,}")
+    print(f"  Output token limit: {model_info.output_token_limit:,}")
 
-# Get information about the gemini-2.5-pro-preview-03-25 model
-pro_model_info = client.models.get(model="models/gemini-2.5-pro-preview-03-25")
-
-# Print the input and output token limits for gemini-2.5-pro-preview-03-25
-print("\nGemini 2.5 Pro:")
-print(
-    f"  Input token limit: {pro_model_info.input_token_limit:,} tokens (1 million tokens)"
-)
-print(
-    f"  Output token limit: {pro_model_info.output_token_limit:,} tokens (65 thousand tokens)"
-)
+# You can also discover every model available to your API key with client.models.list().
+available_models = [model.name for model in client.models.list()]
+print(f"\nAvailable models ({len(available_models)} total), first 3:")
+for name in available_models[:3]:
+    print(f"  {name}")

@@ -1,28 +1,18 @@
-# YouTube video summarization
-# This example demonstrates how to summarize a YouTube video using its URL.
+# YouTube Video Summarization
+# Summarize a public YouTube video directly from its URL using the Interactions API.
 
-# Import the Gemini API
 from google import genai
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key="YOUR_API_KEY")
+# Initialize the client using your GEMINI_API_KEY environment variable
+client = genai.Client()
 
-# Construct the prompt with the YouTube video URL
-youtube_url = "https://www.youtube.com/watch?v=tAP1eZYEuKA"
-prompt = f"Summarize the content of this YouTube video: {youtube_url}"
-
-# Call the API to generate content
-response = client.models.generate_content(
-    model="gemini-2.0-flash",
-    contents=[
-        {
-            "parts": [
-                {"text": "Can you summarize this video?"},
-                {"file_data": {"file_uri": youtube_url}},
-            ]
-        }
+# Pass the YouTube URL directly as a video content block
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input=[
+        {"type": "text", "text": "Summarize this video in 3 bullet points with timestamps."},
+        {"type": "video", "uri": "https://www.youtube.com/watch?v=9hE5-98ZeCg"},
     ],
 )
 
-# Print the generated summary
-print(response.text)
+print(interaction.output_text)

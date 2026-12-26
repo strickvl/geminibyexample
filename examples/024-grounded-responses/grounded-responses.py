@@ -1,40 +1,44 @@
-# Grounded responses with search tool
-# This example demonstrates how to use the Gemini API with the Search tool to
-# get grounded responses.
-# This means that you can ask questions to the LLM which will incorporate live
-# or dynamic search results into the response.
+# Grounding with Google Search
+# Ground Gemini responses in live Google Search results and inspect returned sources and URL citations.
 
-# Import the Gemini API and necessary tools
 from google import genai
-from google.genai.types import Tool, GenerateContentConfig, GoogleSearch
-import os
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client using your GEMINI_API_KEY environment variable
+client = genai.Client()
 
-# Specify the model to use (Gemini 2.0 models or later support search as a tool)
-model_id = "gemini-2.0-flash"
-
-# Configure the Google Search tool
-google_search_tool = Tool(google_search=GoogleSearch())
-
-# Craft your query.  This one asks for films in Delft cinemas on a specific date.
-query = "What films are showing in Delft on April 5, 2025, particularly at Filmhuis Lumen and Pathe cinemas?"
-
-# Call the API to generate content, including the search tool in the configuration
-response = client.models.generate_content(
-    model=model_id,
-    contents=query,
-    config=GenerateContentConfig(
-        tools=[google_search_tool],
-        response_modalities=["TEXT"],
-    ),
+# Ask a time-sensitive question and enable Google Search as a tool
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input="What are the latest headlines in space exploration this week?",
+    tools=[{"type": "google_search"}],
 )
 
-# Print the generated text response
-for each in response.candidates[0].content.parts:
-    print(each.text)
+# Print the grounded answer
+print("Answer:\n", interaction.output_text)
 
-# (Optional) Print the grounding metadata (web content used to ground the response).
-# You'll get a lot of HTML data and content when you print this.
-print(response.candidates[0].grounding_metadata.search_entry_point.rendered_content)
+# Safely collect search results and inline URL citations when Search was triggered
+sources: list[tuple[str, str]] = []
+citations: list[tuple[str, str]] = []
+
+for step in interaction.steps or []:
+    if step.type == "google_search_result":
+        for item in step.result or []:
+            title = getattr(item, "title", None)
+            url = getattr(item, "url", None)
+            if url:
+                sources.append((title or url, url))
+    elif step.type == "model_output":
+        for block in step.content or []:
+            for ann in getattr(block, "annotations", None) or []:
+                if ann.type == "url_citation" and ann.url:
+                    citations.append((ann.title or ann.url, ann.url))
+
+if sources:
+    print("\nSearch results:")
+    for title, url in sources:
+        print(f"- {title}: {url}")
+
+if citations:
+    print("\nCitations:")
+    for title, url in citations:
+        print(f"- {title}: {url}")

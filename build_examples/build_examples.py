@@ -1,75 +1,54 @@
 #!/usr/bin/env python3
-"""
-Build script for Gemini by Example.
+"""Build script for Gemini by Example.
 
-This script processes example directories containing source files (Python code,
-shell commands, annotations) and compiles them into an optimised data format (JSON).
-It also supports organizing examples into sections.
+Processes example directories containing Python code, shell commands, images,
+and documentation links, and compiles them into data/examples.json.
 """
 
-import os
-import json
-import re
 import argparse
+import json
 import logging
+import os
+import re
 from pathlib import Path
-from typing import Dict, List, Any, Optional, Tuple, Set
+from typing import Any
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
 
-def scan_examples_directory(examples_dir: Path) -> List[Path]:
-    """
-    Scan the examples directory for example folders.
+def strip_comment_prefix(line: str) -> str:
+    """Remove leading whitespace, a single '#', and at most one space."""
+    return re.sub(r"^\s*# ?", "", line.rstrip())
 
-    Args:
-        examples_dir: Path to the examples directory
 
-    Returns:
-        List of paths to example directories
-    """
+def scan_examples_directory(examples_dir: Path) -> list[Path]:
+    """Scan the examples directory for numbered example folders."""
     example_dirs = []
     for item in os.listdir(examples_dir):
         item_path = examples_dir / item
-        if item_path.is_dir() and re.match(r"^\d+", item):
+        if item_path.is_dir() and re.match(r"^\d+-", item):
             example_dirs.append(item_path)
 
-    # Sort by the numeric prefix
-    example_dirs.sort(key=lambda p: int(p.name.split("-")[0]))
+    example_dirs.sort(key=lambda p: (int(p.name.split("-")[0]), p.name))
     return example_dirs
 
 
-def extract_python_segments(file_path: Path) -> List[Dict[str, Any]]:
-    """
-    Extract code segments and annotations from a Python file.
-
-    Args:
-        file_path: Path to the Python file
-
-    Returns:
-        List of dictionaries containing segment data
-    """
-    with open(file_path, "r") as f:
+def extract_python_segments(file_path: Path) -> list[dict[str, Any]]:
+    """Extract alternating comment and code segments from a Python file."""
+    with open(file_path, "r", encoding="utf-8") as f:
         lines = f.readlines()
 
-    segments = []
-    current_segment = None
-    line_number = 1
+    segments: list[dict[str, Any]] = []
+    current_segment: dict[str, Any] | None = None
 
-    # Process each line
-    for i, line in enumerate(lines):
+    for line_number, line in enumerate(lines, start=1):
         stripped = line.rstrip()
-
-        # Check if this is a comment line
         is_comment = stripped.lstrip().startswith("#")
 
-        # Start a new segment if necessary
         if current_segment is None or current_segment["is_comment"] != is_comment:
-            # Save the current segment if it exists
             if current_segment is not None:
                 current_segment["line_range"] = (
                     current_segment["start_line"],
@@ -77,306 +56,309 @@ def extract_python_segments(file_path: Path) -> List[Dict[str, Any]]:
                 )
                 segments.append(current_segment)
 
-            # Start a new segment
             current_segment = {
                 "code": line,
                 "display_code": "" if is_comment else line,
-                "annotation": stripped.lstrip("# ") if is_comment else "",
+                "annotation": strip_comment_prefix(line) if is_comment else "",
                 "is_comment": is_comment,
                 "start_line": line_number,
             }
         else:
-            # Continue the current segment
             current_segment["code"] += line
             if not is_comment:
                 current_segment["display_code"] += line
-            elif stripped.lstrip().startswith("#"):
-                # Append to annotation for multi-line comments
-                if current_segment["annotation"]:
-                    current_segment["annotation"] += "\n"
-                current_segment["annotation"] += stripped.lstrip("# ")
+            else:
+                if current_segment["annotation"] or strip_comment_prefix(line):
+                    if current_segment["annotation"]:
+                        current_segment["annotation"] += "\n"
+                    current_segment["annotation"] += strip_comment_prefix(line)
 
-        line_number += 1
-
-    # Add the last segment
     if current_segment is not None:
-        current_segment["line_range"] = (current_segment["start_line"], line_number - 1)
+        current_segment["line_range"] = (
+            current_segment["start_line"],
+            len(lines),
+        )
         segments.append(current_segment)
 
-    # Map comments to code
     map_comments_to_code(segments)
-
     return segments
 
 
-def map_comments_to_code(segments: List[Dict[str, Any]]) -> None:
-    """
-    Determine which code blocks each comment should align with.
-    Modifies the segments list in place.
+def extract_raw_python_code(file_path: Path) -> str:
+    """Return the exact runnable Python source after stripping the top header comment."""
+    with open(file_path, "r", encoding="utf-8") as f:
+        lines = f.readlines()
 
-    Args:
-        segments: List of segment dictionaries
-    """
+    idx = 0
+    while idx < len(lines) and lines[idx].lstrip().startswith("#"):
+        idx += 1
+    while idx < len(lines) and not lines[idx].strip():
+        idx += 1
+
+    return "".join(lines[idx:]).rstrip() + "\n" if idx < len(lines) else ""
+
+
+def map_comments_to_code(segments: list[dict[str, Any]]) -> None:
+    """Determine which code block each comment aligns with."""
     for i, segment in enumerate(segments):
         if segment["is_comment"]:
-            # Look for the next code segment
-            next_code_index = None
-            for j in range(i + 1, len(segments)):
-                if not segments[j]["is_comment"]:
-                    next_code_index = j
-                    break
-
+            next_code_index = next(
+                (j for j in range(i + 1, len(segments)) if not segments[j]["is_comment"]),
+                None,
+            )
             if next_code_index is not None:
-                # Found a code segment after this comment
-                next_code = segments[next_code_index]
-                segment["target_line_range"] = next_code["line_range"]
+                segment["target_line_range"] = segments[next_code_index]["line_range"]
             elif i > 0 and not segments[i - 1]["is_comment"]:
-                # No code after, but there's code before
                 segment["target_line_range"] = segments[i - 1]["line_range"]
             else:
-                # No related code found
                 segment["target_line_range"] = segment["line_range"]
 
 
-def extract_shell_segments(file_path: Path) -> List[Dict[str, Any]]:
+def _next_non_comment_is_command(lines: list[str], start_idx: int) -> bool:
+    """Return True if the next non-blank, non-comment line starts with '$ '."""
+    for line in lines[start_idx:]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        return line.startswith("$ ")
+    return False
+
+
+def extract_shell_segments(file_path: Path) -> list[dict[str, str]]:
+    """Extract command, explanation, and output segments from a shell file.
+
+    Preserves multi-line '#' explanations before commands and allows '#' lines
+    inside command output when they do not introduce a new '$ ' command.
     """
-    Extract command and output segments from a shell file.
+    with open(file_path, "r", encoding="utf-8") as f:
+        lines = f.read().splitlines()
 
-    Args:
-        file_path: Path to the shell file
+    segments: list[dict[str, str]] = []
+    pending_comments: list[str] = []
+    current: dict[str, Any] | None = None
 
-    Returns:
-        List of dictionaries containing shell segment data
-    """
-    with open(file_path, "r") as f:
-        content = f.read()
-
-    segments = []
-
-    # Extract commands and their outputs
-    # Format is typically:
-    # $ command
-    # output
-    pattern = (
-        r"(?:^|\n)(?:# (.+?)(?:\n|$))?(?:\$ (.+?)(?:\n|$))((?:(?!\n\$|\n#).+?\n?)*)"
-    )
-    matches = re.finditer(pattern, content, re.MULTILINE)
-
-    for match in matches:
-        explanation = match.group(1) or ""
-        command = match.group(2).strip()
-        output = match.group(3).strip()
-
+    def flush_current() -> None:
+        nonlocal current
+        if current is None:
+            return
+        out_lines: list[str] = current["output_lines"]
+        while out_lines and not out_lines[0].strip():
+            out_lines.pop(0)
+        while out_lines and not out_lines[-1].strip():
+            out_lines.pop()
         segments.append(
-            {"explanation": explanation, "command": command, "output": output}
+            {
+                "explanation": current["explanation"],
+                "command": current["command"],
+                "output": "\n".join(out_lines),
+            }
         )
+        current = None
 
+    for idx, line in enumerate(lines):
+        if line.startswith("$ "):
+            flush_current()
+            current = {
+                "explanation": "\n".join(pending_comments).strip(),
+                "command": line[2:].strip(),
+                "output_lines": [],
+            }
+            pending_comments = []
+        elif line.startswith("#") and (
+            current is None or _next_non_comment_is_command(lines, idx + 1)
+        ):
+            if current is not None:
+                flush_current()
+            pending_comments.append(strip_comment_prefix(line))
+        elif current is not None:
+            current["output_lines"].append(line)
+
+    flush_current()
     return segments
 
 
-def extract_title_and_description(segments: List[Dict[str, Any]]) -> Tuple[str, str]:
-    """
-    Extract title and description from the first comment segment.
-
-    Args:
-        segments: List of segment dictionaries
-
-    Returns:
-        Tuple containing (title, description)
-    """
+def extract_title_and_description(segments: list[dict[str, Any]]) -> tuple[str, str]:
+    """Extract title and description from the first comment segment."""
     if segments and segments[0]["is_comment"]:
         lines = segments[0]["annotation"].split("\n")
-        # First line is title
         title = lines[0].strip()
-        # The rest is the intro paragraph/description
         description = "\n".join(lines[1:]).strip() if len(lines) > 1 else ""
-
-        # Remove this entire segment from the list so it doesn't
-        # show up as a code/comment block later
         segments.pop(0)
-
         return title, description
 
     return "Untitled Example", ""
 
 
-def process_example_directory(example_dir: Path) -> Dict[str, Any]:
-    """
-    Process a single example directory and compile its data.
+def format_image_caption(stem: str) -> str:
+    """Turn an image filename stem into a readable caption."""
+    cleaned = re.sub(r"^\d+[-_]", "", stem)
+    cleaned = cleaned.replace("-", " ").replace("_", " ").strip()
+    return cleaned.capitalize() if cleaned else stem
 
-    Args:
-        example_dir: Path to the example directory
 
-    Returns:
-        Dictionary containing compiled example data
-    """
+def process_example_directory(example_dir: Path) -> dict[str, Any] | None:
+    """Process a single example directory and compile its data."""
     example_id = example_dir.name
     order = int(example_id.split("-")[0])
 
-    # Find Python and shell files (excluding *_requests.py files)
-    python_files = [f for f in example_dir.glob("*.py") if not f.name.endswith("_requests.py")]
-    shell_files = list(example_dir.glob("*.sh"))
-    
-    # Find image files (PNG, JPG, JPEG, GIF)
-    image_files = list(example_dir.glob("*.png")) + list(example_dir.glob("*.jpg")) + \
-                  list(example_dir.glob("*.jpeg")) + list(example_dir.glob("*.gif"))
-    
-    # Sort image files by name for consistent order
-    image_files.sort(key=lambda p: p.name)
-    
-    # Find documentation links file
+    python_files = sorted(
+        f for f in example_dir.glob("*.py") if not f.name.endswith("_requests.py")
+    )
+    shell_files = sorted(example_dir.glob("*.sh"))
+    image_files = sorted(
+        list(example_dir.glob("*.png"))
+        + list(example_dir.glob("*.jpg"))
+        + list(example_dir.glob("*.jpeg"))
+        + list(example_dir.glob("*.gif")),
+        key=lambda p: p.name,
+    )
+
     example_name = example_id.split("-", 1)[1]
     links_file = example_dir / f"{example_name}_links.txt"
-    documentation_links = []
+    documentation_links: list[str] = []
     if links_file.exists():
-        with open(links_file, "r") as f:
-            documentation_links = [line.strip() for line in f.readlines() if line.strip()]
-        logger.info(f"Found {len(documentation_links)} documentation links for {example_id}")
+        with open(links_file, "r", encoding="utf-8") as f:
+            documentation_links = [line.strip() for line in f if line.strip()]
+        logger.info(
+            "Found %d documentation links for %s", len(documentation_links), example_id
+        )
 
     if not python_files:
-        logger.warning(f"No Python files found in {example_dir}")
+        logger.warning("No Python files found in %s", example_dir)
         return None
 
-    # Process the first Python file
     main_python_file = python_files[0]
     code_segments = extract_python_segments(main_python_file)
-
-    # Extract title and description
+    raw_python_code = extract_raw_python_code(main_python_file)
     title, description = extract_title_and_description(code_segments)
 
-    # Process the first shell file (if any)
-    shell_segments = []
-    if shell_files:
-        shell_segments = extract_shell_segments(shell_files[0])
-    
-    # Process image files
-    image_data = []
-    for image_file in image_files:
-        # Extract caption from filename (e.g., "01-image.png" -> "image")
-        filename = image_file.stem  # Get filename without extension
-        parts = filename.split("-", 1)
-        caption = parts[1].replace("-", " ").capitalize() if len(parts) > 1 else filename
-        
-        image_data.append({
+    shell_segments = extract_shell_segments(shell_files[0]) if shell_files else []
+
+    image_data = [
+        {
             "path": str(image_file.relative_to(example_dir.parent.parent)),
             "filename": image_file.name,
-            "caption": caption
-        })
+            "caption": format_image_caption(image_file.stem),
+        }
+        for image_file in image_files
+    ]
 
-    # Compile the example data
-    example_data = {
+    return {
         "id": example_id,
         "title": title,
         "description": description,
         "order": order,
+        "python_filename": main_python_file.name,
+        "raw_python_code": raw_python_code,
         "code_segments": code_segments,
         "shell_segments": shell_segments,
         "image_data": image_data,
-        "documentation_links": documentation_links
+        "documentation_links": documentation_links,
     }
 
-    return example_data
 
-
-def load_sections(project_root: Path) -> Dict[str, Any]:
-    """
-    Load section definitions from sections.json file.
-    
-    Args:
-        project_root: Path to the project root directory
-        
-    Returns:
-        Dictionary containing section definitions
-    """
+def load_sections(project_root: Path) -> dict[str, Any]:
+    """Load section definitions from data/sections.json."""
     sections_file = project_root / "data" / "sections.json"
     if not sections_file.exists():
-        logger.warning(f"No sections.json file found at {sections_file}. Using flat structure.")
+        logger.warning(
+            "No sections.json file found at %s. Using flat structure.", sections_file
+        )
         return {"sections": []}
-    
+
     try:
-        with open(sections_file, "r") as f:
+        with open(sections_file, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception as e:
-        logger.error(f"Error loading sections.json: {e}. Using flat structure.")
+        logger.error("Error loading sections.json: %s. Using flat structure.", e)
         return {"sections": []}
 
 
-def process_examples(example_dirs: List[Path], project_root: Path) -> Dict[str, Any]:
-    """
-    Process all example directories and compile them into a JSON structure.
-    Organizes examples into sections if sections.json is available.
-
-    Args:
-        example_dirs: List of paths to example directories
-        project_root: Path to the project root directory
-
-    Returns:
-        Dictionary representing the compiled examples data with sections
-    """
-    # Process all examples
-    examples = []
-    example_ids = set()
+def process_examples(example_dirs: list[Path], project_root: Path) -> dict[str, Any]:
+    """Process all example directories and organize them according to sections.json."""
+    examples: list[dict[str, Any]] = []
+    examples_by_id: dict[str, dict[str, Any]] = {}
 
     for example_dir in example_dirs:
-        logger.info(f"Processing example: {example_dir.name}")
+        logger.info("Processing example: %s", example_dir.name)
         example_data = process_example_directory(example_dir)
         if example_data:
             examples.append(example_data)
-            example_ids.add(example_data["id"])
+            examples_by_id[example_data["id"]] = example_data
 
-    # Sort examples by order
     examples.sort(key=lambda e: e["order"])
-    
-    # Load sections if available
+
     sections_data = load_sections(project_root)
-    sections = sections_data.get("sections", [])
-    
-    # If we have sections defined, organize examples by section
-    if sections:
-        # Add section information to each example
-        for section in sections:
-            section_id = section["id"]
-            for example_id in section.get("examples", []):
-                if example_id in example_ids:
-                    # Find the example and add section info
-                    for example in examples:
-                        if example["id"] == example_id:
-                            example["section_id"] = section_id
-                            example["section_title"] = section["title"]
-                            break
-        
-        # For examples not assigned to a section, create a default section
-        uncategorized_examples = [e for e in examples if "section_id" not in e]
-        if uncategorized_examples:
-            default_section = {
-                "id": "999-misc",
-                "title": "Miscellaneous Examples",
-                "description": "Additional examples that don't fit into other categories",
-                "order": 999
-            }
-            for example in uncategorized_examples:
-                example["section_id"] = default_section["id"]
-                example["section_title"] = default_section["title"]
-            
-            # Add default section if needed
-            sections.append(default_section)
-        
-        # Final sorted list based on section order then example order
-        sorted_examples = sorted(
-            examples, 
-            key=lambda e: (
-                next((s["order"] for s in sections if s["id"] == e.get("section_id", "999-misc")), 999),
-                e["order"]
-            )
-        )
-        
-        return {
-            "examples": sorted_examples,
-            "sections": sections
+    sections: list[dict[str, Any]] = sections_data.get("sections", [])
+
+    if not sections:
+        return {"examples": examples, "sections": []}
+
+    section_order_map: dict[str, int] = {}
+    position_in_section: dict[str, int] = {}
+
+    for section in sorted(sections, key=lambda s: s["order"]):
+        section_id = section["id"]
+        section_order_map[section_id] = section["order"]
+        for pos, example_id in enumerate(section.get("examples", [])):
+            if example_id in examples_by_id:
+                ex = examples_by_id[example_id]
+                ex["section_id"] = section_id
+                ex["section_title"] = section["title"]
+                position_in_section[example_id] = pos
+
+    uncategorized = [e for e in examples if "section_id" not in e]
+    if uncategorized:
+        default_section = {
+            "id": "999-misc",
+            "title": "Miscellaneous Examples",
+            "description": "Additional examples that don't fit into other categories",
+            "order": 999,
+            "examples": [e["id"] for e in uncategorized],
         }
-    
-    # If no sections, return flat structure
-    return {"examples": examples}
+        section_order_map[default_section["id"]] = default_section["order"]
+        for pos, ex in enumerate(uncategorized):
+            ex["section_id"] = default_section["id"]
+            ex["section_title"] = default_section["title"]
+            position_in_section[ex["id"]] = pos
+        sections = [*sections, default_section]
+
+    sorted_examples = sorted(
+        examples,
+        key=lambda e: (
+            section_order_map.get(e.get("section_id", "999-misc"), 999),
+            position_in_section.get(e["id"], 999),
+            e["order"],
+        ),
+    )
+
+    return {
+        "examples": sorted_examples,
+        "sections": sorted(sections, key=lambda s: s["order"]),
+    }
+
+
+def build_data(
+    examples_dir: Path | None = None,
+    output_file: Path | None = None,
+    project_root: Path | None = None,
+) -> dict[str, Any]:
+    """Compile all examples into JSON and write data/examples.json."""
+    root = project_root or Path(__file__).parent.parent
+    src_dir = examples_dir or root / "examples"
+    out_path = output_file or root / "data" / "examples.json"
+
+    logger.info("Scanning examples directory: %s", src_dir)
+    example_dirs = scan_examples_directory(src_dir)
+    logger.info("Found %d example directories", len(example_dirs))
+
+    data = process_examples(example_dirs, root)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    logger.info("Wrote compiled examples data to %s", out_path)
+    return data
 
 
 def parse_args() -> argparse.Namespace:
@@ -388,38 +370,16 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main():
-    """Main entry point for the build script."""
+def main() -> None:
+    """CLI entry point for the build script."""
     args = parse_args()
-
-    # Set verbose logging if requested
     if args.verbose:
         logger.setLevel(logging.DEBUG)
 
-    script_dir = Path(__file__).parent
-    project_root = script_dir.parent
-
-    # Use command-line arguments if provided, otherwise use defaults
-    examples_dir = (
-        Path(args.examples_dir) if args.examples_dir else project_root / "examples"
+    build_data(
+        examples_dir=Path(args.examples_dir) if args.examples_dir else None,
+        output_file=Path(args.output) if args.output else None,
     )
-    output_file = (
-        Path(args.output) if args.output else project_root / "data" / "examples.json"
-    )
-
-    logger.info(f"Scanning examples directory: {examples_dir}")
-    example_dirs = scan_examples_directory(examples_dir)
-    logger.info(f"Found {len(example_dirs)} example directories")
-
-    logger.info("Processing examples...")
-    data = process_examples(example_dirs, project_root)
-
-    logger.info(f"Writing output to {output_file}")
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_file, "w") as f:
-        json.dump(data, f, indent=2)
-
-    logger.info("Build complete!")
 
 
 if __name__ == "__main__":

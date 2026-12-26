@@ -4,28 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Image segmentation - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,379 +210,226 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">Images</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Images</a>
                     </div>
                     <h1 style="margin: 0; margin-bottom: 10px;">Image segmentation</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">from google import genai
-import os
-import requests
-from PIL import Image
-from io import BytesIO
-import json
+                    <pre id="all-python-code" style="display: none;"># Import standard library helpers, httpx, and the Google GenAI SDK.
 import base64
-client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))
-prompt = &quot;&quot;&quot;
-Give the segmentation masks for the cat in the image.
-Output a JSON list of segmentation masks where each entry contains the 2D
-bounding box in the key \&quot;box_2d\&quot;, the segmentation mask in key \&quot;mask\&quot;, and
-the text label in the key \&quot;label\&quot;. Use descriptive labels.
-&quot;&quot;&quot;
-image_url = &quot;https://cataas.com/cat&quot;
-response = requests.get(image_url)
-cat_image = Image.open(BytesIO(response.content))
-original_filename = f&quot;cat_original.png&quot;
-cat_image.save(original_filename)
-print(f&quot;Original image saved as: {original_filename}&quot;)
-response = client.models.generate_content(
-    model=&quot;gemini-2.5-pro-exp-03-25&quot;, contents=[cat_image, prompt]
+from pathlib import Path
+
+import httpx
+from google import genai
+
+# Transparent cutout segmentation uses the v1beta API version.
+client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
+
+# Download a sample cat image and base64-encode its bytes.
+resp = httpx.get(&quot;https://cataas.com/cat&quot;, follow_redirects=True)
+resp.raise_for_status()
+mime_type = resp.headers.get(&quot;content-type&quot;, &quot;image/jpeg&quot;).split(&quot;;&quot;)[0]
+image_b64 = base64.b64encode(resp.content).decode(&quot;utf-8&quot;)
+
+# Ask Nano Banana 3 to segment the cat directly onto a transparent RGBA PNG.
+interaction = client.interactions.create(
+    model=&quot;gemini-nano-banana-3&quot;,
+    input=[
+        {&quot;type&quot;: &quot;image&quot;, &quot;data&quot;: image_b64, &quot;mime_type&quot;: mime_type},
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Segment the cat cleanly and remove the entire background.&quot;,
+        },
+    ],
+    response_format={
+        &quot;type&quot;: &quot;image&quot;,
+        &quot;background&quot;: &quot;transparent&quot;,
+        &quot;mime_type&quot;: &quot;image/png&quot;,
+        &quot;image_size&quot;: &quot;2K&quot;,
+    },
 )
-print(response.text)
-response_text = response.text
-if &quot;```json&quot; in response_text:
-    json_str = response_text.split(&quot;```json&quot;)[1].split(&quot;```&quot;)[0].strip()
-elif &quot;[&quot; in response_text and &quot;]&quot; in response_text:
-    start = response_text.find(&quot;[&quot;)
-    end = response_text.rfind(&quot;]&quot;) + 1
-    json_str = response_text[start:end]
-else:
-    json_str = response_text
-mask_data = json.loads(json_str)
-first_mask = mask_data[0]
-mask_base64 = first_mask.get(&quot;mask&quot;, &quot;&quot;)
-if &quot;base64,&quot; in mask_base64:
-    mask_base64 = mask_base64.split(&quot;base64,&quot;)[1]
-mask_bytes = base64.b64decode(mask_base64)
-mask_image = Image.open(BytesIO(mask_bytes))
-cat_image = cat_image.convert(&quot;RGBA&quot;)
-mask_image = mask_image.convert(&quot;L&quot;)  # Convert mask to grayscale
-overlay = Image.new(
-    &quot;RGBA&quot;, mask_image.size, (255, 0, 255, 128)
-)  # Bright pink, semi-transparent
-overlay.putalpha(mask_image)
-if overlay.size != cat_image.size:
-    overlay = overlay.resize(cat_image.size)
-result = Image.alpha_composite(cat_image, overlay)
 
-mask_filename = f&quot;cat_mask.png&quot;
-mask_image.save(mask_filename)
-
-merged_filename = f&quot;cat_with_mask.png&quot;
-result.save(merged_filename)
-</div>
-                </div>            </div>
+# Decode and save the transparent RGBA cutout.
+cutout_bytes = base64.b64decode(interaction.output_image.data)
+output_path = Path(&quot;cat-cutout.png&quot;)
+output_path.write_bytes(cutout_bytes)
+print(f&quot;Saved transparent cutout to {output_path} ({len(cutout_bytes):,} bytes)&quot;)</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates how to use the Gemini API to perform image segmentation on a picture of a cat.
+                Extract a subject onto a transparent RGBA PNG cutout using Nano Banana 3 native background removal.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import the Gemini API and necessary libraries. Make sure Pillow is installed!</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Import standard library helpers, httpx, and the Google GenAI SDK.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">from google import genai
-import os
-import requests
-from PIL import Image
-from io import BytesIO
-import json
-import base64</code></pre>
+                    <pre><code class="language-python">import base64
+from pathlib import Path
+
+import httpx
+from google import genai</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Initialize the Gemini client with your API key</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Transparent cutout segmentation uses the v1beta API version.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))</code></pre>
+                    <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Define the prompt for image segmentation, focusing on cats</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Download a sample cat image and base64-encode its bytes.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">prompt = &quot;&quot;&quot;
-Give the segmentation masks for the cat in the image.
-Output a JSON list of segmentation masks where each entry contains the 2D
-bounding box in the key \&quot;box_2d\&quot;, the segmentation mask in key \&quot;mask\&quot;, and
-the text label in the key \&quot;label\&quot;. Use descriptive labels.
-&quot;&quot;&quot;</code></pre>
+                    <pre><code class="language-python">resp = httpx.get(&quot;https://cataas.com/cat&quot;, follow_redirects=True)
+resp.raise_for_status()
+mime_type = resp.headers.get(&quot;content-type&quot;, &quot;image/jpeg&quot;).split(&quot;;&quot;)[0]
+image_b64 = base64.b64encode(resp.content).decode(&quot;utf-8&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Download the cat image from cataas.com</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Ask Nano Banana 3 to segment the cat directly onto a transparent RGBA PNG.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">image_url = &quot;https://cataas.com/cat&quot;
-response = requests.get(image_url)
-cat_image = Image.open(BytesIO(response.content))</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Save the original image</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">original_filename = f&quot;cat_original.png&quot;
-cat_image.save(original_filename)
-print(f&quot;Original image saved as: {original_filename}&quot;)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Call the Gemini API to generate content with the image and prompt</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">response = client.models.generate_content(
-    model=&quot;gemini-2.5-pro-exp-03-25&quot;, contents=[cat_image, prompt]
+                    <pre><code class="language-python">interaction = client.interactions.create(
+    model=&quot;gemini-nano-banana-3&quot;,
+    input=[
+        {&quot;type&quot;: &quot;image&quot;, &quot;data&quot;: image_b64, &quot;mime_type&quot;: mime_type},
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Segment the cat cleanly and remove the entire background.&quot;,
+        },
+    ],
+    response_format={
+        &quot;type&quot;: &quot;image&quot;,
+        &quot;background&quot;: &quot;transparent&quot;,
+        &quot;mime_type&quot;: &quot;image/png&quot;,
+        &quot;image_size&quot;: &quot;2K&quot;,
+    },
 )</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print the response containing segmentation information.</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Decode and save the transparent RGBA cutout.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">print(response.text)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Display and save the overlaid mask.
-Extract the JSON part from the response (it might be wrapped in markdown)</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">response_text = response.text
-if &quot;```json&quot; in response_text:
-    json_str = response_text.split(&quot;```json&quot;)[1].split(&quot;```&quot;)[0].strip()
-elif &quot;[&quot; in response_text and &quot;]&quot; in response_text:
-    start = response_text.find(&quot;[&quot;)
-    end = response_text.rfind(&quot;]&quot;) + 1
-    json_str = response_text[start:end]
-else:
-    json_str = response_text</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Parse JSON data</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">mask_data = json.loads(json_str)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Get the first mask. This assumes a mask was returned.</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">first_mask = mask_data[0]</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Extract base64 encoded mask</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">mask_base64 = first_mask.get(&quot;mask&quot;, &quot;&quot;)
-if &quot;base64,&quot; in mask_base64:
-    mask_base64 = mask_base64.split(&quot;base64,&quot;)[1]</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Decode and load the mask image</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">mask_bytes = base64.b64decode(mask_base64)
-mask_image = Image.open(BytesIO(mask_bytes))</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Convert images to RGBA</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">cat_image = cat_image.convert(&quot;RGBA&quot;)
-mask_image = mask_image.convert(&quot;L&quot;)  # Convert mask to grayscale</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Create a bright colored overlay (bright pink)</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">overlay = Image.new(
-    &quot;RGBA&quot;, mask_image.size, (255, 0, 255, 128)
-)  # Bright pink, semi-transparent</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Use the mask to determine where to apply the color.
-We need the mask as an alpha channel</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">overlay.putalpha(mask_image)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Resize the overlay to match the original image if needed</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">if overlay.size != cat_image.size:
-    overlay = overlay.resize(cat_image.size)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Overlay the colored mask on the original image. Save both images.</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">result = Image.alpha_composite(cat_image, overlay)
-
-mask_filename = f&quot;cat_mask.png&quot;
-mask_image.save(mask_filename)
-
-merged_filename = f&quot;cat_with_mask.png&quot;
-result.save(merged_filename)</code></pre>
+                    <pre><code class="language-python">cutout_bytes = base64.b64decode(interaction.output_image.data)
+output_path = Path(&quot;cat-cutout.png&quot;)
+output_path.write_bytes(cutout_bytes)
+print(f&quot;Saved transparent cutout to {output_path} ({len(cutout_bytes):,} bytes)&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    First, install the Google Generative AI library
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK and httpx
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai httpx</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Set your API key
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python cat_segmentation.py</span></span>
-# Expected output (example):
-# [{&quot;box_2d&quot;: [100, 50, 900, 750], &quot;mask&quot;: &quot;base64_encoded_png_data&quot;, &quot;label&quot;: &quot;Main Coon Cat&quot;}, ...]</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">export GEMINI_API_KEY=&quot;your-api-key&quot;</span></span></code></pre>
                 </div>
             </div>
-            <hr>
-            <div style="margin: 30px 0; text-align: center;">
-                <figure>
-                    <img src="images/image-segmentation.png" alt="An illustration or output
-                    from the example code" style="max-width: 100%; border: 1px solid #eee;
-                    border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                    <figcaption style="margin-top: 10px; color: #666; font-style: italic;"></figcaption>
-                </figure>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the example
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run image-segmentation.py</span></span>
+Saved transparent cutout to cat-cutout.png (842,190 bytes)</code></pre>
+                </div>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/vision?lang=python#image_segmentation"
-                         target="_blank">Gemini docs link 1</a></li>
+                <li><a href="https://aistudio.google.com/docs/image-generation" target="_blank" rel="noopener noreferrer">Gemini API Docs: Image Generation</a></li>
+                <li><a href="https://aistudio.google.com/docs/image-understanding" target="_blank" rel="noopener noreferrer">Gemini API Docs: Image Understanding</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
                     <span>← Previous:</span> <a href="../007-bounding-boxes/">Bounding boxes</a>
                 </p>
                 <p class="next">
-                    <span>Next:</span> <a href="../009-audio-q-a/">Audio question answering</a> →
+                    <span>Next:</span> <a href="../009-audio-q-a/">Audio Understanding (Q&amp;A &amp; Summarization)</a> →
                 </p>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -580,12 +437,10 @@ result.save(merged_filename)</code></pre>
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -593,52 +448,40 @@ result.save(merged_filename)</code></pre>
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

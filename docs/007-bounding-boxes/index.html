@@ -4,28 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bounding boxes - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,173 +210,253 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">Images</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Images</a>
                     </div>
                     <h1 style="margin: 0; margin-bottom: 10px;">Bounding boxes</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">from google import genai
-import requests
-from PIL import Image
+                    <pre id="all-python-code" style="display: none;"># Import standard library utilities, httpx, Pillow, Pydantic, and the Google GenAI SDK.
+import base64
 from io import BytesIO
-client = genai.Client(api_key=&quot;YOUR_API_KEY&quot;)
-prompt = (
-    &quot;Return a bounding box for the cat in this image &quot;
-    &quot;in [ymin, xmin, ymax, xmax] format.&quot;
+
+import httpx
+from google import genai
+from PIL import Image
+from pydantic import BaseModel
+
+
+# Define Pydantic models for each [ymin, xmin, ymax, xmax] bounding box and the full list.
+class BoundingBox(BaseModel):
+    box_2d: list[int]
+    label: str
+
+
+class BoundingBoxes(BaseModel):
+    objects: list[BoundingBox]
+
+
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# Download a sample cat image, base64-encode it, and read its actual pixel dimensions.
+resp = httpx.get(&quot;https://cataas.com/cat&quot;, follow_redirects=True)
+resp.raise_for_status()
+mime_type = resp.headers.get(&quot;content-type&quot;, &quot;image/jpeg&quot;).split(&quot;;&quot;)[0]
+image_b64 = base64.b64encode(resp.content).decode(&quot;utf-8&quot;)
+
+with Image.open(BytesIO(resp.content)) as img:
+    width, height = img.size
+
+# Request schema-constrained bounding boxes scaled from 0 to 1000.
+interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;image&quot;,
+            &quot;data&quot;: image_b64,
+            &quot;mime_type&quot;: mime_type,
+            &quot;resolution&quot;: &quot;high&quot;,
+        },
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: (
+                &quot;Detect the cat and any prominent objects in this image. &quot;
+                &quot;Return each box_2d as [ymin, xmin, ymax, xmax] normalized to 0-1000.&quot;
+            ),
+        },
+    ],
+    generation_config={&quot;thinking_level&quot;: &quot;medium&quot;},
+    response_format={
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;mime_type&quot;: &quot;application/json&quot;,
+        &quot;schema&quot;: BoundingBoxes.model_json_schema(),
+    },
 )
-image_url = &quot;https://cataas.com/cat&quot;
-response = requests.get(image_url)
-cat_image = Image.open(BytesIO(response.content))
-response = client.models.generate_content(
-    model=&quot;gemini-1.5-pro&quot;, contents=[cat_image, prompt]
-)
-print(response.text)
-y_min = (200 / 1000) * 800  # 160
-x_min = (300 / 1000) * 1000  # 300
-y_max = (700 / 1000) * 800  # 560
-x_max = (800 / 1000) * 1000  # 800
-</div>
-                </div>            </div>
+
+# Parse the JSON response and convert each normalized box into absolute pixel coordinates.
+detections = BoundingBoxes.model_validate_json(interaction.output_text)
+
+for item in detections.objects:
+    ymin, xmin, ymax, xmax = item.box_2d
+    x1 = round((xmin / 1000) * width)
+    y1 = round((ymin / 1000) * height)
+    x2 = round((xmax / 1000) * width)
+    y2 = round((ymax / 1000) * height)
+    print(f&quot;{item.label}: normalized={item.box_2d} -&gt; pixels=({x1}, {y1}, {x2}, {y2})&quot;)</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates how to use the Gemini API to detect an object (a cat) in an image and retrieve its bounding box coordinates.
+                Detect objects in an image with structured JSON output and convert normalized coordinates to pixel coordinates.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import necessary libraries. Make sure Pillow is installed!</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Import standard library utilities, httpx, Pillow, Pydantic, and the Google GenAI SDK.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">from google import genai
-import requests
+                    <pre><code class="language-python">import base64
+from io import BytesIO
+
+import httpx
+from google import genai
 from PIL import Image
-from io import BytesIO</code></pre>
+from pydantic import BaseModel</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Initialize the Gemini client with your API key</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Define Pydantic models for each [ymin, xmin, ymax, xmax] bounding box and the full list.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=&quot;YOUR_API_KEY&quot;)</code></pre>
+                    <pre><code class="language-python">class BoundingBox(BaseModel):
+    box_2d: list[int]
+    label: str
+
+
+class BoundingBoxes(BaseModel):
+    objects: list[BoundingBox]</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Specify the prompt, asking for a bounding box around the cat</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">prompt = (
-    &quot;Return a bounding box for the cat in this image &quot;
-    &quot;in [ymin, xmin, ymax, xmax] format.&quot;
+                    <pre><code class="language-python">client = genai.Client()</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Download a sample cat image, base64-encode it, and read its actual pixel dimensions.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">resp = httpx.get(&quot;https://cataas.com/cat&quot;, follow_redirects=True)
+resp.raise_for_status()
+mime_type = resp.headers.get(&quot;content-type&quot;, &quot;image/jpeg&quot;).split(&quot;;&quot;)[0]
+image_b64 = base64.b64encode(resp.content).decode(&quot;utf-8&quot;)
+
+with Image.open(BytesIO(resp.content)) as img:
+    width, height = img.size</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Request schema-constrained bounding boxes scaled from 0 to 1000.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;image&quot;,
+            &quot;data&quot;: image_b64,
+            &quot;mime_type&quot;: mime_type,
+            &quot;resolution&quot;: &quot;high&quot;,
+        },
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: (
+                &quot;Detect the cat and any prominent objects in this image. &quot;
+                &quot;Return each box_2d as [ymin, xmin, ymax, xmax] normalized to 0-1000.&quot;
+            ),
+        },
+    ],
+    generation_config={&quot;thinking_level&quot;: &quot;medium&quot;},
+    response_format={
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;mime_type&quot;: &quot;application/json&quot;,
+        &quot;schema&quot;: BoundingBoxes.model_json_schema(),
+    },
 )</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Download the cat image from cataas.com</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Parse the JSON response and convert each normalized box into absolute pixel coordinates.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">image_url = &quot;https://cataas.com/cat&quot;
-response = requests.get(image_url)
-cat_image = Image.open(BytesIO(response.content))</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Call the Gemini API to generate content with the image and prompt</div>
+                    <pre><code class="language-python">detections = BoundingBoxes.model_validate_json(interaction.output_text)
 
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">response = client.models.generate_content(
-    model=&quot;gemini-1.5-pro&quot;, contents=[cat_image, prompt]
-)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Print the response text, which will contain the bounding box coordinates</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">print(response.text)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Normalize Coordinates
-The model returns bounding box coordinates in the format [y_min, x_min, y_max, x_max].
-To convert these normalized coordinates to the pixel coordinates of your original image, follow these steps:
-1. Divide each output coordinate by 1000.
-2. Multiply the x-coordinates by the original image width.
-3. Multiply the y-coordinates by the original image height.
-
-Example Calculation (assuming the model returns [200, 300, 700, 800] and the image is 1000x800):</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">y_min = (200 / 1000) * 800  # 160
-x_min = (300 / 1000) * 1000  # 300
-y_max = (700 / 1000) * 800  # 560
-x_max = (800 / 1000) * 1000  # 800</code></pre>
+for item in detections.objects:
+    ymin, xmin, ymax, xmax = item.box_2d
+    x1 = round((xmin / 1000) * width)
+    y1 = round((ymin / 1000) * height)
+    x2 = round((xmax / 1000) * width)
+    y2 = round((ymax / 1000) * height)
+    print(f&quot;{item.label}: normalized={item.box_2d} -&gt; pixels=({x1}, {y1}, {x2}, {y2})&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    First, install the Google Generative AI library, requests, and Pillow
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK, httpx, Pillow, and Pydantic
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai Pillow requests</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai httpx pillow pydantic</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Set your API key
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python object-detection.py</span></span>
-[0.1, 0.2, 0.7, 0.8]</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">export GEMINI_API_KEY=&quot;your-api-key&quot;</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the example
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run bounding-boxes.py</span></span>
+cat: normalized=[124, 185, 912, 810] -&gt; pixels=(148, 74, 648, 547)
+cushion: normalized=[640, 42, 988, 955] -&gt; pixels=(34, 384, 764, 593)</code></pre>
                 </div>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/vision?lang=python#bbox"
-                         target="_blank">Gemini docs link 1</a></li>
+                <li><a href="https://aistudio.google.com/docs/image-understanding" target="_blank" rel="noopener noreferrer">Gemini API Docs: Image Understanding</a></li>
+                <li><a href="https://aistudio.google.com/docs/structured-output" target="_blank" rel="noopener noreferrer">Gemini API Docs: Structured Output</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../006-editing-images/">Edit an image</a>
+                    <span>← Previous:</span> <a href="../044-advanced-image-editing/">Advanced image editing with Nano Banana 3</a>
                 </p>
                 <p class="next">
                     <span>Next:</span> <a href="../008-image-segmentation/">Image segmentation</a> →
@@ -374,40 +464,35 @@ x_max = (800 / 1000) * 1000  # 800</code></pre>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -415,12 +500,10 @@ x_max = (800 / 1000) * 1000  # 800</code></pre>
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -428,52 +511,40 @@ x_max = (800 / 1000) * 1000  # 800</code></pre>
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

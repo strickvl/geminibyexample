@@ -1,1 +1,1 @@
-https://ai.google.dev/gemini-api/docs/safety-settings#python
+https://aistudio.google.com/docs/safety-settings

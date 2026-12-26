@@ -1,3 +1,2 @@
-https://ai.google.dev/gemini-api/docs/text-generation
-https://ai.google.dev/gemini-api/docs/troubleshooting?lang=python
-https://ai.google.dev/gemini-api/docs/rate-limits?hl=en
+https://aistudio.google.com/docs/troubleshooting
+https://aistudio.google.com/docs/rate-limits

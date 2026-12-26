@@ -3,29 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Code execution - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <title>Code Execution &amp; Agentic Vision - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,304 +210,308 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">Agentic behaviour</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Tools, Grounding &amp; Agents</a>
                     </div>
-                    <h1 style="margin: 0; margin-bottom: 10px;">Code execution</h1>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Code Execution &amp; Agentic Vision</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">from google import genai
-from google.genai import types
-import os
+                    <pre id="all-python-code" style="display: none;">import base64
+from pathlib import Path
+
+from google import genai
 from rich.console import Console
 from rich.markdown import Markdown
-from rich.syntax import Syntax
 from rich.panel import Panel
+from rich.syntax import Syntax
+
+# Initialize Rich for formatted terminal output and the GenAI client
 console = Console()
-client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))
-response = client.models.generate_content(
-    model=&quot;gemini-2.0-flash&quot;,
-    contents=&quot;What is the sum of the first 50 prime numbers? &quot;
-    &quot;Generate and run code for the calculation, and make sure you get all 50.&quot;,
-    config=types.GenerateContentConfig(
-        tools=[types.Tool(code_execution=types.ToolCodeExecution)]
+client = genai.Client()
+
+# Part 1: Sandboxed code execution for exact computation.
+# Gemini writes Python, runs it in its sandbox, and incorporates the output.
+interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=(
+        &quot;What is the sum of the first 50 prime numbers? &quot;
+        &quot;Write and run Python code to verify the answer.&quot;
     ),
+    tools=[{&quot;type&quot;: &quot;code_execution&quot;}],
 )
 
-
-for part in response.candidates[0].content.parts:
-    if part.text is not None:
-        console.print(Markdown(part.text))
-
-    if part.executable_code is not None:
-        code = part.executable_code.code
-language = (
-            &quot;python&quot;
-            if &quot;def &quot; in code or &quot;import &quot; in code or &quot;print(&quot; in code
-            else &quot;text&quot;
-        )
+# Inspect each execution step: generated code, sandbox output, and final answer
+image_index = 0
+for step in interaction.steps or []:
+    if step.type == &quot;code_execution_call&quot;:
+        code = (step.arguments.code or &quot;&quot;).strip() if step.arguments else &quot;&quot;
         console.print(
             Panel(
-                Syntax(code, language, theme=&quot;monokai&quot;, line_numbers=True),
+                Syntax(code, &quot;python&quot;, theme=&quot;monokai&quot;, line_numbers=True),
                 title=&quot;Code&quot;,
                 border_style=&quot;blue&quot;,
             )
         )
+    elif step.type == &quot;code_execution_result&quot;:
+        if isinstance(step.result, str):
+            console.print(Panel(step.result.strip(), title=&quot;Output&quot;, border_style=&quot;green&quot;))
+        else:
+            for item in step.result or []:
+                if item.type == &quot;text&quot; and item.text:
+                    console.print(Panel(item.text.strip(), title=&quot;Output&quot;, border_style=&quot;green&quot;))
+                elif item.type == &quot;image&quot; and item.data:
+                    image_index += 1
+                    out_path = Path(f&quot;execution_output_{image_index}.png&quot;)
+                    out_path.write_bytes(base64.b64decode(item.data))
+                    console.print(f&quot;[green]Saved generated image to {out_path}[/green]&quot;)
+    elif step.type == &quot;model_output&quot;:
+        for block in step.content or []:
+            if block.type == &quot;text&quot; and block.text:
+                console.print(Markdown(block.text))
+            elif block.type == &quot;image&quot; and block.data:
+                image_index += 1
+                out_path = Path(f&quot;model_output_{image_index}.png&quot;)
+                out_path.write_bytes(base64.b64decode(block.data))
+                console.print(f&quot;[green]Saved generated image to {out_path}[/green]&quot;)
 
-    if part.code_execution_result is not None:
-        console.print(
-            Panel(
-                part.code_execution_result.output,
-                title=&quot;Output&quot;,
-                border_style=&quot;green&quot;,
-            )
-        )
+# Part 2: Agentic Vision — combine an image input with code_execution.
+# Gemini writes Python to crop, zoom, and inspect fine details before answering.
+image_file = client.files.upload(file=&quot;circuit_board.jpg&quot;)
 
-    if part.inline_data is not None:
-        console.print(
-            &quot;[yellow]Image data available but cannot be displayed in terminal[/yellow]&quot;
-        )
-
-    console.print(&quot;---&quot;)
-</div>
-                </div>            </div>
+vision_interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {&quot;type&quot;: &quot;image&quot;, &quot;uri&quot;: image_file.uri, &quot;mime_type&quot;: image_file.mime_type},
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Zoom in on the small serial number label and transcribe it accurately.&quot;,
+        },
+    ],
+    tools=[{&quot;type&quot;: &quot;code_execution&quot;}],
+)
+console.print(Panel(Markdown(vision_interaction.output_text or &quot;&quot;), title=&quot;Agentic Vision&quot;))</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates how to use the Gemini API to execute code
-(agent-style) and calculate the sum of the first 50 prime numbers.
+                Run sandboxed Python inside Gemini to compute exact results, save generated charts, and zoom into image details.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import the necessary libraries. Make sure you have the rich library installed!</div>
-
+                    <div style="font-size: 0.9em; color: #555;"></div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">from google import genai
-from google.genai import types
-import os
+                    <pre><code class="language-python">import base64
+from pathlib import Path
+
+from google import genai
 from rich.console import Console
 from rich.markdown import Markdown
-from rich.syntax import Syntax
-from rich.panel import Panel</code></pre>
+from rich.panel import Panel
+from rich.syntax import Syntax</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Initialize the rich console and the Gemini client</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Initialize Rich for formatted terminal output and the GenAI client</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">console = Console()
-client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))</code></pre>
+client = genai.Client()</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Configure the model to use the code execution tool.
-Note that not all models support code execution.
-The code execution environment includes a number of popular libraries like
-sklearn, matplotlib, pandas, pdfminer and so on.
-You can't install your own libraries.</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Part 1: Sandboxed code execution for exact computation.<br>Gemini writes Python, runs it in its sandbox, and incorporates the output.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">response = client.models.generate_content(
-    model=&quot;gemini-2.0-flash&quot;,
-    contents=&quot;What is the sum of the first 50 prime numbers? &quot;
-    &quot;Generate and run code for the calculation, and make sure you get all 50.&quot;,
-    config=types.GenerateContentConfig(
-        tools=[types.Tool(code_execution=types.ToolCodeExecution)]
+                    <pre><code class="language-python">interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=(
+        &quot;What is the sum of the first 50 prime numbers? &quot;
+        &quot;Write and run Python code to verify the answer.&quot;
     ),
-)
-
-
-for part in response.candidates[0].content.parts:
-    if part.text is not None:
-        console.print(Markdown(part.text))
-
-    if part.executable_code is not None:
-        code = part.executable_code.code</code></pre>
+    tools=[{&quot;type&quot;: &quot;code_execution&quot;}],
+)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Detect language (simple approach)</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Inspect each execution step: generated code, sandbox output, and final answer</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">language = (
-            &quot;python&quot;
-            if &quot;def &quot; in code or &quot;import &quot; in code or &quot;print(&quot; in code
-            else &quot;text&quot;
-        )
+                    <pre><code class="language-python">image_index = 0
+for step in interaction.steps or []:
+    if step.type == &quot;code_execution_call&quot;:
+        code = (step.arguments.code or &quot;&quot;).strip() if step.arguments else &quot;&quot;
         console.print(
             Panel(
-                Syntax(code, language, theme=&quot;monokai&quot;, line_numbers=True),
+                Syntax(code, &quot;python&quot;, theme=&quot;monokai&quot;, line_numbers=True),
                 title=&quot;Code&quot;,
                 border_style=&quot;blue&quot;,
             )
         )
+    elif step.type == &quot;code_execution_result&quot;:
+        if isinstance(step.result, str):
+            console.print(Panel(step.result.strip(), title=&quot;Output&quot;, border_style=&quot;green&quot;))
+        else:
+            for item in step.result or []:
+                if item.type == &quot;text&quot; and item.text:
+                    console.print(Panel(item.text.strip(), title=&quot;Output&quot;, border_style=&quot;green&quot;))
+                elif item.type == &quot;image&quot; and item.data:
+                    image_index += 1
+                    out_path = Path(f&quot;execution_output_{image_index}.png&quot;)
+                    out_path.write_bytes(base64.b64decode(item.data))
+                    console.print(f&quot;[green]Saved generated image to {out_path}[/green]&quot;)
+    elif step.type == &quot;model_output&quot;:
+        for block in step.content or []:
+            if block.type == &quot;text&quot; and block.text:
+                console.print(Markdown(block.text))
+            elif block.type == &quot;image&quot; and block.data:
+                image_index += 1
+                out_path = Path(f&quot;model_output_{image_index}.png&quot;)
+                out_path.write_bytes(base64.b64decode(block.data))
+                console.print(f&quot;[green]Saved generated image to {out_path}[/green]&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Part 2: Agentic Vision — combine an image input with code_execution.<br>Gemini writes Python to crop, zoom, and inspect fine details before answering.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">image_file = client.files.upload(file=&quot;circuit_board.jpg&quot;)
 
-    if part.code_execution_result is not None:
-        console.print(
-            Panel(
-                part.code_execution_result.output,
-                title=&quot;Output&quot;,
-                border_style=&quot;green&quot;,
-            )
-        )
-
-    if part.inline_data is not None:
-        console.print(
-            &quot;[yellow]Image data available but cannot be displayed in terminal[/yellow]&quot;
-        )
-
-    console.print(&quot;---&quot;)</code></pre>
+vision_interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=[
+        {&quot;type&quot;: &quot;image&quot;, &quot;uri&quot;: image_file.uri, &quot;mime_type&quot;: image_file.mime_type},
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Zoom in on the small serial number label and transcribe it accurately.&quot;,
+        },
+    ],
+    tools=[{&quot;type&quot;: &quot;code_execution&quot;}],
+)
+console.print(Panel(Markdown(vision_interaction.output_text or &quot;&quot;), title=&quot;Agentic Vision&quot;))</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    First, install the Google Generative AI library
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK and Rich for terminal formatting
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai rich</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai rich</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the script (requires a local circuit_board.jpg for Part 2)
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python code-execution.py</span></span>
-Okay, I can help you find the sum of the first 50 prime numbers. Here&#x27;s how I&#x27;ll approach this:                                       
- 1 Generate a list of the first 50 prime numbers. I&#x27;ll need an efficient way to identify prime numbers. I can use the Sieve of        
-   Eratosthenes method or a simpler trial division approach.                                                                          
- 2 Sum the prime numbers. Once I have the list, I&#x27;ll simply add them up.                                                              
-Here&#x27;s the Python code to accomplish this:                                                                                            
----
-╭─────────────────────────────────────────────────────────────── Code ───────────────────────────────────────────────────────────────╮
-│    1 def is_prime(n):                                                                                                              │
-│    2     &quot;&quot;&quot;Efficiently determine if a number is prime.&quot;&quot;&quot;                                                                         │
-│    3     if n &lt;= 1:                                                                                                                │
-│    4         return False                                                                                                          │
-│    5     if n &lt;= 3:                                                                                                                │
-│    6         return True                                                                                                           │
-│    7     if n % 2 == 0 or n % 3 == 0:                                                                                              │
-│    8         return False                                                                                                          │
-│    9     i = 5                                                                                                                     │
-│   10     while i * i &lt;= n:                                                                                                         │
-│   11         if n % i == 0 or n % (i + 2) == 0:                                                                                    │
-│   12             return False                                                                                                      │
-│   13         i += 6                                                                                                                │
-│   14     return True                                                                                                               │
-│   15                                                                                                                               │
-│   16 primes = []                                                                                                                   │
-│   17 num = 2                                                                                                                       │
-│   18 while len(primes) &lt; 50:                                                                                                       │
-│   19     if is_prime(num):                                                                                                         │
-│   20         primes.append(num)                                                                                                    │
-│   21     num += 1                                                                                                                  │
-│   22                                                                                                                               │
-│   23 print(f&#x27;{primes=}&#x27;)                                                                                                           │
-│   24 print(f&#x27;{sum(primes)=}&#x27;)                                                                                                      │
-│   25                                                                                                                               │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
----
-╭────────────────────────────────────────────────────────────── Output ──────────────────────────────────────────────────────────────╮
-│ primes=[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113,   │
-│ 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229]                                │
-│ sum(primes)=5117                                                                                                                   │
-│                                                                                                                                    │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
----
-The sum of the first 50 prime numbers is 5117.                                                                                        
----</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run code-execution.py</span></span>
+╭────────────────────────────── Code ──────────────────────────────╮
+│  1 def is_prime(n: int) -&gt; bool:                                 │
+│  2     if n &lt; 2:                                                 │
+│  3         return False                                          │
+│  4     return all(n % i != 0 for i in range(2, int(n**0.5) + 1)) │
+│  5                                                               │
+│  6 primes = []                                                   │
+│  7 candidate = 2                                                 │
+│  8 while len(primes) &lt; 50:                                       │
+│  9     if is_prime(candidate):                                   │
+│ 10         primes.append(candidate)                              │
+│ 11     candidate += 1                                            │
+│ 12                                                               │
+│ 13 print(f&quot;count={len(primes)}, sum={sum(primes)}&quot;)              │
+╰──────────────────────────────────────────────────────────────────╯
+╭───────────────────────────── Output ─────────────────────────────╮
+│ count=50, sum=5117                                               │
+╰──────────────────────────────────────────────────────────────────╯
+The sum of the first 50 prime numbers is **5,117**.
+╭───────────────────────── Agentic Vision ─────────────────────────╮
+│ After cropping and enlarging the bottom-right label, the serial  │
+│ number reads **SN-4829-REV3**.                                   │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
                 </div>
             </div>
             <hr>
             <div style="margin: 30px 0; text-align: center;">
                 <figure>
-                    <img src="images/code_execution.png" alt="An illustration or output
-                    from the example code" style="max-width: 100%; border: 1px solid #eee;
-                    border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                    <figcaption style="margin-top: 10px; color: #666; font-style: italic;"></figcaption>
+                    <img src="images/code_execution.png" alt="Code execution" style="max-width: 100%; border: 1px solid #eee; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <figcaption style="margin-top: 10px; color: #595959; font-style: italic;">Code execution</figcaption>
                 </figure>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/code-execution?lang=python"
-                         target="_blank">Gemini docs link 1</a></li>
-                <li><a href="https://ai.google.dev/gemini-api/docs/code-execution?lang=rest"
-                         target="_blank">Gemini docs link 2</a></li>
+                <li><a href="https://aistudio.google.com/docs/code-execution" target="_blank" rel="noopener noreferrer">Gemini API Docs: Code Execution</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../021-tool-use-function-calling/">Function calling & tool use</a>
+                    <span>← Previous:</span> <a href="../021-tool-use-function-calling/">Tool Use &amp; Function Calling</a>
                 </p>
                 <p class="next">
-                    <span>Next:</span> <a href="../023-mcp-model-context-protocol/">Model Context Protocol</a> →
+                    <span>Next:</span> <a href="../023-mcp-model-context-protocol/">Model Context Protocol (MCP)</a> →
                 </p>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -505,12 +519,10 @@ The sum of the first 50 prime numbers is 5117.
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -518,52 +530,40 @@ The sum of the first 50 prime numbers is 5117.
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {
