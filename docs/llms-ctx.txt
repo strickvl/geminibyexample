@@ -304,9 +304,10 @@ from google import genai
 # Initialize the client using GEMINI_API_KEY from the environment.
 client = genai.Client()
 
-# Enable high thinking effort and automatic thought summaries in generation_config.
+# Enable high thinking effort and automatic thought summaries on gemini-4-neon
+# (paid tier; swap to "gemini-helium" if using a free-tier API key).
 interaction = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input="If the universe is expanding, what is it expanding into? Answer concisely.",
     generation_config={
         "thinking_level": "high",
@@ -418,8 +419,10 @@ client = genai.Client()
 # Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).
 # Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately
 # so you can poll without holding an open HTTP connection.
+# Uses gemini-4-neon (paid tier; use "gemini-4-carbon" for the hardest math/science
+# proofs, or "gemini-helium" on the free tier).
 interaction = client.interactions.create(
-    model="gemini-4-carbon",
+    model="gemini-4-neon",
     input=(
         "Write a comprehensive architectural design document for a multi-region "
         "event-driven order fulfillment system, including data models, failure modes, "
@@ -1817,9 +1820,10 @@ weather_tool = {
 # Initialize the client using your GEMINI_API_KEY environment variable
 client = genai.Client()
 
-# Turn 1: Send the user prompt along with the available tool declarations
+# Turn 1: Send the user prompt along with the available tool declarations.
+# Uses gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
 interaction = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input="What is the weather in Delft?",
     tools=[weather_tool],
 )
@@ -1853,7 +1857,7 @@ for fc in function_calls:
 # Passing previous_interaction_id preserves thought signatures automatically.
 if tool_results:
     final = client.interactions.create(
-        model="gemini-helium",
+        model="gemini-4-neon",
         previous_interaction_id=interaction.id,
         input=tool_results,
         tools=[weather_tool],
@@ -1893,10 +1897,11 @@ from rich.syntax import Syntax
 console = Console()
 client = genai.Client()
 
-# Part 1: Sandboxed code execution for exact computation.
+# Part 1: Sandboxed code execution for exact computation on gemini-4-neon
+# (paid tier; swap to "gemini-helium" on the free tier).
 # Gemini writes Python, runs it in its sandbox, and incorporates the output.
 interaction = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input=(
         "What is the sum of the first 50 prime numbers? "
         "Write and run Python code to verify the answer."
@@ -1943,7 +1948,7 @@ for step in interaction.steps or []:
 image_file = client.files.upload(file="circuit_board.jpg")
 
 vision_interaction = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input=[
         {"type": "image", "uri": image_file.uri, "mime_type": image_file.mime_type},
         {
@@ -2286,9 +2291,10 @@ class ReleaseSummary(BaseModel):
 # Initialize the default v1 client using GEMINI_API_KEY from the environment.
 client = genai.Client()
 
-# Pattern 1: Combine built-in Google Search and URL Context with structured output.
+# Pattern 1: Combine built-in Google Search and URL Context with structured output
+# on gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
 grounded = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input=(
         "Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ "
         "and confirm the release date with Google Search."
@@ -2334,7 +2340,7 @@ inventory_tool = {
 
 # Pattern 2: Mix built-in Google Search with a custom function declaration.
 mixed = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input=(
         "Look up current market reviews for noise-cancelling studio headsets "
         "and check our local warehouse stock for SKU HEADSET-PRO-2."
@@ -2360,7 +2366,7 @@ for step in mixed.steps or []:
 
 if tool_results:
     final = client.interactions.create(
-        model="gemini-helium",
+        model="gemini-4-neon",
         previous_interaction_id=mixed.id,
         input=tool_results,
         tools=[{"type": "google_search"}, inventory_tool],
@@ -2581,6 +2587,7 @@ client = genai.Client()
 # Inspect live token limits for current Gemini models rather than hardcoding them,
 # since context windows and output limits can change across model generations.
 models = [
+    "gemini-4-neon",
     "gemini-helium",
     "gemini-4-carbon",
     "gemini-3.5-flash-lite",
@@ -2602,6 +2609,9 @@ for name in available_models[:3]:
 ```shell
 $ uv pip install google-genai
 $ uv run model-context-windows.py
+gemini-4-neon:
+  Input token limit:  1,048,576
+  Output token limit: 65,536
 gemini-helium:
   Input token limit:  1,048,576
   Output token limit: 65,536
@@ -2613,9 +2623,9 @@ gemini-3.5-flash-lite:
   Output token limit: 65,536
 
 Available models (18 total), first 3:
+  models/gemini-4-neon
   models/gemini-helium
   models/gemini-4-carbon
-  models/gemini-3.5-flash-lite
 ```
 
 For more information, see the official documentation:
@@ -2719,8 +2729,9 @@ questions = [
 
 try:
     for index, question in enumerate(questions, start=1):
+        # Uses gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
         interaction = client.interactions.create(
-            model="gemini-helium",
+            model="gemini-4-neon",
             system_instruction=system_instruction,
             input=[
                 {

@@ -221,6 +221,9 @@
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
                 Examples assume Python <code>&gt;=3.11</code>, the latest <a href="https://pypi.org/project/google-genai/" target="_blank" rel="noopener noreferrer"><code>google-genai</code></a> SDK (<code>&gt;=3.12.0</code>), and a <code>GEMINI_API_KEY</code> environment variable. New workflows default to the <strong>Interactions API</strong> (<code>client.interactions.create</code>), with <code>client.models.*</code> used where appropriate.
             </p>
+            <p style="margin: 20px 0; color: #444; line-height: 1.6;">
+                <strong>Model choices:</strong> Introductory examples use <code>gemini-helium</code> so they work out of the box on both free and paid API keys. Heavier reasoning, tool-use, code-execution, and context-caching examples use <code>gemini-4-neon</code> (paid tier — swap to <code>gemini-helium</code> on a free key), while high-volume demos use <code>gemini-3.5-flash-lite</code>.
+            </p>
             <div style="margin-top: 20px;">
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Text &amp; Reasoning</h3>
                 <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.</p>

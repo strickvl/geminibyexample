@@ -232,6 +232,7 @@ client = genai.Client()
 # Inspect live token limits for current Gemini models rather than hardcoding them,
 # since context windows and output limits can change across model generations.
 models = [
+    &quot;gemini-4-neon&quot;,
     &quot;gemini-helium&quot;,
     &quot;gemini-4-carbon&quot;,
     &quot;gemini-3.5-flash-lite&quot;,
@@ -277,6 +278,7 @@ for name in available_models[:3]:
                 </div>
                 <div class="code">
                     <pre><code class="language-python">models = [
+    &quot;gemini-4-neon&quot;,
     &quot;gemini-helium&quot;,
     &quot;gemini-4-carbon&quot;,
     &quot;gemini-3.5-flash-lite&quot;,
@@ -331,6 +333,9 @@ for name in available_models[:3]:
                         </button>
                     </div>
                     <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run model-context-windows.py</span></span>
+gemini-4-neon:
+  Input token limit:  1,048,576
+  Output token limit: 65,536
 gemini-helium:
   Input token limit:  1,048,576
   Output token limit: 65,536
@@ -342,9 +347,9 @@ gemini-3.5-flash-lite:
   Output token limit: 65,536
 
 Available models (18 total), first 3:
+  models/gemini-4-neon
   models/gemini-helium
-  models/gemini-4-carbon
-  models/gemini-3.5-flash-lite</code></pre>
+  models/gemini-4-carbon</code></pre>
                 </div>
             </div>
             <hr>

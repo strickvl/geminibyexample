@@ -261,9 +261,10 @@ weather_tool = {
 # Initialize the client using your GEMINI_API_KEY environment variable
 client = genai.Client()
 
-# Turn 1: Send the user prompt along with the available tool declarations
+# Turn 1: Send the user prompt along with the available tool declarations.
+# Uses gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).
 interaction = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=&quot;What is the weather in Delft?&quot;,
     tools=[weather_tool],
 )
@@ -297,7 +298,7 @@ for fc in function_calls:
 # Passing previous_interaction_id preserves thought signatures automatically.
 if tool_results:
     final = client.interactions.create(
-        model=&quot;gemini-helium&quot;,
+        model=&quot;gemini-4-neon&quot;,
         previous_interaction_id=interaction.id,
         input=tool_results,
         tools=[weather_tool],
@@ -372,11 +373,11 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 1: Send the user prompt along with the available tool declarations</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 1: Send the user prompt along with the available tool declarations.<br>Uses gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=&quot;What is the weather in Delft?&quot;,
     tools=[weather_tool],
 )</code></pre>
@@ -421,7 +422,7 @@ for fc in function_calls:
                 <div class="code">
                     <pre><code class="language-python">if tool_results:
     final = client.interactions.create(
-        model=&quot;gemini-helium&quot;,
+        model=&quot;gemini-4-neon&quot;,
         previous_interaction_id=interaction.id,
         input=tool_results,
         tools=[weather_tool],

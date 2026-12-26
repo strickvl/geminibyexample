@@ -12,8 +12,10 @@ client = genai.Client()
 # Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).
 # Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately
 # so you can poll without holding an open HTTP connection.
+# Uses gemini-4-neon (paid tier; use "gemini-4-carbon" for the hardest math/science
+# proofs, or "gemini-helium" on the free tier).
 interaction = client.interactions.create(
-    model="gemini-4-carbon",
+    model="gemini-4-neon",
     input=(
         "Write a comprehensive architectural design document for a multi-region "
         "event-driven order fulfillment system, including data models, failure modes, "

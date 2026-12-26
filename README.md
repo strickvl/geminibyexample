@@ -8,6 +8,9 @@ Gemini by Example provides step-by-step tutorials for learning the Google Gemini
 
 The project features:
 
+- Introductory examples use `gemini-helium` (works on both free and paid API tiers)
+- Flagship reasoning, tool-use, code-execution, and context-caching examples use `gemini-4-neon` (paid tier; swap to `gemini-helium` on a free key)
+- Budget high-throughput examples use `gemini-3.5-flash-lite`
 - Annotated Python examples paired side by side with explanations
 - Runnable shell commands with expected outputs
 - Examples organized into logical sections
@@ -42,7 +45,7 @@ Install dependencies with [`uv`](https://docs.astral.sh/uv/), run verification c
 
 ```bash
 uv sync --dev
-uv run ruff check build_examples build_static_site.py tests examples
+uv run ruff check build_examples build_static_site.py generate_new_example.py tests examples
 uv run pytest
 uv run python build_static_site.py
 open docs/index.html

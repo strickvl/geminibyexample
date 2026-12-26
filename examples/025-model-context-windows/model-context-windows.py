@@ -9,6 +9,7 @@ client = genai.Client()
 # Inspect live token limits for current Gemini models rather than hardcoding them,
 # since context windows and output limits can change across model generations.
 models = [
+    "gemini-4-neon",
     "gemini-helium",
     "gemini-4-carbon",
     "gemini-3.5-flash-lite",
