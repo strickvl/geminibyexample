@@ -1,0 +1,2 @@
+https://aistudio.google.com/docs/tool-combination
+https://aistudio.google.com/docs/structured-output

@@ -9,30 +9,42 @@ It is organized by sections, with each example's complete Python code and termin
   * Basic text generation
   * Streaming text
   * System prompt
+  * Multi-turn conversations
   * Content translation
   * Reasoning models
   * Structured output
+  * Background execution & long decode
 * Images
   * Image question answering
   * Image generation
   * Editing images
+  * Advanced image editing with Nano Banana 3
   * Bounding boxes
   * Image segmentation
-* Audio
+* Audio & Speech
   * Audio Understanding (Q&A & Summarization)
   * Audio Transcription
+  * Native text-to-speech
+  * Real-time voice and ephemeral tokens (Live API)
 * Video
   * Video Understanding (Q&A & Summarization)
   * Video Transcription & Timestamps
   * YouTube Video Summarization
-* Documents & Structured Extraction
+  * Video generation and editing
+* Documents & Managed RAG
   * PDF & Office Document Analysis
   * Structured Data Extraction from PDFs
-* Tools & Agentic Behaviour
+  * Managed RAG with File Search
+* Tools, Grounding & Agents
   * Tool Use & Function Calling
   * Code Execution & Agentic Vision
   * Model Context Protocol (MCP)
   * Grounding with Google Search
+  * URL context tool
+  * Grounding with Google Maps
+  * Combining Tools & Structured Output
+  * Decisions API: Zero-Token Routing & Scoring
+  * Deep Research Agent
 * Tokens, Models & Caching
   * Model context windows
   * Token counting
@@ -40,13 +52,14 @@ It is organized by sections, with each example's complete Python code and termin
 * Production & Ecosystem
   * Rate limits and retries
   * Async concurrent requests
+  * Batch API & Service Tiers (Flex / Priority)
   * Multimodal and text embeddings
   * Safety settings and filters
   * Using Gemini with LiteLLM
 
 ## Text & Reasoning
 
-Core text generation, streaming, system instructions, thinking levels, and structured outputs with the Interactions API.
+Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.
 
 ### Basic text generation
 
@@ -148,6 +161,86 @@ Ahoy, matey! An API be a trusty messenger ship that lets two software vessels tr
 ```
 
 For more information, see the official documentation:
+- https://aistudio.google.com/docs/text-generation
+
+### Multi-turn conversations
+
+Maintain conversation history across turns either server-side with previous_interaction_id or client-side with store=False.
+
+```python
+from google import genai
+
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# --- Stateful mode (store=True is the default) ---
+# Stored interactions are retained for 55 days on paid tiers (1 day on free tiers).
+turn1 = client.interactions.create(
+    model="gemini-helium",
+    input="Hi, my name is Phil.",
+)
+print("Stateful turn 1:", turn1.output_text)
+
+# Pass previous_interaction_id to continue the server-side thread.
+# Note: system_instruction, tools, and generation_config are interaction-scoped,
+# so re-pass them on follow-up turns whenever you want them active.
+turn2 = client.interactions.create(
+    model="gemini-helium",
+    input="What is my name?",
+    previous_interaction_id=turn1.id,
+)
+print("Stateful turn 2:", turn2.output_text)
+
+# Optionally delete stored interactions when you no longer need server-side history.
+client.interactions.delete(id=turn2.id)
+client.interactions.delete(id=turn1.id)
+
+# --- Stateless mode (store=False) ---
+# Manage the full conversation transcript locally when you prefer not to store state on Google servers.
+history: list[dict] = [
+    {
+        "type": "user_input",
+        "content": [{"type": "text", "text": "I have 2 cats."}],
+    }
+]
+
+r1 = client.interactions.create(
+    model="gemini-helium",
+    store=False,
+    input=history,
+)
+print("\nStateless turn 1:", r1.output_text)
+
+# Append the raw steps via model_dump() rather than just plain text.
+# Keeping full step objects preserves thought signatures and tool-call metadata across turns.
+history.extend(step.model_dump() for step in r1.steps or [])
+history.append(
+    {
+        "type": "user_input",
+        "content": [{"type": "text", "text": "How many pets do I have?"}],
+    }
+)
+
+r2 = client.interactions.create(
+    model="gemini-helium",
+    store=False,
+    input=history,
+)
+print("Stateless turn 2:", r2.output_text)
+```
+
+```shell
+$ uv pip install google-genai
+$ uv run multi-turn-conversations.py
+Stateful turn 1: Hi Phil! Nice to meet you. How can I help you today?
+Stateful turn 2: Your name is Phil.
+
+Stateless turn 1: That sounds lovely! What are your cats' names?
+Stateless turn 2: You mentioned that you have 2 cats, so you have 2 pets.
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/interactions-overview
 - https://aistudio.google.com/docs/text-generation
 
 ### Content translation
@@ -309,9 +402,87 @@ Name: Moonshine, Colour: black and white, Special Ability: Invisible at night
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/structured-output
 
+### Background execution & long decode
+
+Run long-output generation asynchronously with background=True and poll until multi-hop Long Decode completes.
+
+```python
+import time
+
+from google import genai
+
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# The default output cap is 64K (65,536) tokens.
+# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).
+# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately
+# so you can poll without holding an open HTTP connection.
+interaction = client.interactions.create(
+    model="gemini-4-carbon",
+    input=(
+        "Write a comprehensive architectural design document for a multi-region "
+        "event-driven order fulfillment system, including data models, failure modes, "
+        "idempotency guarantees, and operational runbooks."
+    ),
+    background=True,
+    generation_config={
+        "max_output_tokens": 131072,
+        "thinking_level": "high",
+    },
+)
+print(f"Started background interaction: {interaction.id} (status: {interaction.status})")
+
+# Poll until the interaction finishes, cancelling if it exceeds a local timeout budget.
+deadline = time.monotonic() + 600
+while interaction.status in ("in_progress", "queued"):
+    if time.monotonic() > deadline:
+        client.interactions.cancel(id=interaction.id)
+        print(f"Cancelled timed-out interaction: {interaction.id}")
+        break
+    time.sleep(5)
+    interaction = client.interactions.get(id=interaction.id)
+    print(f"Status: {interaction.status}")
+
+# Each Long Decode hop appends its own model_output step, so join text across all of them.
+if interaction.status == "completed":
+    text_blocks = [
+        block.text
+        for step in interaction.steps or []
+        if step.type == "model_output"
+        for block in step.content or []
+        if block.type == "text" and block.text
+    ]
+    full_document = "".join(text_blocks)
+    print(f"\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.")
+    print(full_document[:400] + "...")
+elif interaction.status == "failed":
+    # Failed interactions report structured details in the .errors list.
+    print("Interaction failed:", interaction.errors)
+```
+
+```shell
+$ uv pip install google-genai
+$ uv run background-execution-long-decode.py
+Started background interaction: int_01j9x7k2p4m8q6r3 (status: in_progress)
+Status: in_progress
+Status: in_progress
+Status: completed
+
+Completed: 84,320 characters across 2 output blocks.
+# Multi-Region Event-Driven Order Fulfillment Architecture
+
+## 1. Executive Summary
+This design specifies a globally distributed order fulfillment platform engineered for active-active regional availability, strict idempotency on payment and inventory transitions, and deterministic replay from an append-only event log...
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/background-execution
+- https://aistudio.google.com/docs/long-decode
+
 ## Images
 
-Image understanding, Nano Banana 3 generation and editing, bounding boxes, and segmentation.
+Image understanding, Nano Banana 3 generation, multi-turn editing, layers, masks, SVG output, bounding boxes, and segmentation.
 
 ### Image question answering
 
@@ -493,6 +664,119 @@ Saved follow-up edit to cat_with_hat_night.png
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/image-generation
 
+### Advanced image editing with Nano Banana 3
+
+Generate layered editable SVGs and apply hard mask-based image edits using Nano Banana 3.
+
+```python
+# Import standard library helpers, Pillow for creating a lossless mask, and the Google GenAI SDK.
+import base64
+import io
+from pathlib import Path
+
+from google import genai
+from PIL import Image, ImageDraw
+
+# SVG layering and mask annotations require v1beta; allow a 300s timeout for 2K generation.
+# Do not set max_output_tokens when requesting image outputs from gemini-nano-banana-3.
+client = genai.Client(http_options={"api_version": "v1beta", "timeout": 300_000})
+
+# 1. Layered editable SVG generation: request both an editable vector SVG and a 2K raster preview.
+svg_interaction = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input=(
+        "Design a minimalist mid-century astronomy exhibition poster titled "
+        "'ECLIPSE 2026' with clean geometric planets and bold typography."
+    ),
+    response_modalities=["text", "image"],
+    response_format={"type": "image", "aspect_ratio": "3:4", "image_size": "2K"},
+    generation_config={
+        "image_config": {"task": "svg_layering"},
+        "thinking_level": "medium",
+    },
+)
+
+# Iterate model_output steps to save both the layered SVG file and the PNG preview.
+preview_path = Path("poster_preview.png")
+for step in svg_interaction.steps or []:
+    if step.type != "model_output":
+        continue
+    for item in step.content or []:
+        mime = str(getattr(item, "mime_type", None) or "")
+        data = getattr(item, "data", None)
+        if not data:
+            continue
+        if "svg" in mime:
+            svg_bytes = base64.b64decode(data)
+            Path("poster.svg").write_bytes(svg_bytes)
+            print(f"Saved poster.svg ({len(svg_bytes):,} bytes)")
+        elif mime.startswith("image/"):
+            preview_bytes = base64.b64decode(data)
+            preview_path.write_bytes(preview_bytes)
+            print(f"Saved {preview_path} ({len(preview_bytes):,} bytes)")
+
+# 2. Hard mask-based editing: build a lossless PNG mask matching the base image dimensions.
+# Pixels with luminance >127 (white) are edited; pixels <=127 (black) are preserved unchanged.
+base_bytes = preview_path.read_bytes()
+with Image.open(io.BytesIO(base_bytes)) as base_img:
+    width, height = base_img.size
+
+mask_img = Image.new("L", (width, height), color=0)
+draw = ImageDraw.Draw(mask_img)
+draw.rectangle(
+    [int(width * 0.25), int(height * 0.20), int(width * 0.75), int(height * 0.55)],
+    fill=255,
+)
+mask_buf = io.BytesIO()
+mask_img.save(mask_buf, format="PNG")
+mask_bytes = mask_buf.getvalue()
+
+# Tag each input image with an image_metadata annotation identifying base_image and mask.
+mask_interaction = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input=[
+        {
+            "type": "image",
+            "data": base64.b64encode(base_bytes).decode("utf-8"),
+            "mime_type": "image/png",
+            "annotations": [
+                {"type": "image_metadata", "reference_type": "base_image"}
+            ],
+        },
+        {
+            "type": "image",
+            "data": base64.b64encode(mask_bytes).decode("utf-8"),
+            "mime_type": "image/png",
+            "annotations": [
+                {"type": "image_metadata", "reference_type": "mask"}
+            ],
+        },
+        {
+            "type": "text",
+            "text": "Replace the masked area with a glowing ringed planet in warm gold.",
+        },
+    ],
+    response_format={"type": "image", "mime_type": "image/png"},
+)
+
+# Decode and save the hard-masked edit output.
+edited_bytes = base64.b64decode(mask_interaction.output_image.data)
+Path("edited.png").write_bytes(edited_bytes)
+print(f"Saved edited.png ({len(edited_bytes):,} bytes)")
+```
+
+```shell
+$ uv pip install google-genai pillow
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run advanced-image-editing.py
+Saved poster.svg (48,912 bytes)
+Saved poster_preview.png (1,426,804 bytes)
+Saved edited.png (1,489,310 bytes)
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/image-generation
+
 ### Bounding boxes
 
 Detect objects in an image with structured JSON output and convert normalized coordinates to pixel coordinates.
@@ -637,9 +921,9 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/image-generation
 - https://aistudio.google.com/docs/image-understanding
 
-## Audio
+## Audio & Speech
 
-Multimodal audio understanding and dedicated speech transcription with timestamps and speaker diarization.
+Audio understanding, dedicated transcription with diarization, native text-to-speech, and real-time voice with the Live API.
 
 ### Audio Understanding (Q&A & Summarization)
 
@@ -777,9 +1061,215 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/transcribe
 - https://aistudio.google.com/docs/audio
 
+### Native text-to-speech
+
+Synthesize expressive single-speaker and multi-speaker audio with Gemini native TTS models.
+
+```python
+# Import standard library helpers and the Google GenAI SDK.
+import base64
+from pathlib import Path
+
+from google import genai
+
+# Native TTS on the Interactions API requires api_version="v1beta".
+# Use "gemini-3.8-flash-tts" for expressive speech, or "gemini-3.8-flash-lite-tts" for high-volume workloads.
+client = genai.Client(http_options={"api_version": "v1beta"})
+
+# 1. Single-speaker TTS: pass speech_config as a list with a single voice dict.
+# Style directions live in speech_metadata annotations, and inline tags like <short pause> control pacing.
+single = client.interactions.create(
+    model="gemini-3.8-flash-tts",
+    input=[
+        {
+            "type": "user_input",
+            "content": [
+                {
+                    "type": "text",
+                    "text": "Have a wonderful day! <short pause> Really.",
+                    "annotations": [
+                        {
+                            "type": "speech_metadata",
+                            "style": "cheerful and friendly",
+                        }
+                    ],
+                }
+            ],
+        }
+    ],
+    response_format={"type": "audio"},
+    generation_config={"speech_config": [{"voice": "Kore"}]},
+)
+
+# Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no wave module is needed.
+# (Streaming TTS returns headerless PCM chunks instead.)
+single_bytes = base64.b64decode(single.output_audio.data)
+Path("single.wav").write_bytes(single_bytes)
+print(f"Saved single.wav ({len(single_bytes):,} bytes)")
+
+# 2. Multi-speaker dialogue: pass speech_config as a dict with a "speakers" list
+# mapping each speaker name in speech_metadata to a distinct voice.
+multi = client.interactions.create(
+    model="gemini-3.8-flash-tts",
+    input=[
+        {
+            "type": "user_input",
+            "content": [
+                {
+                    "type": "text",
+                    "text": "How's it going today Jane?",
+                    "annotations": [
+                        {
+                            "type": "speech_metadata",
+                            "speaker": "Joe",
+                            "style": "cheerful and friendly",
+                        }
+                    ],
+                },
+                {
+                    "type": "text",
+                    "text": "Not too bad! <chuckle> Ready to test these voices?",
+                    "annotations": [
+                        {
+                            "type": "speech_metadata",
+                            "speaker": "Jane",
+                            "style": "calm and relaxed",
+                        }
+                    ],
+                },
+            ],
+        }
+    ],
+    response_format={"type": "audio"},
+    generation_config={
+        "speech_config": {
+            "speakers": [
+                {"speaker": "Joe", "voice": "Puck"},
+                {"speaker": "Jane", "voice": "Kore"},
+            ]
+        }
+    },
+)
+
+# Decode and save the multi-speaker WAV dialogue to disk.
+dialogue_bytes = base64.b64decode(multi.output_audio.data)
+Path("dialogue.wav").write_bytes(dialogue_bytes)
+print(f"Saved dialogue.wav ({len(dialogue_bytes):,} bytes)")
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run text-to-speech.py
+Saved single.wav (158,444 bytes)
+Saved dialogue.wav (273,644 bytes)
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/speech-generation
+- https://aistudio.google.com/docs/voice-design
+
+### Real-time voice and ephemeral tokens (Live API)
+
+Mint a short-lived ephemeral token for client apps and stream live audio with transcripts over WebSockets.
+
+```python
+# Import standard library helpers and the Google GenAI SDK.
+import asyncio
+import wave
+from datetime import datetime, timedelta, timezone
+
+from google import genai
+
+# Live API sessions and ephemeral token minting require api_version="v1beta".
+# Use "gemini-live-1" for WebSocket voice sessions, or "gemini-live-duplex-1" for full-duplex WebRTC.
+client = genai.Client(http_options={"api_version": "v1beta"})
+
+# 1. Mint a short-lived ephemeral token on your backend so browser or mobile clients
+# can connect directly to the Live API without exposing your long-lived GEMINI_API_KEY.
+interaction = client.interactions.create(
+    model="gemini-live-1",
+    store=False,
+    system_instruction="You are a concise voice assistant.",
+    generation_config={
+        "thinking_level": "low",
+        "speech_config": [{"voice": "Fola", "language": "en-US"}],
+    },
+    api_version="v1beta",
+)
+tok = client.interactions.auth_tokens.create(
+    interaction.id,
+    expire_time=datetime.now(timezone.utc) + timedelta(hours=1),
+    api_version="v1beta",
+)
+print(f"Ephemeral token prefix: {tok.auth_token[:16]} (expires {tok.expires_at})")
+
+
+# 2. Connect directly from Python over an async WebSocket Live session.
+async def run_live_session() -> None:
+    async with client.aio.live.connect(
+        model="gemini-live-1",
+        config={
+            "response_modalities": ["AUDIO"],
+            "output_audio_transcription": {},
+        },
+    ) as session:
+        # Send text input in real time (to stream microphone audio instead, pass
+        # types.Blob(data=pcm_chunk, mime_type="audio/pcm;rate=16000") to send_realtime_input).
+        await session.send_realtime_input(
+            text="In two short sentences, explain what makes a solar eclipse total."
+        )
+
+        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until turn_complete.
+        pcm_chunks: list[bytes] = []
+        transcript_parts: list[str] = []
+
+        async for response in session.receive():
+            sc = response.server_content
+            if not sc:
+                continue
+            if sc.output_transcription and sc.output_transcription.text:
+                transcript_parts.append(sc.output_transcription.text)
+            if sc.model_turn:
+                for part in sc.model_turn.parts:
+                    if part.inline_data and part.inline_data.data:
+                        pcm_chunks.append(part.inline_data.data)
+            if sc.turn_complete:
+                break
+
+    # Save the raw 24 kHz mono 16-bit PCM audio stream into a playable WAV file.
+    audio_bytes = b"".join(pcm_chunks)
+    with wave.open("reply.wav", "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(audio_bytes)
+
+    print("Transcript:", "".join(transcript_parts).strip())
+    print(f"Saved reply.wav ({len(audio_bytes):,} PCM bytes)")
+
+
+if __name__ == "__main__":
+    asyncio.run(run_live_session())
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run live-api-realtime.py
+Ephemeral token prefix: auth_tokens/9f2a (expires 2026-12-26 10:20:48+00:00)
+Transcript: A solar eclipse is total when the Moon passes directly between Earth and the Sun and completely covers the Sun's bright disk. That alignment briefly reveals the Sun's glowing outer atmosphere, known as the corona.
+Saved reply.wav (316,800 PCM bytes)
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/live-api
+- https://aistudio.google.com/docs/live-api/live-interactions
+- https://aistudio.google.com/docs/live-api/ephemeral-tokens
+
 ## Video
 
-Video understanding with Auto/Agentic processing, transcription with timestamps, and YouTube summaries.
+Video understanding with Auto/Agentic processing, transcription, YouTube summaries, and Omni 1.2 Flash video generation and editing.
 
 ### Video Understanding (Q&A & Summarization)
 
@@ -928,9 +1418,73 @@ $ uv run youtube-video-summarization.py
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/video-understanding
 
-## Documents & Structured Extraction
+### Video generation and editing
 
-PDF and Office document processing, page/spreadsheet slicing, and typed JSON extraction.
+Generate video with synchronized native audio and refine it across turns using Gemini Omni.
+
+```python
+# Import standard library helpers and the Google GenAI SDK.
+import base64
+from pathlib import Path
+
+from google import genai
+
+# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# Turn 1: generate a 10-second 720p video with synchronized native audio.
+# gemini-omni-1.2-flash replaces Veo on the Gemini Developer API and generates up to 15s clips.
+# For >720p (1080p or 4k) videos larger than 4 MB, pass "delivery": "uri" in response_format
+# and download the file via client.files.download.
+res1 = client.interactions.create(
+    model="gemini-omni-1.2-flash",
+    input=(
+        "A woman playing violin outdoors in warm golden-hour sunlight, "
+        "smooth cinematic tracking shot."
+    ),
+    response_format={
+        "type": "video",
+        "aspect_ratio": "16:9",
+        "resolution": "720p",
+        "duration": "10s",
+    },
+)
+
+# Decode the base64 MP4 payload and write the initial clip to disk.
+clip1_bytes = base64.b64decode(res1.output_video.data)
+Path("violin.mp4").write_bytes(clip1_bytes)
+print(f"Saved violin.mp4 ({len(clip1_bytes):,} bytes)")
+
+# Turn 2: edit the generated video conversationally by passing previous_interaction_id.
+res2 = client.interactions.create(
+    model="gemini-omni-1.2-flash",
+    previous_interaction_id=res1.id,
+    input=(
+        "Change the setting from sunset to a snowy winter forest "
+        "while keeping the violinist and melody."
+    ),
+)
+
+# Save the edited video clip to disk.
+clip2_bytes = base64.b64decode(res2.output_video.data)
+Path("violin_winter.mp4").write_bytes(clip2_bytes)
+print(f"Saved violin_winter.mp4 ({len(clip2_bytes):,} bytes)")
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run video-generation-editing.py
+Saved violin.mp4 (2,847,192 bytes)
+Saved violin_winter.mp4 (3,012,488 bytes)
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/omni
+
+## Documents & Managed RAG
+
+PDF and Office document processing, page/spreadsheet slicing, typed JSON extraction, and File Search managed RAG.
 
 ### PDF & Office Document Analysis
 
@@ -1125,9 +1679,101 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/document-processing
 - https://aistudio.google.com/docs/structured-output
 
-## Tools & Agentic Behaviour
+### Managed RAG with File Search
 
-Function calling, Python code execution with images, Model Context Protocol (MCP), and Google Search grounding.
+Index documents into a managed File Search store, query them with metadata filters, and inspect inline citations.
+
+```python
+import time
+
+from google import genai
+
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# Create a multimodal File Search store backed by Gemini Embedding 2.
+# Storage and query-time embeddings are free; you pay only for indexing embeddings and model tokens.
+store = client.file_search_stores.create(
+    config={
+        "display_name": "product-docs",
+        "embedding_model": "models/gemini-embedding-2",
+    }
+)
+print("Created store:", store.name)
+
+try:
+    # Upload a document with custom metadata for filtered retrieval (optional chunking_config is also supported).
+    op = client.file_search_stores.upload_to_file_search_store(
+        file="handbook.pdf",
+        file_search_store_name=store.name,
+        config={
+            "display_name": "handbook",
+            "custom_metadata": [{"key": "category", "string_value": "policy"}],
+        },
+    )
+
+    # Wait until Google finishes chunking and indexing the uploaded file.
+    while not op.done:
+        time.sleep(5)
+        op = client.operations.get(op)
+    print("Indexing complete.")
+
+    # Query the File Search store through the Interactions API with a metadata filter.
+    interaction = client.interactions.create(
+        model="gemini-helium",
+        input="What is the remote work equipment stipend policy?",
+        tools=[
+            {
+                "type": "file_search",
+                "file_search_store_names": [store.name],
+                "metadata_filter": 'category="policy"',
+            }
+        ],
+    )
+
+    print("\nAnswer:\n", interaction.output_text)
+
+    # Extract file_citation annotations attached to the model's output text blocks.
+    citations: list[tuple[str | None, int | None, str | None]] = []
+    for step in interaction.steps or []:
+        if step.type == "model_output":
+            for block in step.content or []:
+                for ann in getattr(block, "annotations", None) or []:
+                    if ann.type == "file_citation":
+                        citations.append((ann.file_name, ann.page_number, ann.source))
+
+    if citations:
+        print("\nCitations:")
+        for file_name, page_number, source in citations:
+            page_label = f" (page {page_number})" if page_number is not None else ""
+            print(f"- {file_name}{page_label}: {source}")
+finally:
+    # Clean up the store and all indexed documents when finished.
+    client.file_search_stores.delete(name=store.name, config={"force": True})
+    print("\nDeleted store:", store.name)
+```
+
+```shell
+$ uv pip install google-genai
+$ uv run file-search-rag.py
+Created store: fileSearchStores/product-docs-9f3a2c
+Indexing complete.
+
+Answer:
+ New full-time employees receive a $1,500 remote work equipment stipend upon onboarding, with an additional $500 refresh allowance every 24 months for ergonomic accessories or monitors.
+
+Citations:
+- handbook (page 12): Full-time remote employees are eligible for a $1,500 home office equipment stipend...
+
+Deleted store: fileSearchStores/product-docs-9f3a2c
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/file-search
+
+## Tools, Grounding & Agents
+
+Function calling, code execution, MCP, Google Search, URL Context, Google Maps, tool combinations, Decisions API, and Deep Research.
 
 ### Tool Use & Function Calling
 
@@ -1478,6 +2124,446 @@ Citations:
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/google-search
 
+### URL context tool
+
+Let Gemini fetch and read specific web pages directly, then inspect retrieval statuses and inline URL citations.
+
+```python
+from google import genai
+
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# Enable the built-in url_context tool so Gemini can retrieve pages referenced in the prompt.
+# Limits: up to 20 public URLs per request (34 MB max per URL).
+# You can combine {"type": "url_context"} with {"type": "google_search"} in the same tools list.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input=(
+        "Compare the key features described at "
+        "https://aistudio.google.com/docs/interactions-overview and "
+        "https://aistudio.google.com/docs/file-search"
+    ),
+    tools=[{"type": "url_context"}],
+)
+
+# Inspect each step: which URLs were requested, each retrieval status, and the grounded answer with citations.
+citations: list[tuple[str, str]] = []
+
+for step in interaction.steps or []:
+    if step.type == "url_context_call":
+        print("Requested URLs:", step.arguments.urls)
+    elif step.type == "url_context_result":
+        print("\nRetrieval results:")
+        # Status is one of: 'success', 'error', 'paywall', or 'unsafe'.
+        for result in step.result or []:
+            print(f"- {result.url} -> {result.status}")
+    elif step.type == "model_output":
+        print("\nComparison:")
+        for block in step.content or []:
+            if block.type == "text" and block.text:
+                print(block.text)
+            for ann in getattr(block, "annotations", None) or []:
+                if ann.type == "url_citation" and ann.url:
+                    citations.append((ann.title or ann.url, ann.url))
+
+if citations:
+    print("\nCitations:")
+    for title, url in citations:
+        print(f"- {title}: {url}")
+```
+
+```shell
+$ uv pip install google-genai
+$ uv run url-context.py
+Requested URLs: ['https://aistudio.google.com/docs/interactions-overview', 'https://aistudio.google.com/docs/file-search']
+
+Retrieval results:
+- https://aistudio.google.com/docs/interactions-overview -> success
+- https://aistudio.google.com/docs/file-search -> success
+
+Comparison:
+The Interactions API provides a unified interface for stateful and stateless multi-turn conversations, built-in tools, and background execution. File Search builds on top of it as a managed RAG tool that handles chunking, multimodal embeddings, metadata filtering, and inline file citations.
+
+Citations:
+- Interactions API Overview: https://aistudio.google.com/docs/interactions-overview
+- File Search: https://aistudio.google.com/docs/file-search
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/url-context
+
+### Grounding with Google Maps
+
+Ground location-aware responses in live Google Maps data using latitude/longitude coordinates and place citations.
+
+```python
+from google import genai
+
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# Pass flat latitude and longitude keys inside the google_maps tool definition.
+# These coordinates center the search in Delft, Netherlands.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input="What are the best coffee shops within a 10-minute walk?",
+    tools=[
+        {
+            "type": "google_maps",
+            "latitude": 52.0116,
+            "longitude": 4.3571,
+        }
+    ],
+)
+
+# Inspect the Maps queries, returned places, grounded answer, and inline place citations.
+place_citations: list[tuple[str | None, str | None, str | None]] = []
+
+for step in interaction.steps or []:
+    if step.type == "google_maps_call":
+        print("Maps queries:", step.arguments.queries)
+    elif step.type == "google_maps_result":
+        print("\nPlaces found:")
+        for result in step.result or []:
+            for place in result.places or []:
+                print(f"- {place.name}: {place.url}")
+    elif step.type == "model_output":
+        print("\nRecommendations:")
+        for block in step.content or []:
+            if block.type == "text" and block.text:
+                print(block.text)
+            for ann in getattr(block, "annotations", None) or []:
+                if ann.type == "place_citation":
+                    place_citations.append((ann.name, ann.url, ann.place_id))
+
+if place_citations:
+    print("\nPlace citations:")
+    for name, url, place_id in place_citations:
+        print(f"- {name} ({place_id}): {url}")
+```
+
+```shell
+$ uv pip install google-genai
+$ uv run google-maps-grounding.py
+Maps queries: ['best coffee shops near 52.0116, 4.3571']
+
+Places found:
+- Kek Delft: https://maps.google.com/?cid=1024839104827162541
+- Miss Morrison Coffee Roasters: https://maps.google.com/?cid=4829104728194028172
+- Coffee & Zo: https://maps.google.com/?cid=9182736451029384756
+
+Recommendations:
+Within a 10-minute walk of central Delft, top spots include Kek Delft on Voldersgracht for specialty espresso and pastries, Miss Morrison Coffee Roasters for house-roasted beans, and Coffee & Zo for a relaxed canal-side stop.
+
+Place citations:
+- Kek Delft (ChIJ_example_place_id_1): https://maps.google.com/?cid=1024839104827162541
+- Miss Morrison Coffee Roasters (ChIJ_example_place_id_2): https://maps.google.com/?cid=4829104728194028172
+- Coffee & Zo (ChIJ_example_place_id_3): https://maps.google.com/?cid=9182736451029384756
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/maps-grounding
+
+### Combining Tools & Structured Output
+
+Combine built-in tools like Google Search and URL Context with Pydantic structured output, or mix Google Search with custom function calls.
+
+```python
+import json
+
+from google import genai
+from pydantic import BaseModel
+
+
+# Define the Pydantic schema the model must follow after gathering web context.
+class ReleaseSummary(BaseModel):
+    product: str
+    headline: str
+    key_changes: list[str]
+
+
+# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# Pattern 1: Combine built-in Google Search and URL Context with structured output.
+grounded = client.interactions.create(
+    model="gemini-helium",
+    input=(
+        "Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ "
+        "and confirm the release date with Google Search."
+    ),
+    tools=[{"type": "google_search"}, {"type": "url_context"}],
+    response_format={
+        "type": "text",
+        "mime_type": "application/json",
+        "schema": ReleaseSummary.model_json_schema(),
+    },
+)
+
+# Parse and validate the grounded JSON response into a typed Pydantic object.
+summary = ReleaseSummary.model_validate_json(grounded.output_text)
+print(f"Product: {summary.product}")
+print(f"Headline: {summary.headline}")
+for change in summary.key_changes:
+    print(f"- {change}")
+
+
+# Define a local function to mix with Google Search in Pattern 2.
+def get_local_inventory(sku: str) -> dict[str, object]:
+    """Return local warehouse stock for a product SKU."""
+    stock = {
+        "GPU-RTX-5090": {"in_stock": True, "units": 4, "warehouse": "Rotterdam"},
+        "HEADSET-PRO-2": {"in_stock": True, "units": 19, "warehouse": "Delft"},
+    }
+    return stock.get(sku, {"in_stock": False, "units": 0, "warehouse": "Rotterdam"})
+
+
+inventory_tool = {
+    "type": "function",
+    "name": "get_local_inventory",
+    "description": "Check local warehouse stock for a product SKU.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "sku": {"type": "string", "description": "The product SKU, e.g. 'HEADSET-PRO-2'."}
+        },
+        "required": ["sku"],
+    },
+}
+
+# Pattern 2: Mix built-in Google Search with a custom function declaration.
+mixed = client.interactions.create(
+    model="gemini-helium",
+    input=(
+        "Look up current market reviews for noise-cancelling studio headsets "
+        "and check our local warehouse stock for SKU HEADSET-PRO-2."
+    ),
+    tools=[{"type": "google_search"}, inventory_tool],
+)
+
+# Inspect returned steps for custom function_call requests and send results back.
+tool_results = []
+for step in mixed.steps or []:
+    if step.type == "function_call":
+        args = step.arguments or {}
+        print(f"\nFunction call: {step.name}({args})")
+        result = get_local_inventory(**args)
+        tool_results.append(
+            {
+                "type": "function_result",
+                "name": step.name,
+                "call_id": step.id,
+                "result": [{"type": "text", "text": json.dumps(result)}],
+            }
+        )
+
+if tool_results:
+    final = client.interactions.create(
+        model="gemini-helium",
+        previous_interaction_id=mixed.id,
+        input=tool_results,
+        tools=[{"type": "google_search"}, inventory_tool],
+    )
+    print("\nCombined answer:\n", final.output_text)
+else:
+    print("\nCombined answer:\n", mixed.output_text)
+```
+
+```shell
+$ uv pip install google-genai pydantic
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run combining-tools-structured-output.py
+Product: Python 3.14
+Headline: Python 3.14 introduces deferred annotation evaluation, template strings, and faster free-threaded execution.
+- Deferred evaluation of annotations by default (PEP 649)
+- Template string literals (t-strings) for safe custom string processing
+- Improved free-threaded CPython performance and incremental garbage collection
+
+Function call: get_local_inventory({'sku': 'HEADSET-PRO-2'})
+
+Combined answer:
+ Recent studio headset reviews highlight active noise cancellation accuracy and low-latency wireless monitoring as top buyer priorities. In our Delft warehouse, SKU HEADSET-PRO-2 is currently in stock with 19 units available.
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/tool-combination
+- https://aistudio.google.com/docs/structured-output
+
+### Decisions API: Zero-Token Routing & Scoring
+
+Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the v1beta Decisions API.
+
+```python
+from google import genai
+
+# The Decisions API requires the v1beta endpoint.
+client = genai.Client(http_options={"api_version": "v1beta"})
+
+# Evaluate all three question types against one shared input prefix in a single call.
+result = client.decisions.create(
+    model="gemini-decision-2",
+    input="Audio cuts out on the left earcup. Fix it today or I cancel.",
+    questions={
+        # Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].
+        "is_defect": {
+            "type": "noul",
+            "instructions": "Determine whether the message reports a hardware or product defect.",
+            "criteria": {
+                "true_description": "The customer reports broken, faulty, or malfunctioning hardware or software.",
+                "false_description": "The message is a billing, shipping, or general inquiry without a defect.",
+            },
+        },
+        # Multi-class (choice) decision: picks one label with calibrated class probabilities.
+        "department": {
+            "type": "choice",
+            "instructions": "Route the support ticket to the single best team.",
+            "criteria": {
+                "billing": "Invoices, refunds, payment methods, or subscription charges.",
+                "technical": "Product defects, troubleshooting, firmware, or audio issues.",
+                "shipping": "Delivery status, tracking numbers, or damaged parcels.",
+                "other": "Anything that does not fit billing, technical, or shipping.",
+            },
+        },
+        # Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.
+        "churn_risk": {
+            "type": "score",
+            "instructions": "Rate the customer's immediate cancellation risk.",
+            "criteria": [
+                "No churn signal",
+                "Mild frustration",
+                "Mentions alternatives",
+                "Threatens to cancel",
+            ],
+        },
+    },
+)
+
+# Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.
+n = result.answers["is_defect"]
+print(f"is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})")
+
+# Read the routed choice, confidence, and per-class probability distribution.
+c = result.answers["department"]
+print(f"department: {c.choice} (confidence={c.confidence:.3f})")
+print(f"  probabilities: {c.probabilities}")
+
+# Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are "0", "1", ...).
+s = result.answers["churn_risk"]
+nearest_bucket = str(round(s.score))
+print(
+    f"churn_risk: {s.score:.2f} -> {s.legend[nearest_bucket]} (confidence={s.confidence:.3f})"
+)
+print(f"  probabilities: {s.probabilities}")
+
+# Decisions score directly from the forward pass, so output tokens are always 0.
+print(f"\nOutput tokens generated: {result.usage.total_output_tokens}")
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run decisions-api.py
+is_defect: 0.994 (confidence=0.988)
+department: technical (confidence=0.971)
+  probabilities: {'billing': 0.019, 'technical': 0.971, 'shipping': 0.006, 'other': 0.004}
+churn_risk: 2.98 -> Threatens to cancel (confidence=0.988)
+  probabilities: {'0': 0.001, '1': 0.004, '2': 0.007, '3': 0.988}
+
+Output tokens generated: 0
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/decisions-api
+
+### Deep Research Agent
+
+Run an asynchronous multi-step web research workflow with collaborative planning using the v1beta Deep Research agent.
+
+```python
+import time
+
+from google import genai
+
+# Deep Research runs on the v1beta Interactions API endpoint.
+client = genai.Client(http_options={"api_version": "v1beta"})
+
+# Use deep-research-preview-04-2026 for standard runs, or swap in
+# deep-research-max-preview-04-2026 when you need maximum research depth.
+AGENT = "deep-research-preview-04-2026"
+
+# Turn 1: Ask the agent to draft a research plan first (collaborative_planning=True).
+plan = client.interactions.create(
+    agent=AGENT,
+    input="Research the evolution of Google TPUs and their impact on AI training.",
+    agent_config={
+        "type": "deep-research",
+        "thinking_summaries": "auto",
+        "collaborative_planning": True,
+        "visualization": "auto",
+    },
+    background=True,
+)
+print(f"Planning started: {plan.id}")
+
+# Poll until the proposed research plan is ready.
+while (plan_res := client.interactions.get(id=plan.id)).status in ("in_progress", "queued"):
+    time.sleep(5)
+
+if plan_res.status == "failed":
+    print("Planning failed:", plan_res.errors)
+    raise SystemExit(1)
+
+print("\nProposed research plan:\n", plan_res.output_text)
+
+# Turn 2: Approve the plan and run the full research job via previous_interaction_id.
+run = client.interactions.create(
+    agent=AGENT,
+    input="Looks good, proceed with the research.",
+    previous_interaction_id=plan.id,
+    agent_config={
+        "type": "deep-research",
+        "thinking_summaries": "auto",
+        "collaborative_planning": False,
+    },
+    background=True,
+)
+print(f"\nResearch started: {run.id}")
+
+# Poll every 10 seconds until the background research job reaches a terminal state.
+while (run_res := client.interactions.get(id=run.id)).status in ("in_progress", "queued"):
+    time.sleep(10)
+
+if run_res.status == "completed":
+    print("\nResearch report:\n", run_res.output_text)
+elif run_res.status == "failed":
+    print("\nResearch failed:", run_res.errors)
+else:
+    print(f"\nEnded with status: {run_res.status}")
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run deep-research-agent.py
+Planning started: int_01abc234def56789
+
+Proposed research plan:
+ 1. Trace Google TPU hardware generations from TPU v1 (2016) through Ironwood (2025).
+ 2. Compare matrix-multiply architectures, HBM bandwidth, and pod-scale ICI interconnects.
+ 3. Analyze how TPU pods shaped large-scale transformer pre-training and inference efficiency.
+
+Research started: int_02xyz890uvw12345
+
+Research report:
+ # The Evolution of Google TPUs and Their Impact on AI Training
+ ...
+ Google introduced TPU v1 in 2016 as an inference accelerator before adding bfloat16 training support in TPU v2 and liquid-cooled pod scaling in TPU v3...
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/deep-research
+
 ## Tokens, Models & Caching
 
 Inspecting model limits, counting text and multimodal tokens, and Gemini 4 implicit context caching.
@@ -1677,7 +2763,7 @@ For more information, see the official documentation:
 
 ## Production & Ecosystem
 
-Retries and error handling, async requests, multimodal embeddings, safety settings, and LiteLLM.
+Retries and error handling, async requests, Batch API and Flex/Priority tiers, multimodal embeddings, safety settings, and LiteLLM.
 
 ### Rate limits and retries
 
@@ -1782,6 +2868,91 @@ Answer: Adult cats knead soft surfaces as a comforting leftover behavior from ki
 
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/interactions-overview
+
+### Batch API & Service Tiers (Flex / Priority)
+
+Trade off cost and latency using the asynchronous Batch API (50% off), synchronous Flex inference (50% off), and low-latency Priority inference.
+
+```python
+import time
+
+from google import genai
+
+# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# 1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).
+inline_requests = [
+    {"contents": [{"parts": [{"text": "Tell me a one-sentence joke about Python."}], "role": "user"}]},
+    {"contents": [{"parts": [{"text": "Why is the sky blue in one sentence?"}], "role": "user"}]},
+]
+
+job = client.batches.create(
+    model="gemini-helium",
+    src=inline_requests,
+    config={"display_name": "demo-batch"},
+)
+print(f"Batch job created: {job.name}")
+
+# Poll until the batch job reaches a terminal state.
+terminal_states = {
+    "JOB_STATE_SUCCEEDED",
+    "JOB_STATE_FAILED",
+    "JOB_STATE_CANCELLED",
+    "JOB_STATE_EXPIRED",
+}
+batch_job = client.batches.get(name=job.name)
+while batch_job.state.name not in terminal_states:
+    time.sleep(10)
+    batch_job = client.batches.get(name=job.name)
+
+print(f"Batch final state: {batch_job.state.name}")
+if batch_job.state.name == "JOB_STATE_SUCCEEDED" and batch_job.dest and batch_job.dest.inlined_responses:
+    for idx, item in enumerate(batch_job.dest.inlined_responses, start=1):
+        if item.response:
+            print(f"Batch response {idx}: {item.response.text}")
+
+# 2. Flex inference (50% discount, synchronous Interactions call with relaxed latency).
+# Use a 15-minute timeout (900,000 ms) so slower flex requests do not time out client-side.
+flex_client = genai.Client(http_options={"timeout": 900_000})
+flex_res = flex_client.interactions.create(
+    model="gemini-helium",
+    input="Summarize the main benefit of HTTP/3 over HTTP/2 in one sentence.",
+    service_tier="flex",
+)
+print(f"\nFlex tier used: {flex_res.service_tier}")
+print(f"Flex output: {flex_res.output_text}")
+
+# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to "standard").
+prio_res = client.interactions.create(
+    model="gemini-helium",
+    input="Give one practical tip for cutting p99 API tail latency.",
+    service_tier="priority",
+)
+print(f"\nPriority tier used: {prio_res.service_tier}")
+print(f"Priority output: {prio_res.output_text}")
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run batch-and-service-tiers.py
+Batch job created: batches/1234567890abcdef
+Batch final state: JOB_STATE_SUCCEEDED
+Batch response 1: Why do Python programmers prefer dark mode? Because light attracts bugs, and nobody wants another IndentationError.
+Batch response 2: Molecules in Earth's atmosphere scatter shorter blue wavelengths of sunlight in every direction much more strongly than longer red wavelengths.
+
+Flex tier used: flex
+Flex output: HTTP/3 runs over QUIC instead of TCP, eliminating TCP head-of-line blocking and speeding up connection setup on lossy networks.
+
+Priority tier used: priority
+Priority output: Set tight per-dependency timeouts with hedged retries or request budgets so a single slow downstream call cannot stall the entire response.
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/batch-api
+- https://aistudio.google.com/docs/flex-inference
+- https://aistudio.google.com/docs/priority-inference
 
 ### Multimodal and text embeddings
 

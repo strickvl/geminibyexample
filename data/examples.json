@@ -446,6 +446,202 @@
       "section_title": "Text & Reasoning"
     },
     {
+      "id": "034-multi-turn-conversations",
+      "title": "Multi-turn conversations",
+      "description": "Maintain conversation history across turns either server-side with previous_interaction_id or client-side with store=False.",
+      "order": 34,
+      "python_filename": "multi-turn-conversations.py",
+      "raw_python_code": "from google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# --- Stateful mode (store=True is the default) ---\n# Stored interactions are retained for 55 days on paid tiers (1 day on free tiers).\nturn1 = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Hi, my name is Phil.\",\n)\nprint(\"Stateful turn 1:\", turn1.output_text)\n\n# Pass previous_interaction_id to continue the server-side thread.\n# Note: system_instruction, tools, and generation_config are interaction-scoped,\n# so re-pass them on follow-up turns whenever you want them active.\nturn2 = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What is my name?\",\n    previous_interaction_id=turn1.id,\n)\nprint(\"Stateful turn 2:\", turn2.output_text)\n\n# Optionally delete stored interactions when you no longer need server-side history.\nclient.interactions.delete(id=turn2.id)\nclient.interactions.delete(id=turn1.id)\n\n# --- Stateless mode (store=False) ---\n# Manage the full conversation transcript locally when you prefer not to store state on Google servers.\nhistory: list[dict] = [\n    {\n        \"type\": \"user_input\",\n        \"content\": [{\"type\": \"text\", \"text\": \"I have 2 cats.\"}],\n    }\n]\n\nr1 = client.interactions.create(\n    model=\"gemini-helium\",\n    store=False,\n    input=history,\n)\nprint(\"\\nStateless turn 1:\", r1.output_text)\n\n# Append the raw steps via model_dump() rather than just plain text.\n# Keeping full step objects preserves thought signatures and tool-call metadata across turns.\nhistory.extend(step.model_dump() for step in r1.steps or [])\nhistory.append(\n    {\n        \"type\": \"user_input\",\n        \"content\": [{\"type\": \"text\", \"text\": \"How many pets do I have?\"}],\n    }\n)\n\nr2 = client.interactions.create(\n    model=\"gemini-helium\",\n    store=False,\n    input=history,\n)\nprint(\"Stateless turn 2:\", r2.output_text)\n",
+      "code_segments": [
+        {
+          "code": "\nfrom google import genai\n\n",
+          "display_code": "\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            5
+          ]
+        },
+        {
+          "code": "# Initialize the client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 6,
+          "line_range": [
+            6,
+            6
+          ],
+          "target_line_range": [
+            7,
+            8
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 7,
+          "line_range": [
+            7,
+            8
+          ]
+        },
+        {
+          "code": "# --- Stateful mode (store=True is the default) ---\n# Stored interactions are retained for 55 days on paid tiers (1 day on free tiers).\n",
+          "display_code": "",
+          "annotation": "--- Stateful mode (store=True is the default) ---\nStored interactions are retained for 55 days on paid tiers (1 day on free tiers).",
+          "is_comment": true,
+          "start_line": 9,
+          "line_range": [
+            9,
+            10
+          ],
+          "target_line_range": [
+            11,
+            16
+          ]
+        },
+        {
+          "code": "turn1 = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Hi, my name is Phil.\",\n)\nprint(\"Stateful turn 1:\", turn1.output_text)\n\n",
+          "display_code": "turn1 = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Hi, my name is Phil.\",\n)\nprint(\"Stateful turn 1:\", turn1.output_text)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 11,
+          "line_range": [
+            11,
+            16
+          ]
+        },
+        {
+          "code": "# Pass previous_interaction_id to continue the server-side thread.\n# Note: system_instruction, tools, and generation_config are interaction-scoped,\n# so re-pass them on follow-up turns whenever you want them active.\n",
+          "display_code": "",
+          "annotation": "Pass previous_interaction_id to continue the server-side thread.\nNote: system_instruction, tools, and generation_config are interaction-scoped,\nso re-pass them on follow-up turns whenever you want them active.",
+          "is_comment": true,
+          "start_line": 17,
+          "line_range": [
+            17,
+            19
+          ],
+          "target_line_range": [
+            20,
+            26
+          ]
+        },
+        {
+          "code": "turn2 = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What is my name?\",\n    previous_interaction_id=turn1.id,\n)\nprint(\"Stateful turn 2:\", turn2.output_text)\n\n",
+          "display_code": "turn2 = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What is my name?\",\n    previous_interaction_id=turn1.id,\n)\nprint(\"Stateful turn 2:\", turn2.output_text)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 20,
+          "line_range": [
+            20,
+            26
+          ]
+        },
+        {
+          "code": "# Optionally delete stored interactions when you no longer need server-side history.\n",
+          "display_code": "",
+          "annotation": "Optionally delete stored interactions when you no longer need server-side history.",
+          "is_comment": true,
+          "start_line": 27,
+          "line_range": [
+            27,
+            27
+          ],
+          "target_line_range": [
+            28,
+            30
+          ]
+        },
+        {
+          "code": "client.interactions.delete(id=turn2.id)\nclient.interactions.delete(id=turn1.id)\n\n",
+          "display_code": "client.interactions.delete(id=turn2.id)\nclient.interactions.delete(id=turn1.id)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 28,
+          "line_range": [
+            28,
+            30
+          ]
+        },
+        {
+          "code": "# --- Stateless mode (store=False) ---\n# Manage the full conversation transcript locally when you prefer not to store state on Google servers.\n",
+          "display_code": "",
+          "annotation": "--- Stateless mode (store=False) ---\nManage the full conversation transcript locally when you prefer not to store state on Google servers.",
+          "is_comment": true,
+          "start_line": 31,
+          "line_range": [
+            31,
+            32
+          ],
+          "target_line_range": [
+            33,
+            46
+          ]
+        },
+        {
+          "code": "history: list[dict] = [\n    {\n        \"type\": \"user_input\",\n        \"content\": [{\"type\": \"text\", \"text\": \"I have 2 cats.\"}],\n    }\n]\n\nr1 = client.interactions.create(\n    model=\"gemini-helium\",\n    store=False,\n    input=history,\n)\nprint(\"\\nStateless turn 1:\", r1.output_text)\n\n",
+          "display_code": "history: list[dict] = [\n    {\n        \"type\": \"user_input\",\n        \"content\": [{\"type\": \"text\", \"text\": \"I have 2 cats.\"}],\n    }\n]\n\nr1 = client.interactions.create(\n    model=\"gemini-helium\",\n    store=False,\n    input=history,\n)\nprint(\"\\nStateless turn 1:\", r1.output_text)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 33,
+          "line_range": [
+            33,
+            46
+          ]
+        },
+        {
+          "code": "# Append the raw steps via model_dump() rather than just plain text.\n# Keeping full step objects preserves thought signatures and tool-call metadata across turns.\n",
+          "display_code": "",
+          "annotation": "Append the raw steps via model_dump() rather than just plain text.\nKeeping full step objects preserves thought signatures and tool-call metadata across turns.",
+          "is_comment": true,
+          "start_line": 47,
+          "line_range": [
+            47,
+            48
+          ],
+          "target_line_range": [
+            49,
+            62
+          ]
+        },
+        {
+          "code": "history.extend(step.model_dump() for step in r1.steps or [])\nhistory.append(\n    {\n        \"type\": \"user_input\",\n        \"content\": [{\"type\": \"text\", \"text\": \"How many pets do I have?\"}],\n    }\n)\n\nr2 = client.interactions.create(\n    model=\"gemini-helium\",\n    store=False,\n    input=history,\n)\nprint(\"Stateless turn 2:\", r2.output_text)\n",
+          "display_code": "history.extend(step.model_dump() for step in r1.steps or [])\nhistory.append(\n    {\n        \"type\": \"user_input\",\n        \"content\": [{\"type\": \"text\", \"text\": \"How many pets do I have?\"}],\n    }\n)\n\nr2 = client.interactions.create(\n    model=\"gemini-helium\",\n    store=False,\n    input=history,\n)\nprint(\"Stateless turn 2:\", r2.output_text)\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 49,
+          "line_range": [
+            49,
+            62
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Run the multi-turn example",
+          "command": "uv run multi-turn-conversations.py",
+          "output": "Stateful turn 1: Hi Phil! Nice to meet you. How can I help you today?\nStateful turn 2: Your name is Phil.\n\nStateless turn 1: That sounds lovely! What are your cats' names?\nStateless turn 2: You mentioned that you have 2 cats, so you have 2 pets."
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/interactions-overview",
+        "https://aistudio.google.com/docs/text-generation"
+      ],
+      "section_id": "001-basic-text",
+      "section_title": "Text & Reasoning"
+    },
+    {
       "id": "017-content-translation",
       "title": "Content translation",
       "description": "Translate multi-paragraph text into another language with Gemini 3.5 Flash-Lite for fast, high-throughput localization.",
@@ -964,6 +1160,176 @@
       "image_data": [],
       "documentation_links": [
         "https://aistudio.google.com/docs/structured-output"
+      ],
+      "section_id": "001-basic-text",
+      "section_title": "Text & Reasoning"
+    },
+    {
+      "id": "035-background-execution-long-decode",
+      "title": "Background execution & long decode",
+      "description": "Run long-output generation asynchronously with background=True and poll until multi-hop Long Decode completes.",
+      "order": 35,
+      "python_filename": "background-execution-long-decode.py",
+      "raw_python_code": "import time\n\nfrom google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# The default output cap is 64K (65,536) tokens.\n# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\n# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\n# so you can poll without holding an open HTTP connection.\ninteraction = client.interactions.create(\n    model=\"gemini-4-carbon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n# Poll until the interaction finishes, cancelling if it exceeds a local timeout budget.\ndeadline = time.monotonic() + 600\nwhile interaction.status in (\"in_progress\", \"queued\"):\n    if time.monotonic() > deadline:\n        client.interactions.cancel(id=interaction.id)\n        print(f\"Cancelled timed-out interaction: {interaction.id}\")\n        break\n    time.sleep(5)\n    interaction = client.interactions.get(id=interaction.id)\n    print(f\"Status: {interaction.status}\")\n\n# Each Long Decode hop appends its own model_output step, so join text across all of them.\nif interaction.status == \"completed\":\n    text_blocks = [\n        block.text\n        for step in interaction.steps or []\n        if step.type == \"model_output\"\n        for block in step.content or []\n        if block.type == \"text\" and block.text\n    ]\n    full_document = \"\".join(text_blocks)\n    print(f\"\\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.\")\n    print(full_document[:400] + \"...\")\nelif interaction.status == \"failed\":\n    # Failed interactions report structured details in the .errors list.\n    print(\"Interaction failed:\", interaction.errors)\n",
+      "code_segments": [
+        {
+          "code": "\nimport time\n\nfrom google import genai\n\n",
+          "display_code": "\nimport time\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            7
+          ]
+        },
+        {
+          "code": "# Initialize the client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 8,
+          "line_range": [
+            8,
+            8
+          ],
+          "target_line_range": [
+            9,
+            10
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 9,
+          "line_range": [
+            9,
+            10
+          ]
+        },
+        {
+          "code": "# The default output cap is 64K (65,536) tokens.\n# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\n# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\n# so you can poll without holding an open HTTP connection.\n",
+          "display_code": "",
+          "annotation": "The default output cap is 64K (65,536) tokens.\nSetting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\nForeground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\nso you can poll without holding an open HTTP connection.",
+          "is_comment": true,
+          "start_line": 11,
+          "line_range": [
+            11,
+            14
+          ],
+          "target_line_range": [
+            15,
+            29
+          ]
+        },
+        {
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-4-carbon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-4-carbon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 15,
+          "line_range": [
+            15,
+            29
+          ]
+        },
+        {
+          "code": "# Poll until the interaction finishes, cancelling if it exceeds a local timeout budget.\n",
+          "display_code": "",
+          "annotation": "Poll until the interaction finishes, cancelling if it exceeds a local timeout budget.",
+          "is_comment": true,
+          "start_line": 30,
+          "line_range": [
+            30,
+            30
+          ],
+          "target_line_range": [
+            31,
+            40
+          ]
+        },
+        {
+          "code": "deadline = time.monotonic() + 600\nwhile interaction.status in (\"in_progress\", \"queued\"):\n    if time.monotonic() > deadline:\n        client.interactions.cancel(id=interaction.id)\n        print(f\"Cancelled timed-out interaction: {interaction.id}\")\n        break\n    time.sleep(5)\n    interaction = client.interactions.get(id=interaction.id)\n    print(f\"Status: {interaction.status}\")\n\n",
+          "display_code": "deadline = time.monotonic() + 600\nwhile interaction.status in (\"in_progress\", \"queued\"):\n    if time.monotonic() > deadline:\n        client.interactions.cancel(id=interaction.id)\n        print(f\"Cancelled timed-out interaction: {interaction.id}\")\n        break\n    time.sleep(5)\n    interaction = client.interactions.get(id=interaction.id)\n    print(f\"Status: {interaction.status}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 31,
+          "line_range": [
+            31,
+            40
+          ]
+        },
+        {
+          "code": "# Each Long Decode hop appends its own model_output step, so join text across all of them.\n",
+          "display_code": "",
+          "annotation": "Each Long Decode hop appends its own model_output step, so join text across all of them.",
+          "is_comment": true,
+          "start_line": 41,
+          "line_range": [
+            41,
+            41
+          ],
+          "target_line_range": [
+            42,
+            53
+          ]
+        },
+        {
+          "code": "if interaction.status == \"completed\":\n    text_blocks = [\n        block.text\n        for step in interaction.steps or []\n        if step.type == \"model_output\"\n        for block in step.content or []\n        if block.type == \"text\" and block.text\n    ]\n    full_document = \"\".join(text_blocks)\n    print(f\"\\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.\")\n    print(full_document[:400] + \"...\")\nelif interaction.status == \"failed\":\n",
+          "display_code": "if interaction.status == \"completed\":\n    text_blocks = [\n        block.text\n        for step in interaction.steps or []\n        if step.type == \"model_output\"\n        for block in step.content or []\n        if block.type == \"text\" and block.text\n    ]\n    full_document = \"\".join(text_blocks)\n    print(f\"\\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.\")\n    print(full_document[:400] + \"...\")\nelif interaction.status == \"failed\":\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 42,
+          "line_range": [
+            42,
+            53
+          ]
+        },
+        {
+          "code": "    # Failed interactions report structured details in the .errors list.\n",
+          "display_code": "",
+          "annotation": "Failed interactions report structured details in the .errors list.",
+          "is_comment": true,
+          "start_line": 54,
+          "line_range": [
+            54,
+            54
+          ],
+          "target_line_range": [
+            55,
+            55
+          ]
+        },
+        {
+          "code": "    print(\"Interaction failed:\", interaction.errors)\n",
+          "display_code": "    print(\"Interaction failed:\", interaction.errors)\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 55,
+          "line_range": [
+            55,
+            55
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Run the background long-decode job",
+          "command": "uv run background-execution-long-decode.py",
+          "output": "Started background interaction: int_01j9x7k2p4m8q6r3 (status: in_progress)\nStatus: in_progress\nStatus: in_progress\nStatus: completed\n\nCompleted: 84,320 characters across 2 output blocks.\n# Multi-Region Event-Driven Order Fulfillment Architecture\n\n## 1. Executive Summary\nThis design specifies a globally distributed order fulfillment platform engineered for active-active regional availability, strict idempotency on payment and inventory transitions, and deterministic replay from an append-only event log..."
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/background-execution",
+        "https://aistudio.google.com/docs/long-decode"
       ],
       "section_id": "001-basic-text",
       "section_title": "Text & Reasoning"
@@ -1530,6 +1896,232 @@
       "section_title": "Images"
     },
     {
+      "id": "044-advanced-image-editing",
+      "title": "Advanced image editing with Nano Banana 3",
+      "description": "Generate layered editable SVGs and apply hard mask-based image edits using Nano Banana 3.",
+      "order": 44,
+      "python_filename": "advanced-image-editing.py",
+      "raw_python_code": "# Import standard library helpers, Pillow for creating a lossless mask, and the Google GenAI SDK.\nimport base64\nimport io\nfrom pathlib import Path\n\nfrom google import genai\nfrom PIL import Image, ImageDraw\n\n# SVG layering and mask annotations require v1beta; allow a 300s timeout for 2K generation.\n# Do not set max_output_tokens when requesting image outputs from gemini-nano-banana-3.\nclient = genai.Client(http_options={\"api_version\": \"v1beta\", \"timeout\": 300_000})\n\n# 1. Layered editable SVG generation: request both an editable vector SVG and a 2K raster preview.\nsvg_interaction = client.interactions.create(\n    model=\"gemini-nano-banana-3\",\n    input=(\n        \"Design a minimalist mid-century astronomy exhibition poster titled \"\n        \"'ECLIPSE 2026' with clean geometric planets and bold typography.\"\n    ),\n    response_modalities=[\"text\", \"image\"],\n    response_format={\"type\": \"image\", \"aspect_ratio\": \"3:4\", \"image_size\": \"2K\"},\n    generation_config={\n        \"image_config\": {\"task\": \"svg_layering\"},\n        \"thinking_level\": \"medium\",\n    },\n)\n\n# Iterate model_output steps to save both the layered SVG file and the PNG preview.\npreview_path = Path(\"poster_preview.png\")\nfor step in svg_interaction.steps or []:\n    if step.type != \"model_output\":\n        continue\n    for item in step.content or []:\n        mime = str(getattr(item, \"mime_type\", None) or \"\")\n        data = getattr(item, \"data\", None)\n        if not data:\n            continue\n        if \"svg\" in mime:\n            svg_bytes = base64.b64decode(data)\n            Path(\"poster.svg\").write_bytes(svg_bytes)\n            print(f\"Saved poster.svg ({len(svg_bytes):,} bytes)\")\n        elif mime.startswith(\"image/\"):\n            preview_bytes = base64.b64decode(data)\n            preview_path.write_bytes(preview_bytes)\n            print(f\"Saved {preview_path} ({len(preview_bytes):,} bytes)\")\n\n# 2. Hard mask-based editing: build a lossless PNG mask matching the base image dimensions.\n# Pixels with luminance >127 (white) are edited; pixels <=127 (black) are preserved unchanged.\nbase_bytes = preview_path.read_bytes()\nwith Image.open(io.BytesIO(base_bytes)) as base_img:\n    width, height = base_img.size\n\nmask_img = Image.new(\"L\", (width, height), color=0)\ndraw = ImageDraw.Draw(mask_img)\ndraw.rectangle(\n    [int(width * 0.25), int(height * 0.20), int(width * 0.75), int(height * 0.55)],\n    fill=255,\n)\nmask_buf = io.BytesIO()\nmask_img.save(mask_buf, format=\"PNG\")\nmask_bytes = mask_buf.getvalue()\n\n# Tag each input image with an image_metadata annotation identifying base_image and mask.\nmask_interaction = client.interactions.create(\n    model=\"gemini-nano-banana-3\",\n    input=[\n        {\n            \"type\": \"image\",\n            \"data\": base64.b64encode(base_bytes).decode(\"utf-8\"),\n            \"mime_type\": \"image/png\",\n            \"annotations\": [\n                {\"type\": \"image_metadata\", \"reference_type\": \"base_image\"}\n            ],\n        },\n        {\n            \"type\": \"image\",\n            \"data\": base64.b64encode(mask_bytes).decode(\"utf-8\"),\n            \"mime_type\": \"image/png\",\n            \"annotations\": [\n                {\"type\": \"image_metadata\", \"reference_type\": \"mask\"}\n            ],\n        },\n        {\n            \"type\": \"text\",\n            \"text\": \"Replace the masked area with a glowing ringed planet in warm gold.\",\n        },\n    ],\n    response_format={\"type\": \"image\", \"mime_type\": \"image/png\"},\n)\n\n# Decode and save the hard-masked edit output.\nedited_bytes = base64.b64decode(mask_interaction.output_image.data)\nPath(\"edited.png\").write_bytes(edited_bytes)\nprint(f\"Saved edited.png ({len(edited_bytes):,} bytes)\")\n",
+      "code_segments": [
+        {
+          "code": "\n",
+          "display_code": "\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            3
+          ]
+        },
+        {
+          "code": "# Import standard library helpers, Pillow for creating a lossless mask, and the Google GenAI SDK.\n",
+          "display_code": "",
+          "annotation": "Import standard library helpers, Pillow for creating a lossless mask, and the Google GenAI SDK.",
+          "is_comment": true,
+          "start_line": 4,
+          "line_range": [
+            4,
+            4
+          ],
+          "target_line_range": [
+            5,
+            11
+          ]
+        },
+        {
+          "code": "import base64\nimport io\nfrom pathlib import Path\n\nfrom google import genai\nfrom PIL import Image, ImageDraw\n\n",
+          "display_code": "import base64\nimport io\nfrom pathlib import Path\n\nfrom google import genai\nfrom PIL import Image, ImageDraw\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 5,
+          "line_range": [
+            5,
+            11
+          ]
+        },
+        {
+          "code": "# SVG layering and mask annotations require v1beta; allow a 300s timeout for 2K generation.\n# Do not set max_output_tokens when requesting image outputs from gemini-nano-banana-3.\n",
+          "display_code": "",
+          "annotation": "SVG layering and mask annotations require v1beta; allow a 300s timeout for 2K generation.\nDo not set max_output_tokens when requesting image outputs from gemini-nano-banana-3.",
+          "is_comment": true,
+          "start_line": 12,
+          "line_range": [
+            12,
+            13
+          ],
+          "target_line_range": [
+            14,
+            15
+          ]
+        },
+        {
+          "code": "client = genai.Client(http_options={\"api_version\": \"v1beta\", \"timeout\": 300_000})\n\n",
+          "display_code": "client = genai.Client(http_options={\"api_version\": \"v1beta\", \"timeout\": 300_000})\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 14,
+          "line_range": [
+            14,
+            15
+          ]
+        },
+        {
+          "code": "# 1. Layered editable SVG generation: request both an editable vector SVG and a 2K raster preview.\n",
+          "display_code": "",
+          "annotation": "1. Layered editable SVG generation: request both an editable vector SVG and a 2K raster preview.",
+          "is_comment": true,
+          "start_line": 16,
+          "line_range": [
+            16,
+            16
+          ],
+          "target_line_range": [
+            17,
+            30
+          ]
+        },
+        {
+          "code": "svg_interaction = client.interactions.create(\n    model=\"gemini-nano-banana-3\",\n    input=(\n        \"Design a minimalist mid-century astronomy exhibition poster titled \"\n        \"'ECLIPSE 2026' with clean geometric planets and bold typography.\"\n    ),\n    response_modalities=[\"text\", \"image\"],\n    response_format={\"type\": \"image\", \"aspect_ratio\": \"3:4\", \"image_size\": \"2K\"},\n    generation_config={\n        \"image_config\": {\"task\": \"svg_layering\"},\n        \"thinking_level\": \"medium\",\n    },\n)\n\n",
+          "display_code": "svg_interaction = client.interactions.create(\n    model=\"gemini-nano-banana-3\",\n    input=(\n        \"Design a minimalist mid-century astronomy exhibition poster titled \"\n        \"'ECLIPSE 2026' with clean geometric planets and bold typography.\"\n    ),\n    response_modalities=[\"text\", \"image\"],\n    response_format={\"type\": \"image\", \"aspect_ratio\": \"3:4\", \"image_size\": \"2K\"},\n    generation_config={\n        \"image_config\": {\"task\": \"svg_layering\"},\n        \"thinking_level\": \"medium\",\n    },\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 17,
+          "line_range": [
+            17,
+            30
+          ]
+        },
+        {
+          "code": "# Iterate model_output steps to save both the layered SVG file and the PNG preview.\n",
+          "display_code": "",
+          "annotation": "Iterate model_output steps to save both the layered SVG file and the PNG preview.",
+          "is_comment": true,
+          "start_line": 31,
+          "line_range": [
+            31,
+            31
+          ],
+          "target_line_range": [
+            32,
+            49
+          ]
+        },
+        {
+          "code": "preview_path = Path(\"poster_preview.png\")\nfor step in svg_interaction.steps or []:\n    if step.type != \"model_output\":\n        continue\n    for item in step.content or []:\n        mime = str(getattr(item, \"mime_type\", None) or \"\")\n        data = getattr(item, \"data\", None)\n        if not data:\n            continue\n        if \"svg\" in mime:\n            svg_bytes = base64.b64decode(data)\n            Path(\"poster.svg\").write_bytes(svg_bytes)\n            print(f\"Saved poster.svg ({len(svg_bytes):,} bytes)\")\n        elif mime.startswith(\"image/\"):\n            preview_bytes = base64.b64decode(data)\n            preview_path.write_bytes(preview_bytes)\n            print(f\"Saved {preview_path} ({len(preview_bytes):,} bytes)\")\n\n",
+          "display_code": "preview_path = Path(\"poster_preview.png\")\nfor step in svg_interaction.steps or []:\n    if step.type != \"model_output\":\n        continue\n    for item in step.content or []:\n        mime = str(getattr(item, \"mime_type\", None) or \"\")\n        data = getattr(item, \"data\", None)\n        if not data:\n            continue\n        if \"svg\" in mime:\n            svg_bytes = base64.b64decode(data)\n            Path(\"poster.svg\").write_bytes(svg_bytes)\n            print(f\"Saved poster.svg ({len(svg_bytes):,} bytes)\")\n        elif mime.startswith(\"image/\"):\n            preview_bytes = base64.b64decode(data)\n            preview_path.write_bytes(preview_bytes)\n            print(f\"Saved {preview_path} ({len(preview_bytes):,} bytes)\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 32,
+          "line_range": [
+            32,
+            49
+          ]
+        },
+        {
+          "code": "# 2. Hard mask-based editing: build a lossless PNG mask matching the base image dimensions.\n# Pixels with luminance >127 (white) are edited; pixels <=127 (black) are preserved unchanged.\n",
+          "display_code": "",
+          "annotation": "2. Hard mask-based editing: build a lossless PNG mask matching the base image dimensions.\nPixels with luminance >127 (white) are edited; pixels <=127 (black) are preserved unchanged.",
+          "is_comment": true,
+          "start_line": 50,
+          "line_range": [
+            50,
+            51
+          ],
+          "target_line_range": [
+            52,
+            65
+          ]
+        },
+        {
+          "code": "base_bytes = preview_path.read_bytes()\nwith Image.open(io.BytesIO(base_bytes)) as base_img:\n    width, height = base_img.size\n\nmask_img = Image.new(\"L\", (width, height), color=0)\ndraw = ImageDraw.Draw(mask_img)\ndraw.rectangle(\n    [int(width * 0.25), int(height * 0.20), int(width * 0.75), int(height * 0.55)],\n    fill=255,\n)\nmask_buf = io.BytesIO()\nmask_img.save(mask_buf, format=\"PNG\")\nmask_bytes = mask_buf.getvalue()\n\n",
+          "display_code": "base_bytes = preview_path.read_bytes()\nwith Image.open(io.BytesIO(base_bytes)) as base_img:\n    width, height = base_img.size\n\nmask_img = Image.new(\"L\", (width, height), color=0)\ndraw = ImageDraw.Draw(mask_img)\ndraw.rectangle(\n    [int(width * 0.25), int(height * 0.20), int(width * 0.75), int(height * 0.55)],\n    fill=255,\n)\nmask_buf = io.BytesIO()\nmask_img.save(mask_buf, format=\"PNG\")\nmask_bytes = mask_buf.getvalue()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 52,
+          "line_range": [
+            52,
+            65
+          ]
+        },
+        {
+          "code": "# Tag each input image with an image_metadata annotation identifying base_image and mask.\n",
+          "display_code": "",
+          "annotation": "Tag each input image with an image_metadata annotation identifying base_image and mask.",
+          "is_comment": true,
+          "start_line": 66,
+          "line_range": [
+            66,
+            66
+          ],
+          "target_line_range": [
+            67,
+            93
+          ]
+        },
+        {
+          "code": "mask_interaction = client.interactions.create(\n    model=\"gemini-nano-banana-3\",\n    input=[\n        {\n            \"type\": \"image\",\n            \"data\": base64.b64encode(base_bytes).decode(\"utf-8\"),\n            \"mime_type\": \"image/png\",\n            \"annotations\": [\n                {\"type\": \"image_metadata\", \"reference_type\": \"base_image\"}\n            ],\n        },\n        {\n            \"type\": \"image\",\n            \"data\": base64.b64encode(mask_bytes).decode(\"utf-8\"),\n            \"mime_type\": \"image/png\",\n            \"annotations\": [\n                {\"type\": \"image_metadata\", \"reference_type\": \"mask\"}\n            ],\n        },\n        {\n            \"type\": \"text\",\n            \"text\": \"Replace the masked area with a glowing ringed planet in warm gold.\",\n        },\n    ],\n    response_format={\"type\": \"image\", \"mime_type\": \"image/png\"},\n)\n\n",
+          "display_code": "mask_interaction = client.interactions.create(\n    model=\"gemini-nano-banana-3\",\n    input=[\n        {\n            \"type\": \"image\",\n            \"data\": base64.b64encode(base_bytes).decode(\"utf-8\"),\n            \"mime_type\": \"image/png\",\n            \"annotations\": [\n                {\"type\": \"image_metadata\", \"reference_type\": \"base_image\"}\n            ],\n        },\n        {\n            \"type\": \"image\",\n            \"data\": base64.b64encode(mask_bytes).decode(\"utf-8\"),\n            \"mime_type\": \"image/png\",\n            \"annotations\": [\n                {\"type\": \"image_metadata\", \"reference_type\": \"mask\"}\n            ],\n        },\n        {\n            \"type\": \"text\",\n            \"text\": \"Replace the masked area with a glowing ringed planet in warm gold.\",\n        },\n    ],\n    response_format={\"type\": \"image\", \"mime_type\": \"image/png\"},\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 67,
+          "line_range": [
+            67,
+            93
+          ]
+        },
+        {
+          "code": "# Decode and save the hard-masked edit output.\n",
+          "display_code": "",
+          "annotation": "Decode and save the hard-masked edit output.",
+          "is_comment": true,
+          "start_line": 94,
+          "line_range": [
+            94,
+            94
+          ],
+          "target_line_range": [
+            95,
+            97
+          ]
+        },
+        {
+          "code": "edited_bytes = base64.b64decode(mask_interaction.output_image.data)\nPath(\"edited.png\").write_bytes(edited_bytes)\nprint(f\"Saved edited.png ({len(edited_bytes):,} bytes)\")\n",
+          "display_code": "edited_bytes = base64.b64decode(mask_interaction.output_image.data)\nPath(\"edited.png\").write_bytes(edited_bytes)\nprint(f\"Saved edited.png ({len(edited_bytes):,} bytes)\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 95,
+          "line_range": [
+            95,
+            97
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK and Pillow",
+          "command": "uv pip install google-genai pillow",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the layered SVG and hard-mask editing example",
+          "command": "uv run advanced-image-editing.py",
+          "output": "Saved poster.svg (48,912 bytes)\nSaved poster_preview.png (1,426,804 bytes)\nSaved edited.png (1,489,310 bytes)"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/image-generation"
+      ],
+      "section_id": "002-basic-images",
+      "section_title": "Images"
+    },
+    {
       "id": "007-bounding-boxes",
       "title": "Bounding boxes",
       "description": "Detect objects in an image with structured JSON output and convert normalized coordinates to pixel coordinates.",
@@ -2046,7 +2638,7 @@
         "https://aistudio.google.com/docs/audio"
       ],
       "section_id": "003-basic-audio",
-      "section_title": "Audio"
+      "section_title": "Audio & Speech"
     },
     {
       "id": "010-audio-transcription",
@@ -2216,7 +2808,436 @@
         "https://aistudio.google.com/docs/audio"
       ],
       "section_id": "003-basic-audio",
-      "section_title": "Audio"
+      "section_title": "Audio & Speech"
+    },
+    {
+      "id": "042-text-to-speech",
+      "title": "Native text-to-speech",
+      "description": "Synthesize expressive single-speaker and multi-speaker audio with Gemini native TTS models.",
+      "order": 42,
+      "python_filename": "text-to-speech.py",
+      "raw_python_code": "# Import standard library helpers and the Google GenAI SDK.\nimport base64\nfrom pathlib import Path\n\nfrom google import genai\n\n# Native TTS on the Interactions API requires api_version=\"v1beta\".\n# Use \"gemini-3.8-flash-tts\" for expressive speech, or \"gemini-3.8-flash-lite-tts\" for high-volume workloads.\nclient = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n# 1. Single-speaker TTS: pass speech_config as a list with a single voice dict.\n# Style directions live in speech_metadata annotations, and inline tags like <short pause> control pacing.\nsingle = client.interactions.create(\n    model=\"gemini-3.8-flash-tts\",\n    input=[\n        {\n            \"type\": \"user_input\",\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": \"Have a wonderful day! <short pause> Really.\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"style\": \"cheerful and friendly\",\n                        }\n                    ],\n                }\n            ],\n        }\n    ],\n    response_format={\"type\": \"audio\"},\n    generation_config={\"speech_config\": [{\"voice\": \"Kore\"}]},\n)\n\n# Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no wave module is needed.\n# (Streaming TTS returns headerless PCM chunks instead.)\nsingle_bytes = base64.b64decode(single.output_audio.data)\nPath(\"single.wav\").write_bytes(single_bytes)\nprint(f\"Saved single.wav ({len(single_bytes):,} bytes)\")\n\n# 2. Multi-speaker dialogue: pass speech_config as a dict with a \"speakers\" list\n# mapping each speaker name in speech_metadata to a distinct voice.\nmulti = client.interactions.create(\n    model=\"gemini-3.8-flash-tts\",\n    input=[\n        {\n            \"type\": \"user_input\",\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": \"How's it going today Jane?\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"speaker\": \"Joe\",\n                            \"style\": \"cheerful and friendly\",\n                        }\n                    ],\n                },\n                {\n                    \"type\": \"text\",\n                    \"text\": \"Not too bad! <chuckle> Ready to test these voices?\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"speaker\": \"Jane\",\n                            \"style\": \"calm and relaxed\",\n                        }\n                    ],\n                },\n            ],\n        }\n    ],\n    response_format={\"type\": \"audio\"},\n    generation_config={\n        \"speech_config\": {\n            \"speakers\": [\n                {\"speaker\": \"Joe\", \"voice\": \"Puck\"},\n                {\"speaker\": \"Jane\", \"voice\": \"Kore\"},\n            ]\n        }\n    },\n)\n\n# Decode and save the multi-speaker WAV dialogue to disk.\ndialogue_bytes = base64.b64decode(multi.output_audio.data)\nPath(\"dialogue.wav\").write_bytes(dialogue_bytes)\nprint(f\"Saved dialogue.wav ({len(dialogue_bytes):,} bytes)\")\n",
+      "code_segments": [
+        {
+          "code": "\n",
+          "display_code": "\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            3
+          ]
+        },
+        {
+          "code": "# Import standard library helpers and the Google GenAI SDK.\n",
+          "display_code": "",
+          "annotation": "Import standard library helpers and the Google GenAI SDK.",
+          "is_comment": true,
+          "start_line": 4,
+          "line_range": [
+            4,
+            4
+          ],
+          "target_line_range": [
+            5,
+            9
+          ]
+        },
+        {
+          "code": "import base64\nfrom pathlib import Path\n\nfrom google import genai\n\n",
+          "display_code": "import base64\nfrom pathlib import Path\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 5,
+          "line_range": [
+            5,
+            9
+          ]
+        },
+        {
+          "code": "# Native TTS on the Interactions API requires api_version=\"v1beta\".\n# Use \"gemini-3.8-flash-tts\" for expressive speech, or \"gemini-3.8-flash-lite-tts\" for high-volume workloads.\n",
+          "display_code": "",
+          "annotation": "Native TTS on the Interactions API requires api_version=\"v1beta\".\nUse \"gemini-3.8-flash-tts\" for expressive speech, or \"gemini-3.8-flash-lite-tts\" for high-volume workloads.",
+          "is_comment": true,
+          "start_line": 10,
+          "line_range": [
+            10,
+            11
+          ],
+          "target_line_range": [
+            12,
+            13
+          ]
+        },
+        {
+          "code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n",
+          "display_code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 12,
+          "line_range": [
+            12,
+            13
+          ]
+        },
+        {
+          "code": "# 1. Single-speaker TTS: pass speech_config as a list with a single voice dict.\n# Style directions live in speech_metadata annotations, and inline tags like <short pause> control pacing.\n",
+          "display_code": "",
+          "annotation": "1. Single-speaker TTS: pass speech_config as a list with a single voice dict.\nStyle directions live in speech_metadata annotations, and inline tags like <short pause> control pacing.",
+          "is_comment": true,
+          "start_line": 14,
+          "line_range": [
+            14,
+            15
+          ],
+          "target_line_range": [
+            16,
+            38
+          ]
+        },
+        {
+          "code": "single = client.interactions.create(\n    model=\"gemini-3.8-flash-tts\",\n    input=[\n        {\n            \"type\": \"user_input\",\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": \"Have a wonderful day! <short pause> Really.\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"style\": \"cheerful and friendly\",\n                        }\n                    ],\n                }\n            ],\n        }\n    ],\n    response_format={\"type\": \"audio\"},\n    generation_config={\"speech_config\": [{\"voice\": \"Kore\"}]},\n)\n\n",
+          "display_code": "single = client.interactions.create(\n    model=\"gemini-3.8-flash-tts\",\n    input=[\n        {\n            \"type\": \"user_input\",\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": \"Have a wonderful day! <short pause> Really.\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"style\": \"cheerful and friendly\",\n                        }\n                    ],\n                }\n            ],\n        }\n    ],\n    response_format={\"type\": \"audio\"},\n    generation_config={\"speech_config\": [{\"voice\": \"Kore\"}]},\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 16,
+          "line_range": [
+            16,
+            38
+          ]
+        },
+        {
+          "code": "# Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no wave module is needed.\n# (Streaming TTS returns headerless PCM chunks instead.)\n",
+          "display_code": "",
+          "annotation": "Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no wave module is needed.\n(Streaming TTS returns headerless PCM chunks instead.)",
+          "is_comment": true,
+          "start_line": 39,
+          "line_range": [
+            39,
+            40
+          ],
+          "target_line_range": [
+            41,
+            44
+          ]
+        },
+        {
+          "code": "single_bytes = base64.b64decode(single.output_audio.data)\nPath(\"single.wav\").write_bytes(single_bytes)\nprint(f\"Saved single.wav ({len(single_bytes):,} bytes)\")\n\n",
+          "display_code": "single_bytes = base64.b64decode(single.output_audio.data)\nPath(\"single.wav\").write_bytes(single_bytes)\nprint(f\"Saved single.wav ({len(single_bytes):,} bytes)\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 41,
+          "line_range": [
+            41,
+            44
+          ]
+        },
+        {
+          "code": "# 2. Multi-speaker dialogue: pass speech_config as a dict with a \"speakers\" list\n# mapping each speaker name in speech_metadata to a distinct voice.\n",
+          "display_code": "",
+          "annotation": "2. Multi-speaker dialogue: pass speech_config as a dict with a \"speakers\" list\nmapping each speaker name in speech_metadata to a distinct voice.",
+          "is_comment": true,
+          "start_line": 45,
+          "line_range": [
+            45,
+            46
+          ],
+          "target_line_range": [
+            47,
+            88
+          ]
+        },
+        {
+          "code": "multi = client.interactions.create(\n    model=\"gemini-3.8-flash-tts\",\n    input=[\n        {\n            \"type\": \"user_input\",\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": \"How's it going today Jane?\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"speaker\": \"Joe\",\n                            \"style\": \"cheerful and friendly\",\n                        }\n                    ],\n                },\n                {\n                    \"type\": \"text\",\n                    \"text\": \"Not too bad! <chuckle> Ready to test these voices?\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"speaker\": \"Jane\",\n                            \"style\": \"calm and relaxed\",\n                        }\n                    ],\n                },\n            ],\n        }\n    ],\n    response_format={\"type\": \"audio\"},\n    generation_config={\n        \"speech_config\": {\n            \"speakers\": [\n                {\"speaker\": \"Joe\", \"voice\": \"Puck\"},\n                {\"speaker\": \"Jane\", \"voice\": \"Kore\"},\n            ]\n        }\n    },\n)\n\n",
+          "display_code": "multi = client.interactions.create(\n    model=\"gemini-3.8-flash-tts\",\n    input=[\n        {\n            \"type\": \"user_input\",\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": \"How's it going today Jane?\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"speaker\": \"Joe\",\n                            \"style\": \"cheerful and friendly\",\n                        }\n                    ],\n                },\n                {\n                    \"type\": \"text\",\n                    \"text\": \"Not too bad! <chuckle> Ready to test these voices?\",\n                    \"annotations\": [\n                        {\n                            \"type\": \"speech_metadata\",\n                            \"speaker\": \"Jane\",\n                            \"style\": \"calm and relaxed\",\n                        }\n                    ],\n                },\n            ],\n        }\n    ],\n    response_format={\"type\": \"audio\"},\n    generation_config={\n        \"speech_config\": {\n            \"speakers\": [\n                {\"speaker\": \"Joe\", \"voice\": \"Puck\"},\n                {\"speaker\": \"Jane\", \"voice\": \"Kore\"},\n            ]\n        }\n    },\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 47,
+          "line_range": [
+            47,
+            88
+          ]
+        },
+        {
+          "code": "# Decode and save the multi-speaker WAV dialogue to disk.\n",
+          "display_code": "",
+          "annotation": "Decode and save the multi-speaker WAV dialogue to disk.",
+          "is_comment": true,
+          "start_line": 89,
+          "line_range": [
+            89,
+            89
+          ],
+          "target_line_range": [
+            90,
+            92
+          ]
+        },
+        {
+          "code": "dialogue_bytes = base64.b64decode(multi.output_audio.data)\nPath(\"dialogue.wav\").write_bytes(dialogue_bytes)\nprint(f\"Saved dialogue.wav ({len(dialogue_bytes):,} bytes)\")\n",
+          "display_code": "dialogue_bytes = base64.b64decode(multi.output_audio.data)\nPath(\"dialogue.wav\").write_bytes(dialogue_bytes)\nprint(f\"Saved dialogue.wav ({len(dialogue_bytes):,} bytes)\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 90,
+          "line_range": [
+            90,
+            92
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the text-to-speech example",
+          "command": "uv run text-to-speech.py",
+          "output": "Saved single.wav (158,444 bytes)\nSaved dialogue.wav (273,644 bytes)"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/speech-generation",
+        "https://aistudio.google.com/docs/voice-design"
+      ],
+      "section_id": "003-basic-audio",
+      "section_title": "Audio & Speech"
+    },
+    {
+      "id": "045-live-api-realtime",
+      "title": "Real-time voice and ephemeral tokens (Live API)",
+      "description": "Mint a short-lived ephemeral token for client apps and stream live audio with transcripts over WebSockets.",
+      "order": 45,
+      "python_filename": "live-api-realtime.py",
+      "raw_python_code": "# Import standard library helpers and the Google GenAI SDK.\nimport asyncio\nimport wave\nfrom datetime import datetime, timedelta, timezone\n\nfrom google import genai\n\n# Live API sessions and ephemeral token minting require api_version=\"v1beta\".\n# Use \"gemini-live-1\" for WebSocket voice sessions, or \"gemini-live-duplex-1\" for full-duplex WebRTC.\nclient = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n# 1. Mint a short-lived ephemeral token on your backend so browser or mobile clients\n# can connect directly to the Live API without exposing your long-lived GEMINI_API_KEY.\ninteraction = client.interactions.create(\n    model=\"gemini-live-1\",\n    store=False,\n    system_instruction=\"You are a concise voice assistant.\",\n    generation_config={\n        \"thinking_level\": \"low\",\n        \"speech_config\": [{\"voice\": \"Fola\", \"language\": \"en-US\"}],\n    },\n    api_version=\"v1beta\",\n)\ntok = client.interactions.auth_tokens.create(\n    interaction.id,\n    expire_time=datetime.now(timezone.utc) + timedelta(hours=1),\n    api_version=\"v1beta\",\n)\nprint(f\"Ephemeral token prefix: {tok.auth_token[:16]} (expires {tok.expires_at})\")\n\n\n# 2. Connect directly from Python over an async WebSocket Live session.\nasync def run_live_session() -> None:\n    async with client.aio.live.connect(\n        model=\"gemini-live-1\",\n        config={\n            \"response_modalities\": [\"AUDIO\"],\n            \"output_audio_transcription\": {},\n        },\n    ) as session:\n        # Send text input in real time (to stream microphone audio instead, pass\n        # types.Blob(data=pcm_chunk, mime_type=\"audio/pcm;rate=16000\") to send_realtime_input).\n        await session.send_realtime_input(\n            text=\"In two short sentences, explain what makes a solar eclipse total.\"\n        )\n\n        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until turn_complete.\n        pcm_chunks: list[bytes] = []\n        transcript_parts: list[str] = []\n\n        async for response in session.receive():\n            sc = response.server_content\n            if not sc:\n                continue\n            if sc.output_transcription and sc.output_transcription.text:\n                transcript_parts.append(sc.output_transcription.text)\n            if sc.model_turn:\n                for part in sc.model_turn.parts:\n                    if part.inline_data and part.inline_data.data:\n                        pcm_chunks.append(part.inline_data.data)\n            if sc.turn_complete:\n                break\n\n    # Save the raw 24 kHz mono 16-bit PCM audio stream into a playable WAV file.\n    audio_bytes = b\"\".join(pcm_chunks)\n    with wave.open(\"reply.wav\", \"wb\") as wf:\n        wf.setnchannels(1)\n        wf.setsampwidth(2)\n        wf.setframerate(24000)\n        wf.writeframes(audio_bytes)\n\n    print(\"Transcript:\", \"\".join(transcript_parts).strip())\n    print(f\"Saved reply.wav ({len(audio_bytes):,} PCM bytes)\")\n\n\nif __name__ == \"__main__\":\n    asyncio.run(run_live_session())\n",
+      "code_segments": [
+        {
+          "code": "\n",
+          "display_code": "\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            3
+          ]
+        },
+        {
+          "code": "# Import standard library helpers and the Google GenAI SDK.\n",
+          "display_code": "",
+          "annotation": "Import standard library helpers and the Google GenAI SDK.",
+          "is_comment": true,
+          "start_line": 4,
+          "line_range": [
+            4,
+            4
+          ],
+          "target_line_range": [
+            5,
+            10
+          ]
+        },
+        {
+          "code": "import asyncio\nimport wave\nfrom datetime import datetime, timedelta, timezone\n\nfrom google import genai\n\n",
+          "display_code": "import asyncio\nimport wave\nfrom datetime import datetime, timedelta, timezone\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 5,
+          "line_range": [
+            5,
+            10
+          ]
+        },
+        {
+          "code": "# Live API sessions and ephemeral token minting require api_version=\"v1beta\".\n# Use \"gemini-live-1\" for WebSocket voice sessions, or \"gemini-live-duplex-1\" for full-duplex WebRTC.\n",
+          "display_code": "",
+          "annotation": "Live API sessions and ephemeral token minting require api_version=\"v1beta\".\nUse \"gemini-live-1\" for WebSocket voice sessions, or \"gemini-live-duplex-1\" for full-duplex WebRTC.",
+          "is_comment": true,
+          "start_line": 11,
+          "line_range": [
+            11,
+            12
+          ],
+          "target_line_range": [
+            13,
+            14
+          ]
+        },
+        {
+          "code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n",
+          "display_code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 13,
+          "line_range": [
+            13,
+            14
+          ]
+        },
+        {
+          "code": "# 1. Mint a short-lived ephemeral token on your backend so browser or mobile clients\n# can connect directly to the Live API without exposing your long-lived GEMINI_API_KEY.\n",
+          "display_code": "",
+          "annotation": "1. Mint a short-lived ephemeral token on your backend so browser or mobile clients\ncan connect directly to the Live API without exposing your long-lived GEMINI_API_KEY.",
+          "is_comment": true,
+          "start_line": 15,
+          "line_range": [
+            15,
+            16
+          ],
+          "target_line_range": [
+            17,
+            34
+          ]
+        },
+        {
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-live-1\",\n    store=False,\n    system_instruction=\"You are a concise voice assistant.\",\n    generation_config={\n        \"thinking_level\": \"low\",\n        \"speech_config\": [{\"voice\": \"Fola\", \"language\": \"en-US\"}],\n    },\n    api_version=\"v1beta\",\n)\ntok = client.interactions.auth_tokens.create(\n    interaction.id,\n    expire_time=datetime.now(timezone.utc) + timedelta(hours=1),\n    api_version=\"v1beta\",\n)\nprint(f\"Ephemeral token prefix: {tok.auth_token[:16]} (expires {tok.expires_at})\")\n\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-live-1\",\n    store=False,\n    system_instruction=\"You are a concise voice assistant.\",\n    generation_config={\n        \"thinking_level\": \"low\",\n        \"speech_config\": [{\"voice\": \"Fola\", \"language\": \"en-US\"}],\n    },\n    api_version=\"v1beta\",\n)\ntok = client.interactions.auth_tokens.create(\n    interaction.id,\n    expire_time=datetime.now(timezone.utc) + timedelta(hours=1),\n    api_version=\"v1beta\",\n)\nprint(f\"Ephemeral token prefix: {tok.auth_token[:16]} (expires {tok.expires_at})\")\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 17,
+          "line_range": [
+            17,
+            34
+          ]
+        },
+        {
+          "code": "# 2. Connect directly from Python over an async WebSocket Live session.\n",
+          "display_code": "",
+          "annotation": "2. Connect directly from Python over an async WebSocket Live session.",
+          "is_comment": true,
+          "start_line": 35,
+          "line_range": [
+            35,
+            35
+          ],
+          "target_line_range": [
+            36,
+            43
+          ]
+        },
+        {
+          "code": "async def run_live_session() -> None:\n    async with client.aio.live.connect(\n        model=\"gemini-live-1\",\n        config={\n            \"response_modalities\": [\"AUDIO\"],\n            \"output_audio_transcription\": {},\n        },\n    ) as session:\n",
+          "display_code": "async def run_live_session() -> None:\n    async with client.aio.live.connect(\n        model=\"gemini-live-1\",\n        config={\n            \"response_modalities\": [\"AUDIO\"],\n            \"output_audio_transcription\": {},\n        },\n    ) as session:\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 36,
+          "line_range": [
+            36,
+            43
+          ]
+        },
+        {
+          "code": "        # Send text input in real time (to stream microphone audio instead, pass\n        # types.Blob(data=pcm_chunk, mime_type=\"audio/pcm;rate=16000\") to send_realtime_input).\n",
+          "display_code": "",
+          "annotation": "Send text input in real time (to stream microphone audio instead, pass\ntypes.Blob(data=pcm_chunk, mime_type=\"audio/pcm;rate=16000\") to send_realtime_input).",
+          "is_comment": true,
+          "start_line": 44,
+          "line_range": [
+            44,
+            45
+          ],
+          "target_line_range": [
+            46,
+            49
+          ]
+        },
+        {
+          "code": "        await session.send_realtime_input(\n            text=\"In two short sentences, explain what makes a solar eclipse total.\"\n        )\n\n",
+          "display_code": "        await session.send_realtime_input(\n            text=\"In two short sentences, explain what makes a solar eclipse total.\"\n        )\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 46,
+          "line_range": [
+            46,
+            49
+          ]
+        },
+        {
+          "code": "        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until turn_complete.\n",
+          "display_code": "",
+          "annotation": "Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until turn_complete.",
+          "is_comment": true,
+          "start_line": 50,
+          "line_range": [
+            50,
+            50
+          ],
+          "target_line_range": [
+            51,
+            66
+          ]
+        },
+        {
+          "code": "        pcm_chunks: list[bytes] = []\n        transcript_parts: list[str] = []\n\n        async for response in session.receive():\n            sc = response.server_content\n            if not sc:\n                continue\n            if sc.output_transcription and sc.output_transcription.text:\n                transcript_parts.append(sc.output_transcription.text)\n            if sc.model_turn:\n                for part in sc.model_turn.parts:\n                    if part.inline_data and part.inline_data.data:\n                        pcm_chunks.append(part.inline_data.data)\n            if sc.turn_complete:\n                break\n\n",
+          "display_code": "        pcm_chunks: list[bytes] = []\n        transcript_parts: list[str] = []\n\n        async for response in session.receive():\n            sc = response.server_content\n            if not sc:\n                continue\n            if sc.output_transcription and sc.output_transcription.text:\n                transcript_parts.append(sc.output_transcription.text)\n            if sc.model_turn:\n                for part in sc.model_turn.parts:\n                    if part.inline_data and part.inline_data.data:\n                        pcm_chunks.append(part.inline_data.data)\n            if sc.turn_complete:\n                break\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 51,
+          "line_range": [
+            51,
+            66
+          ]
+        },
+        {
+          "code": "    # Save the raw 24 kHz mono 16-bit PCM audio stream into a playable WAV file.\n",
+          "display_code": "",
+          "annotation": "Save the raw 24 kHz mono 16-bit PCM audio stream into a playable WAV file.",
+          "is_comment": true,
+          "start_line": 67,
+          "line_range": [
+            67,
+            67
+          ],
+          "target_line_range": [
+            68,
+            80
+          ]
+        },
+        {
+          "code": "    audio_bytes = b\"\".join(pcm_chunks)\n    with wave.open(\"reply.wav\", \"wb\") as wf:\n        wf.setnchannels(1)\n        wf.setsampwidth(2)\n        wf.setframerate(24000)\n        wf.writeframes(audio_bytes)\n\n    print(\"Transcript:\", \"\".join(transcript_parts).strip())\n    print(f\"Saved reply.wav ({len(audio_bytes):,} PCM bytes)\")\n\n\nif __name__ == \"__main__\":\n    asyncio.run(run_live_session())\n",
+          "display_code": "    audio_bytes = b\"\".join(pcm_chunks)\n    with wave.open(\"reply.wav\", \"wb\") as wf:\n        wf.setnchannels(1)\n        wf.setsampwidth(2)\n        wf.setframerate(24000)\n        wf.writeframes(audio_bytes)\n\n    print(\"Transcript:\", \"\".join(transcript_parts).strip())\n    print(f\"Saved reply.wav ({len(audio_bytes):,} PCM bytes)\")\n\n\nif __name__ == \"__main__\":\n    asyncio.run(run_live_session())\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 68,
+          "line_range": [
+            68,
+            80
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the Live API ephemeral token and WebSocket voice example",
+          "command": "uv run live-api-realtime.py",
+          "output": "Ephemeral token prefix: auth_tokens/9f2a (expires 2026-12-26 10:20:48+00:00)\nTranscript: A solar eclipse is total when the Moon passes directly between Earth and the Sun and completely covers the Sun's bright disk. That alignment briefly reveals the Sun's glowing outer atmosphere, known as the corona.\nSaved reply.wav (316,800 PCM bytes)"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/live-api",
+        "https://aistudio.google.com/docs/live-api/live-interactions",
+        "https://aistudio.google.com/docs/live-api/ephemeral-tokens"
+      ],
+      "section_id": "003-basic-audio",
+      "section_title": "Audio & Speech"
     },
     {
       "id": "012-video-q-a",
@@ -2570,6 +3591,206 @@
       "section_title": "Video"
     },
     {
+      "id": "043-video-generation-editing",
+      "title": "Video generation and editing",
+      "description": "Generate video with synchronized native audio and refine it across turns using Gemini Omni.",
+      "order": 43,
+      "python_filename": "video-generation-editing.py",
+      "raw_python_code": "# Import standard library helpers and the Google GenAI SDK.\nimport base64\nfrom pathlib import Path\n\nfrom google import genai\n\n# Initialize the default v1 client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Turn 1: generate a 10-second 720p video with synchronized native audio.\n# gemini-omni-1.2-flash replaces Veo on the Gemini Developer API and generates up to 15s clips.\n# For >720p (1080p or 4k) videos larger than 4 MB, pass \"delivery\": \"uri\" in response_format\n# and download the file via client.files.download.\nres1 = client.interactions.create(\n    model=\"gemini-omni-1.2-flash\",\n    input=(\n        \"A woman playing violin outdoors in warm golden-hour sunlight, \"\n        \"smooth cinematic tracking shot.\"\n    ),\n    response_format={\n        \"type\": \"video\",\n        \"aspect_ratio\": \"16:9\",\n        \"resolution\": \"720p\",\n        \"duration\": \"10s\",\n    },\n)\n\n# Decode the base64 MP4 payload and write the initial clip to disk.\nclip1_bytes = base64.b64decode(res1.output_video.data)\nPath(\"violin.mp4\").write_bytes(clip1_bytes)\nprint(f\"Saved violin.mp4 ({len(clip1_bytes):,} bytes)\")\n\n# Turn 2: edit the generated video conversationally by passing previous_interaction_id.\nres2 = client.interactions.create(\n    model=\"gemini-omni-1.2-flash\",\n    previous_interaction_id=res1.id,\n    input=(\n        \"Change the setting from sunset to a snowy winter forest \"\n        \"while keeping the violinist and melody.\"\n    ),\n)\n\n# Save the edited video clip to disk.\nclip2_bytes = base64.b64decode(res2.output_video.data)\nPath(\"violin_winter.mp4\").write_bytes(clip2_bytes)\nprint(f\"Saved violin_winter.mp4 ({len(clip2_bytes):,} bytes)\")\n",
+      "code_segments": [
+        {
+          "code": "\n",
+          "display_code": "\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            3
+          ]
+        },
+        {
+          "code": "# Import standard library helpers and the Google GenAI SDK.\n",
+          "display_code": "",
+          "annotation": "Import standard library helpers and the Google GenAI SDK.",
+          "is_comment": true,
+          "start_line": 4,
+          "line_range": [
+            4,
+            4
+          ],
+          "target_line_range": [
+            5,
+            9
+          ]
+        },
+        {
+          "code": "import base64\nfrom pathlib import Path\n\nfrom google import genai\n\n",
+          "display_code": "import base64\nfrom pathlib import Path\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 5,
+          "line_range": [
+            5,
+            9
+          ]
+        },
+        {
+          "code": "# Initialize the default v1 client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the default v1 client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 10,
+          "line_range": [
+            10,
+            10
+          ],
+          "target_line_range": [
+            11,
+            12
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 11,
+          "line_range": [
+            11,
+            12
+          ]
+        },
+        {
+          "code": "# Turn 1: generate a 10-second 720p video with synchronized native audio.\n# gemini-omni-1.2-flash replaces Veo on the Gemini Developer API and generates up to 15s clips.\n# For >720p (1080p or 4k) videos larger than 4 MB, pass \"delivery\": \"uri\" in response_format\n# and download the file via client.files.download.\n",
+          "display_code": "",
+          "annotation": "Turn 1: generate a 10-second 720p video with synchronized native audio.\ngemini-omni-1.2-flash replaces Veo on the Gemini Developer API and generates up to 15s clips.\nFor >720p (1080p or 4k) videos larger than 4 MB, pass \"delivery\": \"uri\" in response_format\nand download the file via client.files.download.",
+          "is_comment": true,
+          "start_line": 13,
+          "line_range": [
+            13,
+            16
+          ],
+          "target_line_range": [
+            17,
+            30
+          ]
+        },
+        {
+          "code": "res1 = client.interactions.create(\n    model=\"gemini-omni-1.2-flash\",\n    input=(\n        \"A woman playing violin outdoors in warm golden-hour sunlight, \"\n        \"smooth cinematic tracking shot.\"\n    ),\n    response_format={\n        \"type\": \"video\",\n        \"aspect_ratio\": \"16:9\",\n        \"resolution\": \"720p\",\n        \"duration\": \"10s\",\n    },\n)\n\n",
+          "display_code": "res1 = client.interactions.create(\n    model=\"gemini-omni-1.2-flash\",\n    input=(\n        \"A woman playing violin outdoors in warm golden-hour sunlight, \"\n        \"smooth cinematic tracking shot.\"\n    ),\n    response_format={\n        \"type\": \"video\",\n        \"aspect_ratio\": \"16:9\",\n        \"resolution\": \"720p\",\n        \"duration\": \"10s\",\n    },\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 17,
+          "line_range": [
+            17,
+            30
+          ]
+        },
+        {
+          "code": "# Decode the base64 MP4 payload and write the initial clip to disk.\n",
+          "display_code": "",
+          "annotation": "Decode the base64 MP4 payload and write the initial clip to disk.",
+          "is_comment": true,
+          "start_line": 31,
+          "line_range": [
+            31,
+            31
+          ],
+          "target_line_range": [
+            32,
+            35
+          ]
+        },
+        {
+          "code": "clip1_bytes = base64.b64decode(res1.output_video.data)\nPath(\"violin.mp4\").write_bytes(clip1_bytes)\nprint(f\"Saved violin.mp4 ({len(clip1_bytes):,} bytes)\")\n\n",
+          "display_code": "clip1_bytes = base64.b64decode(res1.output_video.data)\nPath(\"violin.mp4\").write_bytes(clip1_bytes)\nprint(f\"Saved violin.mp4 ({len(clip1_bytes):,} bytes)\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 32,
+          "line_range": [
+            32,
+            35
+          ]
+        },
+        {
+          "code": "# Turn 2: edit the generated video conversationally by passing previous_interaction_id.\n",
+          "display_code": "",
+          "annotation": "Turn 2: edit the generated video conversationally by passing previous_interaction_id.",
+          "is_comment": true,
+          "start_line": 36,
+          "line_range": [
+            36,
+            36
+          ],
+          "target_line_range": [
+            37,
+            45
+          ]
+        },
+        {
+          "code": "res2 = client.interactions.create(\n    model=\"gemini-omni-1.2-flash\",\n    previous_interaction_id=res1.id,\n    input=(\n        \"Change the setting from sunset to a snowy winter forest \"\n        \"while keeping the violinist and melody.\"\n    ),\n)\n\n",
+          "display_code": "res2 = client.interactions.create(\n    model=\"gemini-omni-1.2-flash\",\n    previous_interaction_id=res1.id,\n    input=(\n        \"Change the setting from sunset to a snowy winter forest \"\n        \"while keeping the violinist and melody.\"\n    ),\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 37,
+          "line_range": [
+            37,
+            45
+          ]
+        },
+        {
+          "code": "# Save the edited video clip to disk.\n",
+          "display_code": "",
+          "annotation": "Save the edited video clip to disk.",
+          "is_comment": true,
+          "start_line": 46,
+          "line_range": [
+            46,
+            46
+          ],
+          "target_line_range": [
+            47,
+            49
+          ]
+        },
+        {
+          "code": "clip2_bytes = base64.b64decode(res2.output_video.data)\nPath(\"violin_winter.mp4\").write_bytes(clip2_bytes)\nprint(f\"Saved violin_winter.mp4 ({len(clip2_bytes):,} bytes)\")\n",
+          "display_code": "clip2_bytes = base64.b64decode(res2.output_video.data)\nPath(\"violin_winter.mp4\").write_bytes(clip2_bytes)\nprint(f\"Saved violin_winter.mp4 ({len(clip2_bytes):,} bytes)\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 47,
+          "line_range": [
+            47,
+            49
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the video generation and conversational editing example",
+          "command": "uv run video-generation-editing.py",
+          "output": "Saved violin.mp4 (2,847,192 bytes)\nSaved violin_winter.mp4 (3,012,488 bytes)"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/omni"
+      ],
+      "section_id": "004-basic-video",
+      "section_title": "Video"
+    },
+    {
       "id": "016-pdf-csv-analysis",
       "title": "PDF & Office Document Analysis",
       "description": "Analyze PDFs with page slicing and content layers, and inspect native Excel spreadsheets with cell ranges and formulas.",
@@ -2684,7 +3905,7 @@
         "https://aistudio.google.com/docs/document-processing"
       ],
       "section_id": "005-other-data-types",
-      "section_title": "Documents & Structured Extraction"
+      "section_title": "Documents & Managed RAG"
     },
     {
       "id": "018-structured-data-extraction",
@@ -2854,7 +4075,228 @@
         "https://aistudio.google.com/docs/structured-output"
       ],
       "section_id": "005-other-data-types",
-      "section_title": "Documents & Structured Extraction"
+      "section_title": "Documents & Managed RAG"
+    },
+    {
+      "id": "036-file-search-rag",
+      "title": "Managed RAG with File Search",
+      "description": "Index documents into a managed File Search store, query them with metadata filters, and inspect inline citations.",
+      "order": 36,
+      "python_filename": "file-search-rag.py",
+      "raw_python_code": "import time\n\nfrom google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Create a multimodal File Search store backed by Gemini Embedding 2.\n# Storage and query-time embeddings are free; you pay only for indexing embeddings and model tokens.\nstore = client.file_search_stores.create(\n    config={\n        \"display_name\": \"product-docs\",\n        \"embedding_model\": \"models/gemini-embedding-2\",\n    }\n)\nprint(\"Created store:\", store.name)\n\ntry:\n    # Upload a document with custom metadata for filtered retrieval (optional chunking_config is also supported).\n    op = client.file_search_stores.upload_to_file_search_store(\n        file=\"handbook.pdf\",\n        file_search_store_name=store.name,\n        config={\n            \"display_name\": \"handbook\",\n            \"custom_metadata\": [{\"key\": \"category\", \"string_value\": \"policy\"}],\n        },\n    )\n\n    # Wait until Google finishes chunking and indexing the uploaded file.\n    while not op.done:\n        time.sleep(5)\n        op = client.operations.get(op)\n    print(\"Indexing complete.\")\n\n    # Query the File Search store through the Interactions API with a metadata filter.\n    interaction = client.interactions.create(\n        model=\"gemini-helium\",\n        input=\"What is the remote work equipment stipend policy?\",\n        tools=[\n            {\n                \"type\": \"file_search\",\n                \"file_search_store_names\": [store.name],\n                \"metadata_filter\": 'category=\"policy\"',\n            }\n        ],\n    )\n\n    print(\"\\nAnswer:\\n\", interaction.output_text)\n\n    # Extract file_citation annotations attached to the model's output text blocks.\n    citations: list[tuple[str | None, int | None, str | None]] = []\n    for step in interaction.steps or []:\n        if step.type == \"model_output\":\n            for block in step.content or []:\n                for ann in getattr(block, \"annotations\", None) or []:\n                    if ann.type == \"file_citation\":\n                        citations.append((ann.file_name, ann.page_number, ann.source))\n\n    if citations:\n        print(\"\\nCitations:\")\n        for file_name, page_number, source in citations:\n            page_label = f\" (page {page_number})\" if page_number is not None else \"\"\n            print(f\"- {file_name}{page_label}: {source}\")\nfinally:\n    # Clean up the store and all indexed documents when finished.\n    client.file_search_stores.delete(name=store.name, config={\"force\": True})\n    print(\"\\nDeleted store:\", store.name)\n",
+      "code_segments": [
+        {
+          "code": "\nimport time\n\nfrom google import genai\n\n",
+          "display_code": "\nimport time\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            7
+          ]
+        },
+        {
+          "code": "# Initialize the client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 8,
+          "line_range": [
+            8,
+            8
+          ],
+          "target_line_range": [
+            9,
+            10
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 9,
+          "line_range": [
+            9,
+            10
+          ]
+        },
+        {
+          "code": "# Create a multimodal File Search store backed by Gemini Embedding 2.\n# Storage and query-time embeddings are free; you pay only for indexing embeddings and model tokens.\n",
+          "display_code": "",
+          "annotation": "Create a multimodal File Search store backed by Gemini Embedding 2.\nStorage and query-time embeddings are free; you pay only for indexing embeddings and model tokens.",
+          "is_comment": true,
+          "start_line": 11,
+          "line_range": [
+            11,
+            12
+          ],
+          "target_line_range": [
+            13,
+            21
+          ]
+        },
+        {
+          "code": "store = client.file_search_stores.create(\n    config={\n        \"display_name\": \"product-docs\",\n        \"embedding_model\": \"models/gemini-embedding-2\",\n    }\n)\nprint(\"Created store:\", store.name)\n\ntry:\n",
+          "display_code": "store = client.file_search_stores.create(\n    config={\n        \"display_name\": \"product-docs\",\n        \"embedding_model\": \"models/gemini-embedding-2\",\n    }\n)\nprint(\"Created store:\", store.name)\n\ntry:\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 13,
+          "line_range": [
+            13,
+            21
+          ]
+        },
+        {
+          "code": "    # Upload a document with custom metadata for filtered retrieval (optional chunking_config is also supported).\n",
+          "display_code": "",
+          "annotation": "Upload a document with custom metadata for filtered retrieval (optional chunking_config is also supported).",
+          "is_comment": true,
+          "start_line": 22,
+          "line_range": [
+            22,
+            22
+          ],
+          "target_line_range": [
+            23,
+            31
+          ]
+        },
+        {
+          "code": "    op = client.file_search_stores.upload_to_file_search_store(\n        file=\"handbook.pdf\",\n        file_search_store_name=store.name,\n        config={\n            \"display_name\": \"handbook\",\n            \"custom_metadata\": [{\"key\": \"category\", \"string_value\": \"policy\"}],\n        },\n    )\n\n",
+          "display_code": "    op = client.file_search_stores.upload_to_file_search_store(\n        file=\"handbook.pdf\",\n        file_search_store_name=store.name,\n        config={\n            \"display_name\": \"handbook\",\n            \"custom_metadata\": [{\"key\": \"category\", \"string_value\": \"policy\"}],\n        },\n    )\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 23,
+          "line_range": [
+            23,
+            31
+          ]
+        },
+        {
+          "code": "    # Wait until Google finishes chunking and indexing the uploaded file.\n",
+          "display_code": "",
+          "annotation": "Wait until Google finishes chunking and indexing the uploaded file.",
+          "is_comment": true,
+          "start_line": 32,
+          "line_range": [
+            32,
+            32
+          ],
+          "target_line_range": [
+            33,
+            37
+          ]
+        },
+        {
+          "code": "    while not op.done:\n        time.sleep(5)\n        op = client.operations.get(op)\n    print(\"Indexing complete.\")\n\n",
+          "display_code": "    while not op.done:\n        time.sleep(5)\n        op = client.operations.get(op)\n    print(\"Indexing complete.\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 33,
+          "line_range": [
+            33,
+            37
+          ]
+        },
+        {
+          "code": "    # Query the File Search store through the Interactions API with a metadata filter.\n",
+          "display_code": "",
+          "annotation": "Query the File Search store through the Interactions API with a metadata filter.",
+          "is_comment": true,
+          "start_line": 38,
+          "line_range": [
+            38,
+            38
+          ],
+          "target_line_range": [
+            39,
+            52
+          ]
+        },
+        {
+          "code": "    interaction = client.interactions.create(\n        model=\"gemini-helium\",\n        input=\"What is the remote work equipment stipend policy?\",\n        tools=[\n            {\n                \"type\": \"file_search\",\n                \"file_search_store_names\": [store.name],\n                \"metadata_filter\": 'category=\"policy\"',\n            }\n        ],\n    )\n\n    print(\"\\nAnswer:\\n\", interaction.output_text)\n\n",
+          "display_code": "    interaction = client.interactions.create(\n        model=\"gemini-helium\",\n        input=\"What is the remote work equipment stipend policy?\",\n        tools=[\n            {\n                \"type\": \"file_search\",\n                \"file_search_store_names\": [store.name],\n                \"metadata_filter\": 'category=\"policy\"',\n            }\n        ],\n    )\n\n    print(\"\\nAnswer:\\n\", interaction.output_text)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 39,
+          "line_range": [
+            39,
+            52
+          ]
+        },
+        {
+          "code": "    # Extract file_citation annotations attached to the model's output text blocks.\n",
+          "display_code": "",
+          "annotation": "Extract file_citation annotations attached to the model's output text blocks.",
+          "is_comment": true,
+          "start_line": 53,
+          "line_range": [
+            53,
+            53
+          ],
+          "target_line_range": [
+            54,
+            67
+          ]
+        },
+        {
+          "code": "    citations: list[tuple[str | None, int | None, str | None]] = []\n    for step in interaction.steps or []:\n        if step.type == \"model_output\":\n            for block in step.content or []:\n                for ann in getattr(block, \"annotations\", None) or []:\n                    if ann.type == \"file_citation\":\n                        citations.append((ann.file_name, ann.page_number, ann.source))\n\n    if citations:\n        print(\"\\nCitations:\")\n        for file_name, page_number, source in citations:\n            page_label = f\" (page {page_number})\" if page_number is not None else \"\"\n            print(f\"- {file_name}{page_label}: {source}\")\nfinally:\n",
+          "display_code": "    citations: list[tuple[str | None, int | None, str | None]] = []\n    for step in interaction.steps or []:\n        if step.type == \"model_output\":\n            for block in step.content or []:\n                for ann in getattr(block, \"annotations\", None) or []:\n                    if ann.type == \"file_citation\":\n                        citations.append((ann.file_name, ann.page_number, ann.source))\n\n    if citations:\n        print(\"\\nCitations:\")\n        for file_name, page_number, source in citations:\n            page_label = f\" (page {page_number})\" if page_number is not None else \"\"\n            print(f\"- {file_name}{page_label}: {source}\")\nfinally:\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 54,
+          "line_range": [
+            54,
+            67
+          ]
+        },
+        {
+          "code": "    # Clean up the store and all indexed documents when finished.\n",
+          "display_code": "",
+          "annotation": "Clean up the store and all indexed documents when finished.",
+          "is_comment": true,
+          "start_line": 68,
+          "line_range": [
+            68,
+            68
+          ],
+          "target_line_range": [
+            69,
+            70
+          ]
+        },
+        {
+          "code": "    client.file_search_stores.delete(name=store.name, config={\"force\": True})\n    print(\"\\nDeleted store:\", store.name)\n",
+          "display_code": "    client.file_search_stores.delete(name=store.name, config={\"force\": True})\n    print(\"\\nDeleted store:\", store.name)\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 69,
+          "line_range": [
+            69,
+            70
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Run the File Search RAG example (with handbook.pdf in the current directory)",
+          "command": "uv run file-search-rag.py",
+          "output": "Created store: fileSearchStores/product-docs-9f3a2c\nIndexing complete.\n\nAnswer:\n New full-time employees receive a $1,500 remote work equipment stipend upon onboarding, with an additional $500 refresh allowance every 24 months for ergonomic accessories or monitors.\n\nCitations:\n- handbook (page 12): Full-time remote employees are eligible for a $1,500 home office equipment stipend...\n\nDeleted store: fileSearchStores/product-docs-9f3a2c"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/file-search"
+      ],
+      "section_id": "005-other-data-types",
+      "section_title": "Documents & Managed RAG"
     },
     {
       "id": "021-tool-use-function-calling",
@@ -3049,7 +4491,7 @@
         "https://aistudio.google.com/docs/function-calling"
       ],
       "section_id": "006-agentic",
-      "section_title": "Tools & Agentic Behaviour"
+      "section_title": "Tools, Grounding & Agents"
     },
     {
       "id": "022-code-execution",
@@ -3198,7 +4640,7 @@
         "https://aistudio.google.com/docs/code-execution"
       ],
       "section_id": "006-agentic",
-      "section_title": "Tools & Agentic Behaviour"
+      "section_title": "Tools, Grounding & Agents"
     },
     {
       "id": "023-mcp-model-context-protocol",
@@ -3315,7 +4757,7 @@
         "https://aistudio.google.com/docs/function-calling"
       ],
       "section_id": "006-agentic",
-      "section_title": "Tools & Agentic Behaviour"
+      "section_title": "Tools, Grounding & Agents"
     },
     {
       "id": "024-grounded-responses",
@@ -3464,7 +4906,972 @@
         "https://aistudio.google.com/docs/google-search"
       ],
       "section_id": "006-agentic",
-      "section_title": "Tools & Agentic Behaviour"
+      "section_title": "Tools, Grounding & Agents"
+    },
+    {
+      "id": "037-url-context",
+      "title": "URL context tool",
+      "description": "Let Gemini fetch and read specific web pages directly, then inspect retrieval statuses and inline URL citations.",
+      "order": 37,
+      "python_filename": "url-context.py",
+      "raw_python_code": "from google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Enable the built-in url_context tool so Gemini can retrieve pages referenced in the prompt.\n# Limits: up to 20 public URLs per request (34 MB max per URL).\n# You can combine {\"type\": \"url_context\"} with {\"type\": \"google_search\"} in the same tools list.\ninteraction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Compare the key features described at \"\n        \"https://aistudio.google.com/docs/interactions-overview and \"\n        \"https://aistudio.google.com/docs/file-search\"\n    ),\n    tools=[{\"type\": \"url_context\"}],\n)\n\n# Inspect each step: which URLs were requested, each retrieval status, and the grounded answer with citations.\ncitations: list[tuple[str, str]] = []\n\nfor step in interaction.steps or []:\n    if step.type == \"url_context_call\":\n        print(\"Requested URLs:\", step.arguments.urls)\n    elif step.type == \"url_context_result\":\n        print(\"\\nRetrieval results:\")\n        # Status is one of: 'success', 'error', 'paywall', or 'unsafe'.\n        for result in step.result or []:\n            print(f\"- {result.url} -> {result.status}\")\n    elif step.type == \"model_output\":\n        print(\"\\nComparison:\")\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                print(block.text)\n            for ann in getattr(block, \"annotations\", None) or []:\n                if ann.type == \"url_citation\" and ann.url:\n                    citations.append((ann.title or ann.url, ann.url))\n\nif citations:\n    print(\"\\nCitations:\")\n    for title, url in citations:\n        print(f\"- {title}: {url}\")\n",
+      "code_segments": [
+        {
+          "code": "\nfrom google import genai\n\n",
+          "display_code": "\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            5
+          ]
+        },
+        {
+          "code": "# Initialize the client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 6,
+          "line_range": [
+            6,
+            6
+          ],
+          "target_line_range": [
+            7,
+            8
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 7,
+          "line_range": [
+            7,
+            8
+          ]
+        },
+        {
+          "code": "# Enable the built-in url_context tool so Gemini can retrieve pages referenced in the prompt.\n# Limits: up to 20 public URLs per request (34 MB max per URL).\n# You can combine {\"type\": \"url_context\"} with {\"type\": \"google_search\"} in the same tools list.\n",
+          "display_code": "",
+          "annotation": "Enable the built-in url_context tool so Gemini can retrieve pages referenced in the prompt.\nLimits: up to 20 public URLs per request (34 MB max per URL).\nYou can combine {\"type\": \"url_context\"} with {\"type\": \"google_search\"} in the same tools list.",
+          "is_comment": true,
+          "start_line": 9,
+          "line_range": [
+            9,
+            11
+          ],
+          "target_line_range": [
+            12,
+            21
+          ]
+        },
+        {
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Compare the key features described at \"\n        \"https://aistudio.google.com/docs/interactions-overview and \"\n        \"https://aistudio.google.com/docs/file-search\"\n    ),\n    tools=[{\"type\": \"url_context\"}],\n)\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Compare the key features described at \"\n        \"https://aistudio.google.com/docs/interactions-overview and \"\n        \"https://aistudio.google.com/docs/file-search\"\n    ),\n    tools=[{\"type\": \"url_context\"}],\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 12,
+          "line_range": [
+            12,
+            21
+          ]
+        },
+        {
+          "code": "# Inspect each step: which URLs were requested, each retrieval status, and the grounded answer with citations.\n",
+          "display_code": "",
+          "annotation": "Inspect each step: which URLs were requested, each retrieval status, and the grounded answer with citations.",
+          "is_comment": true,
+          "start_line": 22,
+          "line_range": [
+            22,
+            22
+          ],
+          "target_line_range": [
+            23,
+            29
+          ]
+        },
+        {
+          "code": "citations: list[tuple[str, str]] = []\n\nfor step in interaction.steps or []:\n    if step.type == \"url_context_call\":\n        print(\"Requested URLs:\", step.arguments.urls)\n    elif step.type == \"url_context_result\":\n        print(\"\\nRetrieval results:\")\n",
+          "display_code": "citations: list[tuple[str, str]] = []\n\nfor step in interaction.steps or []:\n    if step.type == \"url_context_call\":\n        print(\"Requested URLs:\", step.arguments.urls)\n    elif step.type == \"url_context_result\":\n        print(\"\\nRetrieval results:\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 23,
+          "line_range": [
+            23,
+            29
+          ]
+        },
+        {
+          "code": "        # Status is one of: 'success', 'error', 'paywall', or 'unsafe'.\n",
+          "display_code": "",
+          "annotation": "Status is one of: 'success', 'error', 'paywall', or 'unsafe'.",
+          "is_comment": true,
+          "start_line": 30,
+          "line_range": [
+            30,
+            30
+          ],
+          "target_line_range": [
+            31,
+            45
+          ]
+        },
+        {
+          "code": "        for result in step.result or []:\n            print(f\"- {result.url} -> {result.status}\")\n    elif step.type == \"model_output\":\n        print(\"\\nComparison:\")\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                print(block.text)\n            for ann in getattr(block, \"annotations\", None) or []:\n                if ann.type == \"url_citation\" and ann.url:\n                    citations.append((ann.title or ann.url, ann.url))\n\nif citations:\n    print(\"\\nCitations:\")\n    for title, url in citations:\n        print(f\"- {title}: {url}\")\n",
+          "display_code": "        for result in step.result or []:\n            print(f\"- {result.url} -> {result.status}\")\n    elif step.type == \"model_output\":\n        print(\"\\nComparison:\")\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                print(block.text)\n            for ann in getattr(block, \"annotations\", None) or []:\n                if ann.type == \"url_citation\" and ann.url:\n                    citations.append((ann.title or ann.url, ann.url))\n\nif citations:\n    print(\"\\nCitations:\")\n    for title, url in citations:\n        print(f\"- {title}: {url}\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 31,
+          "line_range": [
+            31,
+            45
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Run the URL context comparison example",
+          "command": "uv run url-context.py",
+          "output": "Requested URLs: ['https://aistudio.google.com/docs/interactions-overview', 'https://aistudio.google.com/docs/file-search']\n\nRetrieval results:\n- https://aistudio.google.com/docs/interactions-overview -> success\n- https://aistudio.google.com/docs/file-search -> success\n\nComparison:\nThe Interactions API provides a unified interface for stateful and stateless multi-turn conversations, built-in tools, and background execution. File Search builds on top of it as a managed RAG tool that handles chunking, multimodal embeddings, metadata filtering, and inline file citations.\n\nCitations:\n- Interactions API Overview: https://aistudio.google.com/docs/interactions-overview\n- File Search: https://aistudio.google.com/docs/file-search"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/url-context"
+      ],
+      "section_id": "006-agentic",
+      "section_title": "Tools, Grounding & Agents"
+    },
+    {
+      "id": "038-google-maps-grounding",
+      "title": "Grounding with Google Maps",
+      "description": "Ground location-aware responses in live Google Maps data using latitude/longitude coordinates and place citations.",
+      "order": 38,
+      "python_filename": "google-maps-grounding.py",
+      "raw_python_code": "from google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Pass flat latitude and longitude keys inside the google_maps tool definition.\n# These coordinates center the search in Delft, Netherlands.\ninteraction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What are the best coffee shops within a 10-minute walk?\",\n    tools=[\n        {\n            \"type\": \"google_maps\",\n            \"latitude\": 52.0116,\n            \"longitude\": 4.3571,\n        }\n    ],\n)\n\n# Inspect the Maps queries, returned places, grounded answer, and inline place citations.\nplace_citations: list[tuple[str | None, str | None, str | None]] = []\n\nfor step in interaction.steps or []:\n    if step.type == \"google_maps_call\":\n        print(\"Maps queries:\", step.arguments.queries)\n    elif step.type == \"google_maps_result\":\n        print(\"\\nPlaces found:\")\n        for result in step.result or []:\n            for place in result.places or []:\n                print(f\"- {place.name}: {place.url}\")\n    elif step.type == \"model_output\":\n        print(\"\\nRecommendations:\")\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                print(block.text)\n            for ann in getattr(block, \"annotations\", None) or []:\n                if ann.type == \"place_citation\":\n                    place_citations.append((ann.name, ann.url, ann.place_id))\n\nif place_citations:\n    print(\"\\nPlace citations:\")\n    for name, url, place_id in place_citations:\n        print(f\"- {name} ({place_id}): {url}\")\n",
+      "code_segments": [
+        {
+          "code": "\nfrom google import genai\n\n",
+          "display_code": "\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            5
+          ]
+        },
+        {
+          "code": "# Initialize the client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 6,
+          "line_range": [
+            6,
+            6
+          ],
+          "target_line_range": [
+            7,
+            8
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 7,
+          "line_range": [
+            7,
+            8
+          ]
+        },
+        {
+          "code": "# Pass flat latitude and longitude keys inside the google_maps tool definition.\n# These coordinates center the search in Delft, Netherlands.\n",
+          "display_code": "",
+          "annotation": "Pass flat latitude and longitude keys inside the google_maps tool definition.\nThese coordinates center the search in Delft, Netherlands.",
+          "is_comment": true,
+          "start_line": 9,
+          "line_range": [
+            9,
+            10
+          ],
+          "target_line_range": [
+            11,
+            22
+          ]
+        },
+        {
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What are the best coffee shops within a 10-minute walk?\",\n    tools=[\n        {\n            \"type\": \"google_maps\",\n            \"latitude\": 52.0116,\n            \"longitude\": 4.3571,\n        }\n    ],\n)\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What are the best coffee shops within a 10-minute walk?\",\n    tools=[\n        {\n            \"type\": \"google_maps\",\n            \"latitude\": 52.0116,\n            \"longitude\": 4.3571,\n        }\n    ],\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 11,
+          "line_range": [
+            11,
+            22
+          ]
+        },
+        {
+          "code": "# Inspect the Maps queries, returned places, grounded answer, and inline place citations.\n",
+          "display_code": "",
+          "annotation": "Inspect the Maps queries, returned places, grounded answer, and inline place citations.",
+          "is_comment": true,
+          "start_line": 23,
+          "line_range": [
+            23,
+            23
+          ],
+          "target_line_range": [
+            24,
+            46
+          ]
+        },
+        {
+          "code": "place_citations: list[tuple[str | None, str | None, str | None]] = []\n\nfor step in interaction.steps or []:\n    if step.type == \"google_maps_call\":\n        print(\"Maps queries:\", step.arguments.queries)\n    elif step.type == \"google_maps_result\":\n        print(\"\\nPlaces found:\")\n        for result in step.result or []:\n            for place in result.places or []:\n                print(f\"- {place.name}: {place.url}\")\n    elif step.type == \"model_output\":\n        print(\"\\nRecommendations:\")\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                print(block.text)\n            for ann in getattr(block, \"annotations\", None) or []:\n                if ann.type == \"place_citation\":\n                    place_citations.append((ann.name, ann.url, ann.place_id))\n\nif place_citations:\n    print(\"\\nPlace citations:\")\n    for name, url, place_id in place_citations:\n        print(f\"- {name} ({place_id}): {url}\")\n",
+          "display_code": "place_citations: list[tuple[str | None, str | None, str | None]] = []\n\nfor step in interaction.steps or []:\n    if step.type == \"google_maps_call\":\n        print(\"Maps queries:\", step.arguments.queries)\n    elif step.type == \"google_maps_result\":\n        print(\"\\nPlaces found:\")\n        for result in step.result or []:\n            for place in result.places or []:\n                print(f\"- {place.name}: {place.url}\")\n    elif step.type == \"model_output\":\n        print(\"\\nRecommendations:\")\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                print(block.text)\n            for ann in getattr(block, \"annotations\", None) or []:\n                if ann.type == \"place_citation\":\n                    place_citations.append((ann.name, ann.url, ann.place_id))\n\nif place_citations:\n    print(\"\\nPlace citations:\")\n    for name, url, place_id in place_citations:\n        print(f\"- {name} ({place_id}): {url}\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 24,
+          "line_range": [
+            24,
+            46
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Run the Google Maps grounding example",
+          "command": "uv run google-maps-grounding.py",
+          "output": "Maps queries: ['best coffee shops near 52.0116, 4.3571']\n\nPlaces found:\n- Kek Delft: https://maps.google.com/?cid=1024839104827162541\n- Miss Morrison Coffee Roasters: https://maps.google.com/?cid=4829104728194028172\n- Coffee & Zo: https://maps.google.com/?cid=9182736451029384756\n\nRecommendations:\nWithin a 10-minute walk of central Delft, top spots include Kek Delft on Voldersgracht for specialty espresso and pastries, Miss Morrison Coffee Roasters for house-roasted beans, and Coffee & Zo for a relaxed canal-side stop.\n\nPlace citations:\n- Kek Delft (ChIJ_example_place_id_1): https://maps.google.com/?cid=1024839104827162541\n- Miss Morrison Coffee Roasters (ChIJ_example_place_id_2): https://maps.google.com/?cid=4829104728194028172\n- Coffee & Zo (ChIJ_example_place_id_3): https://maps.google.com/?cid=9182736451029384756"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/maps-grounding"
+      ],
+      "section_id": "006-agentic",
+      "section_title": "Tools, Grounding & Agents"
+    },
+    {
+      "id": "039-combining-tools-structured-output",
+      "title": "Combining Tools & Structured Output",
+      "description": "Combine built-in tools like Google Search and URL Context with Pydantic structured output, or mix Google Search with custom function calls.",
+      "order": 39,
+      "python_filename": "combining-tools-structured-output.py",
+      "raw_python_code": "import json\n\nfrom google import genai\nfrom pydantic import BaseModel\n\n\n# Define the Pydantic schema the model must follow after gathering web context.\nclass ReleaseSummary(BaseModel):\n    product: str\n    headline: str\n    key_changes: list[str]\n\n\n# Initialize the default v1 client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Pattern 1: Combine built-in Google Search and URL Context with structured output.\ngrounded = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n# Parse and validate the grounded JSON response into a typed Pydantic object.\nsummary = ReleaseSummary.model_validate_json(grounded.output_text)\nprint(f\"Product: {summary.product}\")\nprint(f\"Headline: {summary.headline}\")\nfor change in summary.key_changes:\n    print(f\"- {change}\")\n\n\n# Define a local function to mix with Google Search in Pattern 2.\ndef get_local_inventory(sku: str) -> dict[str, object]:\n    \"\"\"Return local warehouse stock for a product SKU.\"\"\"\n    stock = {\n        \"GPU-RTX-5090\": {\"in_stock\": True, \"units\": 4, \"warehouse\": \"Rotterdam\"},\n        \"HEADSET-PRO-2\": {\"in_stock\": True, \"units\": 19, \"warehouse\": \"Delft\"},\n    }\n    return stock.get(sku, {\"in_stock\": False, \"units\": 0, \"warehouse\": \"Rotterdam\"})\n\n\ninventory_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_local_inventory\",\n    \"description\": \"Check local warehouse stock for a product SKU.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"The product SKU, e.g. 'HEADSET-PRO-2'.\"}\n        },\n        \"required\": [\"sku\"],\n    },\n}\n\n# Pattern 2: Mix built-in Google Search with a custom function declaration.\nmixed = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n# Inspect returned steps for custom function_call requests and send results back.\ntool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
+      "code_segments": [
+        {
+          "code": "\nimport json\n\nfrom google import genai\nfrom pydantic import BaseModel\n\n\n",
+          "display_code": "\nimport json\n\nfrom google import genai\nfrom pydantic import BaseModel\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            9
+          ]
+        },
+        {
+          "code": "# Define the Pydantic schema the model must follow after gathering web context.\n",
+          "display_code": "",
+          "annotation": "Define the Pydantic schema the model must follow after gathering web context.",
+          "is_comment": true,
+          "start_line": 10,
+          "line_range": [
+            10,
+            10
+          ],
+          "target_line_range": [
+            11,
+            16
+          ]
+        },
+        {
+          "code": "class ReleaseSummary(BaseModel):\n    product: str\n    headline: str\n    key_changes: list[str]\n\n\n",
+          "display_code": "class ReleaseSummary(BaseModel):\n    product: str\n    headline: str\n    key_changes: list[str]\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 11,
+          "line_range": [
+            11,
+            16
+          ]
+        },
+        {
+          "code": "# Initialize the default v1 client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the default v1 client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 17,
+          "line_range": [
+            17,
+            17
+          ],
+          "target_line_range": [
+            18,
+            19
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 18,
+          "line_range": [
+            18,
+            19
+          ]
+        },
+        {
+          "code": "# Pattern 1: Combine built-in Google Search and URL Context with structured output.\n",
+          "display_code": "",
+          "annotation": "Pattern 1: Combine built-in Google Search and URL Context with structured output.",
+          "is_comment": true,
+          "start_line": 20,
+          "line_range": [
+            20,
+            20
+          ],
+          "target_line_range": [
+            21,
+            34
+          ]
+        },
+        {
+          "code": "grounded = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n",
+          "display_code": "grounded = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 21,
+          "line_range": [
+            21,
+            34
+          ]
+        },
+        {
+          "code": "# Parse and validate the grounded JSON response into a typed Pydantic object.\n",
+          "display_code": "",
+          "annotation": "Parse and validate the grounded JSON response into a typed Pydantic object.",
+          "is_comment": true,
+          "start_line": 35,
+          "line_range": [
+            35,
+            35
+          ],
+          "target_line_range": [
+            36,
+            42
+          ]
+        },
+        {
+          "code": "summary = ReleaseSummary.model_validate_json(grounded.output_text)\nprint(f\"Product: {summary.product}\")\nprint(f\"Headline: {summary.headline}\")\nfor change in summary.key_changes:\n    print(f\"- {change}\")\n\n\n",
+          "display_code": "summary = ReleaseSummary.model_validate_json(grounded.output_text)\nprint(f\"Product: {summary.product}\")\nprint(f\"Headline: {summary.headline}\")\nfor change in summary.key_changes:\n    print(f\"- {change}\")\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 36,
+          "line_range": [
+            36,
+            42
+          ]
+        },
+        {
+          "code": "# Define a local function to mix with Google Search in Pattern 2.\n",
+          "display_code": "",
+          "annotation": "Define a local function to mix with Google Search in Pattern 2.",
+          "is_comment": true,
+          "start_line": 43,
+          "line_range": [
+            43,
+            43
+          ],
+          "target_line_range": [
+            44,
+            65
+          ]
+        },
+        {
+          "code": "def get_local_inventory(sku: str) -> dict[str, object]:\n    \"\"\"Return local warehouse stock for a product SKU.\"\"\"\n    stock = {\n        \"GPU-RTX-5090\": {\"in_stock\": True, \"units\": 4, \"warehouse\": \"Rotterdam\"},\n        \"HEADSET-PRO-2\": {\"in_stock\": True, \"units\": 19, \"warehouse\": \"Delft\"},\n    }\n    return stock.get(sku, {\"in_stock\": False, \"units\": 0, \"warehouse\": \"Rotterdam\"})\n\n\ninventory_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_local_inventory\",\n    \"description\": \"Check local warehouse stock for a product SKU.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"The product SKU, e.g. 'HEADSET-PRO-2'.\"}\n        },\n        \"required\": [\"sku\"],\n    },\n}\n\n",
+          "display_code": "def get_local_inventory(sku: str) -> dict[str, object]:\n    \"\"\"Return local warehouse stock for a product SKU.\"\"\"\n    stock = {\n        \"GPU-RTX-5090\": {\"in_stock\": True, \"units\": 4, \"warehouse\": \"Rotterdam\"},\n        \"HEADSET-PRO-2\": {\"in_stock\": True, \"units\": 19, \"warehouse\": \"Delft\"},\n    }\n    return stock.get(sku, {\"in_stock\": False, \"units\": 0, \"warehouse\": \"Rotterdam\"})\n\n\ninventory_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_local_inventory\",\n    \"description\": \"Check local warehouse stock for a product SKU.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"The product SKU, e.g. 'HEADSET-PRO-2'.\"}\n        },\n        \"required\": [\"sku\"],\n    },\n}\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 44,
+          "line_range": [
+            44,
+            65
+          ]
+        },
+        {
+          "code": "# Pattern 2: Mix built-in Google Search with a custom function declaration.\n",
+          "display_code": "",
+          "annotation": "Pattern 2: Mix built-in Google Search with a custom function declaration.",
+          "is_comment": true,
+          "start_line": 66,
+          "line_range": [
+            66,
+            66
+          ],
+          "target_line_range": [
+            67,
+            75
+          ]
+        },
+        {
+          "code": "mixed = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n",
+          "display_code": "mixed = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 67,
+          "line_range": [
+            67,
+            75
+          ]
+        },
+        {
+          "code": "# Inspect returned steps for custom function_call requests and send results back.\n",
+          "display_code": "",
+          "annotation": "Inspect returned steps for custom function_call requests and send results back.",
+          "is_comment": true,
+          "start_line": 76,
+          "line_range": [
+            76,
+            76
+          ],
+          "target_line_range": [
+            77,
+            101
+          ]
+        },
+        {
+          "code": "tool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
+          "display_code": "tool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 77,
+          "line_range": [
+            77,
+            101
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK and Pydantic",
+          "command": "uv pip install google-genai pydantic",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the example",
+          "command": "uv run combining-tools-structured-output.py",
+          "output": "Product: Python 3.14\nHeadline: Python 3.14 introduces deferred annotation evaluation, template strings, and faster free-threaded execution.\n- Deferred evaluation of annotations by default (PEP 649)\n- Template string literals (t-strings) for safe custom string processing\n- Improved free-threaded CPython performance and incremental garbage collection\n\nFunction call: get_local_inventory({'sku': 'HEADSET-PRO-2'})\n\nCombined answer:\n Recent studio headset reviews highlight active noise cancellation accuracy and low-latency wireless monitoring as top buyer priorities. In our Delft warehouse, SKU HEADSET-PRO-2 is currently in stock with 19 units available."
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/tool-combination",
+        "https://aistudio.google.com/docs/structured-output"
+      ],
+      "section_id": "006-agentic",
+      "section_title": "Tools, Grounding & Agents"
+    },
+    {
+      "id": "040-decisions-api",
+      "title": "Decisions API: Zero-Token Routing & Scoring",
+      "description": "Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the v1beta Decisions API.",
+      "order": 40,
+      "python_filename": "decisions-api.py",
+      "raw_python_code": "from google import genai\n\n# The Decisions API requires the v1beta endpoint.\nclient = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n# Evaluate all three question types against one shared input prefix in a single call.\nresult = client.decisions.create(\n    model=\"gemini-decision-2\",\n    input=\"Audio cuts out on the left earcup. Fix it today or I cancel.\",\n    questions={\n        # Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].\n        \"is_defect\": {\n            \"type\": \"noul\",\n            \"instructions\": \"Determine whether the message reports a hardware or product defect.\",\n            \"criteria\": {\n                \"true_description\": \"The customer reports broken, faulty, or malfunctioning hardware or software.\",\n                \"false_description\": \"The message is a billing, shipping, or general inquiry without a defect.\",\n            },\n        },\n        # Multi-class (choice) decision: picks one label with calibrated class probabilities.\n        \"department\": {\n            \"type\": \"choice\",\n            \"instructions\": \"Route the support ticket to the single best team.\",\n            \"criteria\": {\n                \"billing\": \"Invoices, refunds, payment methods, or subscription charges.\",\n                \"technical\": \"Product defects, troubleshooting, firmware, or audio issues.\",\n                \"shipping\": \"Delivery status, tracking numbers, or damaged parcels.\",\n                \"other\": \"Anything that does not fit billing, technical, or shipping.\",\n            },\n        },\n        # Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.\n        \"churn_risk\": {\n            \"type\": \"score\",\n            \"instructions\": \"Rate the customer's immediate cancellation risk.\",\n            \"criteria\": [\n                \"No churn signal\",\n                \"Mild frustration\",\n                \"Mentions alternatives\",\n                \"Threatens to cancel\",\n            ],\n        },\n    },\n)\n\n# Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.\nn = result.answers[\"is_defect\"]\nprint(f\"is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})\")\n\n# Read the routed choice, confidence, and per-class probability distribution.\nc = result.answers[\"department\"]\nprint(f\"department: {c.choice} (confidence={c.confidence:.3f})\")\nprint(f\"  probabilities: {c.probabilities}\")\n\n# Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are \"0\", \"1\", ...).\ns = result.answers[\"churn_risk\"]\nnearest_bucket = str(round(s.score))\nprint(\n    f\"churn_risk: {s.score:.2f} -> {s.legend[nearest_bucket]} (confidence={s.confidence:.3f})\"\n)\nprint(f\"  probabilities: {s.probabilities}\")\n\n# Decisions score directly from the forward pass, so output tokens are always 0.\nprint(f\"\\nOutput tokens generated: {result.usage.total_output_tokens}\")\n",
+      "code_segments": [
+        {
+          "code": "\nfrom google import genai\n\n",
+          "display_code": "\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            5
+          ]
+        },
+        {
+          "code": "# The Decisions API requires the v1beta endpoint.\n",
+          "display_code": "",
+          "annotation": "The Decisions API requires the v1beta endpoint.",
+          "is_comment": true,
+          "start_line": 6,
+          "line_range": [
+            6,
+            6
+          ],
+          "target_line_range": [
+            7,
+            8
+          ]
+        },
+        {
+          "code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n",
+          "display_code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 7,
+          "line_range": [
+            7,
+            8
+          ]
+        },
+        {
+          "code": "# Evaluate all three question types against one shared input prefix in a single call.\n",
+          "display_code": "",
+          "annotation": "Evaluate all three question types against one shared input prefix in a single call.",
+          "is_comment": true,
+          "start_line": 9,
+          "line_range": [
+            9,
+            9
+          ],
+          "target_line_range": [
+            10,
+            13
+          ]
+        },
+        {
+          "code": "result = client.decisions.create(\n    model=\"gemini-decision-2\",\n    input=\"Audio cuts out on the left earcup. Fix it today or I cancel.\",\n    questions={\n",
+          "display_code": "result = client.decisions.create(\n    model=\"gemini-decision-2\",\n    input=\"Audio cuts out on the left earcup. Fix it today or I cancel.\",\n    questions={\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 10,
+          "line_range": [
+            10,
+            13
+          ]
+        },
+        {
+          "code": "        # Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].\n",
+          "display_code": "",
+          "annotation": "Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].",
+          "is_comment": true,
+          "start_line": 14,
+          "line_range": [
+            14,
+            14
+          ],
+          "target_line_range": [
+            15,
+            22
+          ]
+        },
+        {
+          "code": "        \"is_defect\": {\n            \"type\": \"noul\",\n            \"instructions\": \"Determine whether the message reports a hardware or product defect.\",\n            \"criteria\": {\n                \"true_description\": \"The customer reports broken, faulty, or malfunctioning hardware or software.\",\n                \"false_description\": \"The message is a billing, shipping, or general inquiry without a defect.\",\n            },\n        },\n",
+          "display_code": "        \"is_defect\": {\n            \"type\": \"noul\",\n            \"instructions\": \"Determine whether the message reports a hardware or product defect.\",\n            \"criteria\": {\n                \"true_description\": \"The customer reports broken, faulty, or malfunctioning hardware or software.\",\n                \"false_description\": \"The message is a billing, shipping, or general inquiry without a defect.\",\n            },\n        },\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 15,
+          "line_range": [
+            15,
+            22
+          ]
+        },
+        {
+          "code": "        # Multi-class (choice) decision: picks one label with calibrated class probabilities.\n",
+          "display_code": "",
+          "annotation": "Multi-class (choice) decision: picks one label with calibrated class probabilities.",
+          "is_comment": true,
+          "start_line": 23,
+          "line_range": [
+            23,
+            23
+          ],
+          "target_line_range": [
+            24,
+            33
+          ]
+        },
+        {
+          "code": "        \"department\": {\n            \"type\": \"choice\",\n            \"instructions\": \"Route the support ticket to the single best team.\",\n            \"criteria\": {\n                \"billing\": \"Invoices, refunds, payment methods, or subscription charges.\",\n                \"technical\": \"Product defects, troubleshooting, firmware, or audio issues.\",\n                \"shipping\": \"Delivery status, tracking numbers, or damaged parcels.\",\n                \"other\": \"Anything that does not fit billing, technical, or shipping.\",\n            },\n        },\n",
+          "display_code": "        \"department\": {\n            \"type\": \"choice\",\n            \"instructions\": \"Route the support ticket to the single best team.\",\n            \"criteria\": {\n                \"billing\": \"Invoices, refunds, payment methods, or subscription charges.\",\n                \"technical\": \"Product defects, troubleshooting, firmware, or audio issues.\",\n                \"shipping\": \"Delivery status, tracking numbers, or damaged parcels.\",\n                \"other\": \"Anything that does not fit billing, technical, or shipping.\",\n            },\n        },\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 24,
+          "line_range": [
+            24,
+            33
+          ]
+        },
+        {
+          "code": "        # Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.\n",
+          "display_code": "",
+          "annotation": "Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.",
+          "is_comment": true,
+          "start_line": 34,
+          "line_range": [
+            34,
+            34
+          ],
+          "target_line_range": [
+            35,
+            47
+          ]
+        },
+        {
+          "code": "        \"churn_risk\": {\n            \"type\": \"score\",\n            \"instructions\": \"Rate the customer's immediate cancellation risk.\",\n            \"criteria\": [\n                \"No churn signal\",\n                \"Mild frustration\",\n                \"Mentions alternatives\",\n                \"Threatens to cancel\",\n            ],\n        },\n    },\n)\n\n",
+          "display_code": "        \"churn_risk\": {\n            \"type\": \"score\",\n            \"instructions\": \"Rate the customer's immediate cancellation risk.\",\n            \"criteria\": [\n                \"No churn signal\",\n                \"Mild frustration\",\n                \"Mentions alternatives\",\n                \"Threatens to cancel\",\n            ],\n        },\n    },\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 35,
+          "line_range": [
+            35,
+            47
+          ]
+        },
+        {
+          "code": "# Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.\n",
+          "display_code": "",
+          "annotation": "Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.",
+          "is_comment": true,
+          "start_line": 48,
+          "line_range": [
+            48,
+            48
+          ],
+          "target_line_range": [
+            49,
+            51
+          ]
+        },
+        {
+          "code": "n = result.answers[\"is_defect\"]\nprint(f\"is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})\")\n\n",
+          "display_code": "n = result.answers[\"is_defect\"]\nprint(f\"is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 49,
+          "line_range": [
+            49,
+            51
+          ]
+        },
+        {
+          "code": "# Read the routed choice, confidence, and per-class probability distribution.\n",
+          "display_code": "",
+          "annotation": "Read the routed choice, confidence, and per-class probability distribution.",
+          "is_comment": true,
+          "start_line": 52,
+          "line_range": [
+            52,
+            52
+          ],
+          "target_line_range": [
+            53,
+            56
+          ]
+        },
+        {
+          "code": "c = result.answers[\"department\"]\nprint(f\"department: {c.choice} (confidence={c.confidence:.3f})\")\nprint(f\"  probabilities: {c.probabilities}\")\n\n",
+          "display_code": "c = result.answers[\"department\"]\nprint(f\"department: {c.choice} (confidence={c.confidence:.3f})\")\nprint(f\"  probabilities: {c.probabilities}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 53,
+          "line_range": [
+            53,
+            56
+          ]
+        },
+        {
+          "code": "# Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are \"0\", \"1\", ...).\n",
+          "display_code": "",
+          "annotation": "Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are \"0\", \"1\", ...).",
+          "is_comment": true,
+          "start_line": 57,
+          "line_range": [
+            57,
+            57
+          ],
+          "target_line_range": [
+            58,
+            64
+          ]
+        },
+        {
+          "code": "s = result.answers[\"churn_risk\"]\nnearest_bucket = str(round(s.score))\nprint(\n    f\"churn_risk: {s.score:.2f} -> {s.legend[nearest_bucket]} (confidence={s.confidence:.3f})\"\n)\nprint(f\"  probabilities: {s.probabilities}\")\n\n",
+          "display_code": "s = result.answers[\"churn_risk\"]\nnearest_bucket = str(round(s.score))\nprint(\n    f\"churn_risk: {s.score:.2f} -> {s.legend[nearest_bucket]} (confidence={s.confidence:.3f})\"\n)\nprint(f\"  probabilities: {s.probabilities}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 58,
+          "line_range": [
+            58,
+            64
+          ]
+        },
+        {
+          "code": "# Decisions score directly from the forward pass, so output tokens are always 0.\n",
+          "display_code": "",
+          "annotation": "Decisions score directly from the forward pass, so output tokens are always 0.",
+          "is_comment": true,
+          "start_line": 65,
+          "line_range": [
+            65,
+            65
+          ],
+          "target_line_range": [
+            66,
+            66
+          ]
+        },
+        {
+          "code": "print(f\"\\nOutput tokens generated: {result.usage.total_output_tokens}\")\n",
+          "display_code": "print(f\"\\nOutput tokens generated: {result.usage.total_output_tokens}\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 66,
+          "line_range": [
+            66,
+            66
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the example",
+          "command": "uv run decisions-api.py",
+          "output": "is_defect: 0.994 (confidence=0.988)\ndepartment: technical (confidence=0.971)\n  probabilities: {'billing': 0.019, 'technical': 0.971, 'shipping': 0.006, 'other': 0.004}\nchurn_risk: 2.98 -> Threatens to cancel (confidence=0.988)\n  probabilities: {'0': 0.001, '1': 0.004, '2': 0.007, '3': 0.988}\n\nOutput tokens generated: 0"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/decisions-api"
+      ],
+      "section_id": "006-agentic",
+      "section_title": "Tools, Grounding & Agents"
+    },
+    {
+      "id": "041-deep-research-agent",
+      "title": "Deep Research Agent",
+      "description": "Run an asynchronous multi-step web research workflow with collaborative planning using the v1beta Deep Research agent.",
+      "order": 41,
+      "python_filename": "deep-research-agent.py",
+      "raw_python_code": "import time\n\nfrom google import genai\n\n# Deep Research runs on the v1beta Interactions API endpoint.\nclient = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n# Use deep-research-preview-04-2026 for standard runs, or swap in\n# deep-research-max-preview-04-2026 when you need maximum research depth.\nAGENT = \"deep-research-preview-04-2026\"\n\n# Turn 1: Ask the agent to draft a research plan first (collaborative_planning=True).\nplan = client.interactions.create(\n    agent=AGENT,\n    input=\"Research the evolution of Google TPUs and their impact on AI training.\",\n    agent_config={\n        \"type\": \"deep-research\",\n        \"thinking_summaries\": \"auto\",\n        \"collaborative_planning\": True,\n        \"visualization\": \"auto\",\n    },\n    background=True,\n)\nprint(f\"Planning started: {plan.id}\")\n\n# Poll until the proposed research plan is ready.\nwhile (plan_res := client.interactions.get(id=plan.id)).status in (\"in_progress\", \"queued\"):\n    time.sleep(5)\n\nif plan_res.status == \"failed\":\n    print(\"Planning failed:\", plan_res.errors)\n    raise SystemExit(1)\n\nprint(\"\\nProposed research plan:\\n\", plan_res.output_text)\n\n# Turn 2: Approve the plan and run the full research job via previous_interaction_id.\nrun = client.interactions.create(\n    agent=AGENT,\n    input=\"Looks good, proceed with the research.\",\n    previous_interaction_id=plan.id,\n    agent_config={\n        \"type\": \"deep-research\",\n        \"thinking_summaries\": \"auto\",\n        \"collaborative_planning\": False,\n    },\n    background=True,\n)\nprint(f\"\\nResearch started: {run.id}\")\n\n# Poll every 10 seconds until the background research job reaches a terminal state.\nwhile (run_res := client.interactions.get(id=run.id)).status in (\"in_progress\", \"queued\"):\n    time.sleep(10)\n\nif run_res.status == \"completed\":\n    print(\"\\nResearch report:\\n\", run_res.output_text)\nelif run_res.status == \"failed\":\n    print(\"\\nResearch failed:\", run_res.errors)\nelse:\n    print(f\"\\nEnded with status: {run_res.status}\")\n",
+      "code_segments": [
+        {
+          "code": "\nimport time\n\nfrom google import genai\n\n",
+          "display_code": "\nimport time\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            7
+          ]
+        },
+        {
+          "code": "# Deep Research runs on the v1beta Interactions API endpoint.\n",
+          "display_code": "",
+          "annotation": "Deep Research runs on the v1beta Interactions API endpoint.",
+          "is_comment": true,
+          "start_line": 8,
+          "line_range": [
+            8,
+            8
+          ],
+          "target_line_range": [
+            9,
+            10
+          ]
+        },
+        {
+          "code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n",
+          "display_code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 9,
+          "line_range": [
+            9,
+            10
+          ]
+        },
+        {
+          "code": "# Use deep-research-preview-04-2026 for standard runs, or swap in\n# deep-research-max-preview-04-2026 when you need maximum research depth.\n",
+          "display_code": "",
+          "annotation": "Use deep-research-preview-04-2026 for standard runs, or swap in\ndeep-research-max-preview-04-2026 when you need maximum research depth.",
+          "is_comment": true,
+          "start_line": 11,
+          "line_range": [
+            11,
+            12
+          ],
+          "target_line_range": [
+            13,
+            14
+          ]
+        },
+        {
+          "code": "AGENT = \"deep-research-preview-04-2026\"\n\n",
+          "display_code": "AGENT = \"deep-research-preview-04-2026\"\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 13,
+          "line_range": [
+            13,
+            14
+          ]
+        },
+        {
+          "code": "# Turn 1: Ask the agent to draft a research plan first (collaborative_planning=True).\n",
+          "display_code": "",
+          "annotation": "Turn 1: Ask the agent to draft a research plan first (collaborative_planning=True).",
+          "is_comment": true,
+          "start_line": 15,
+          "line_range": [
+            15,
+            15
+          ],
+          "target_line_range": [
+            16,
+            28
+          ]
+        },
+        {
+          "code": "plan = client.interactions.create(\n    agent=AGENT,\n    input=\"Research the evolution of Google TPUs and their impact on AI training.\",\n    agent_config={\n        \"type\": \"deep-research\",\n        \"thinking_summaries\": \"auto\",\n        \"collaborative_planning\": True,\n        \"visualization\": \"auto\",\n    },\n    background=True,\n)\nprint(f\"Planning started: {plan.id}\")\n\n",
+          "display_code": "plan = client.interactions.create(\n    agent=AGENT,\n    input=\"Research the evolution of Google TPUs and their impact on AI training.\",\n    agent_config={\n        \"type\": \"deep-research\",\n        \"thinking_summaries\": \"auto\",\n        \"collaborative_planning\": True,\n        \"visualization\": \"auto\",\n    },\n    background=True,\n)\nprint(f\"Planning started: {plan.id}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 16,
+          "line_range": [
+            16,
+            28
+          ]
+        },
+        {
+          "code": "# Poll until the proposed research plan is ready.\n",
+          "display_code": "",
+          "annotation": "Poll until the proposed research plan is ready.",
+          "is_comment": true,
+          "start_line": 29,
+          "line_range": [
+            29,
+            29
+          ],
+          "target_line_range": [
+            30,
+            38
+          ]
+        },
+        {
+          "code": "while (plan_res := client.interactions.get(id=plan.id)).status in (\"in_progress\", \"queued\"):\n    time.sleep(5)\n\nif plan_res.status == \"failed\":\n    print(\"Planning failed:\", plan_res.errors)\n    raise SystemExit(1)\n\nprint(\"\\nProposed research plan:\\n\", plan_res.output_text)\n\n",
+          "display_code": "while (plan_res := client.interactions.get(id=plan.id)).status in (\"in_progress\", \"queued\"):\n    time.sleep(5)\n\nif plan_res.status == \"failed\":\n    print(\"Planning failed:\", plan_res.errors)\n    raise SystemExit(1)\n\nprint(\"\\nProposed research plan:\\n\", plan_res.output_text)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 30,
+          "line_range": [
+            30,
+            38
+          ]
+        },
+        {
+          "code": "# Turn 2: Approve the plan and run the full research job via previous_interaction_id.\n",
+          "display_code": "",
+          "annotation": "Turn 2: Approve the plan and run the full research job via previous_interaction_id.",
+          "is_comment": true,
+          "start_line": 39,
+          "line_range": [
+            39,
+            39
+          ],
+          "target_line_range": [
+            40,
+            52
+          ]
+        },
+        {
+          "code": "run = client.interactions.create(\n    agent=AGENT,\n    input=\"Looks good, proceed with the research.\",\n    previous_interaction_id=plan.id,\n    agent_config={\n        \"type\": \"deep-research\",\n        \"thinking_summaries\": \"auto\",\n        \"collaborative_planning\": False,\n    },\n    background=True,\n)\nprint(f\"\\nResearch started: {run.id}\")\n\n",
+          "display_code": "run = client.interactions.create(\n    agent=AGENT,\n    input=\"Looks good, proceed with the research.\",\n    previous_interaction_id=plan.id,\n    agent_config={\n        \"type\": \"deep-research\",\n        \"thinking_summaries\": \"auto\",\n        \"collaborative_planning\": False,\n    },\n    background=True,\n)\nprint(f\"\\nResearch started: {run.id}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 40,
+          "line_range": [
+            40,
+            52
+          ]
+        },
+        {
+          "code": "# Poll every 10 seconds until the background research job reaches a terminal state.\n",
+          "display_code": "",
+          "annotation": "Poll every 10 seconds until the background research job reaches a terminal state.",
+          "is_comment": true,
+          "start_line": 53,
+          "line_range": [
+            53,
+            53
+          ],
+          "target_line_range": [
+            54,
+            62
+          ]
+        },
+        {
+          "code": "while (run_res := client.interactions.get(id=run.id)).status in (\"in_progress\", \"queued\"):\n    time.sleep(10)\n\nif run_res.status == \"completed\":\n    print(\"\\nResearch report:\\n\", run_res.output_text)\nelif run_res.status == \"failed\":\n    print(\"\\nResearch failed:\", run_res.errors)\nelse:\n    print(f\"\\nEnded with status: {run_res.status}\")\n",
+          "display_code": "while (run_res := client.interactions.get(id=run.id)).status in (\"in_progress\", \"queued\"):\n    time.sleep(10)\n\nif run_res.status == \"completed\":\n    print(\"\\nResearch report:\\n\", run_res.output_text)\nelif run_res.status == \"failed\":\n    print(\"\\nResearch failed:\", run_res.errors)\nelse:\n    print(f\"\\nEnded with status: {run_res.status}\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 54,
+          "line_range": [
+            54,
+            62
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the example",
+          "command": "uv run deep-research-agent.py",
+          "output": "Planning started: int_01abc234def56789\n\nProposed research plan:\n 1. Trace Google TPU hardware generations from TPU v1 (2016) through Ironwood (2025).\n 2. Compare matrix-multiply architectures, HBM bandwidth, and pod-scale ICI interconnects.\n 3. Analyze how TPU pods shaped large-scale transformer pre-training and inference efficiency.\n\nResearch started: int_02xyz890uvw12345\n\nResearch report:\n # The Evolution of Google TPUs and Their Impact on AI Training\n ...\n Google introduced TPU v1 in 2016 as an inference accelerator before adding bfloat16 training support in TPU v2 and liquid-cooled pod scaling in TPU v3..."
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/deep-research"
+      ],
+      "section_id": "006-agentic",
+      "section_title": "Tools, Grounding & Agents"
     },
     {
       "id": "025-model-context-windows",
@@ -4131,6 +6538,182 @@
       "section_title": "Production & Ecosystem"
     },
     {
+      "id": "046-batch-and-service-tiers",
+      "title": "Batch API & Service Tiers (Flex / Priority)",
+      "description": "Trade off cost and latency using the asynchronous Batch API (50% off), synchronous Flex inference (50% off), and low-latency Priority inference.",
+      "order": 46,
+      "python_filename": "batch-and-service-tiers.py",
+      "raw_python_code": "import time\n\nfrom google import genai\n\n# Initialize the default v1 client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# 1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).\ninline_requests = [\n    {\"contents\": [{\"parts\": [{\"text\": \"Tell me a one-sentence joke about Python.\"}], \"role\": \"user\"}]},\n    {\"contents\": [{\"parts\": [{\"text\": \"Why is the sky blue in one sentence?\"}], \"role\": \"user\"}]},\n]\n\njob = client.batches.create(\n    model=\"gemini-helium\",\n    src=inline_requests,\n    config={\"display_name\": \"demo-batch\"},\n)\nprint(f\"Batch job created: {job.name}\")\n\n# Poll until the batch job reaches a terminal state.\nterminal_states = {\n    \"JOB_STATE_SUCCEEDED\",\n    \"JOB_STATE_FAILED\",\n    \"JOB_STATE_CANCELLED\",\n    \"JOB_STATE_EXPIRED\",\n}\nbatch_job = client.batches.get(name=job.name)\nwhile batch_job.state.name not in terminal_states:\n    time.sleep(10)\n    batch_job = client.batches.get(name=job.name)\n\nprint(f\"Batch final state: {batch_job.state.name}\")\nif batch_job.state.name == \"JOB_STATE_SUCCEEDED\" and batch_job.dest and batch_job.dest.inlined_responses:\n    for idx, item in enumerate(batch_job.dest.inlined_responses, start=1):\n        if item.response:\n            print(f\"Batch response {idx}: {item.response.text}\")\n\n# 2. Flex inference (50% discount, synchronous Interactions call with relaxed latency).\n# Use a 15-minute timeout (900,000 ms) so slower flex requests do not time out client-side.\nflex_client = genai.Client(http_options={\"timeout\": 900_000})\nflex_res = flex_client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Summarize the main benefit of HTTP/3 over HTTP/2 in one sentence.\",\n    service_tier=\"flex\",\n)\nprint(f\"\\nFlex tier used: {flex_res.service_tier}\")\nprint(f\"Flex output: {flex_res.output_text}\")\n\n# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to \"standard\").\nprio_res = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Give one practical tip for cutting p99 API tail latency.\",\n    service_tier=\"priority\",\n)\nprint(f\"\\nPriority tier used: {prio_res.service_tier}\")\nprint(f\"Priority output: {prio_res.output_text}\")\n",
+      "code_segments": [
+        {
+          "code": "\nimport time\n\nfrom google import genai\n\n",
+          "display_code": "\nimport time\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            7
+          ]
+        },
+        {
+          "code": "# Initialize the default v1 client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the default v1 client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 8,
+          "line_range": [
+            8,
+            8
+          ],
+          "target_line_range": [
+            9,
+            10
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 9,
+          "line_range": [
+            9,
+            10
+          ]
+        },
+        {
+          "code": "# 1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).\n",
+          "display_code": "",
+          "annotation": "1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).",
+          "is_comment": true,
+          "start_line": 11,
+          "line_range": [
+            11,
+            11
+          ],
+          "target_line_range": [
+            12,
+            23
+          ]
+        },
+        {
+          "code": "inline_requests = [\n    {\"contents\": [{\"parts\": [{\"text\": \"Tell me a one-sentence joke about Python.\"}], \"role\": \"user\"}]},\n    {\"contents\": [{\"parts\": [{\"text\": \"Why is the sky blue in one sentence?\"}], \"role\": \"user\"}]},\n]\n\njob = client.batches.create(\n    model=\"gemini-helium\",\n    src=inline_requests,\n    config={\"display_name\": \"demo-batch\"},\n)\nprint(f\"Batch job created: {job.name}\")\n\n",
+          "display_code": "inline_requests = [\n    {\"contents\": [{\"parts\": [{\"text\": \"Tell me a one-sentence joke about Python.\"}], \"role\": \"user\"}]},\n    {\"contents\": [{\"parts\": [{\"text\": \"Why is the sky blue in one sentence?\"}], \"role\": \"user\"}]},\n]\n\njob = client.batches.create(\n    model=\"gemini-helium\",\n    src=inline_requests,\n    config={\"display_name\": \"demo-batch\"},\n)\nprint(f\"Batch job created: {job.name}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 12,
+          "line_range": [
+            12,
+            23
+          ]
+        },
+        {
+          "code": "# Poll until the batch job reaches a terminal state.\n",
+          "display_code": "",
+          "annotation": "Poll until the batch job reaches a terminal state.",
+          "is_comment": true,
+          "start_line": 24,
+          "line_range": [
+            24,
+            24
+          ],
+          "target_line_range": [
+            25,
+            41
+          ]
+        },
+        {
+          "code": "terminal_states = {\n    \"JOB_STATE_SUCCEEDED\",\n    \"JOB_STATE_FAILED\",\n    \"JOB_STATE_CANCELLED\",\n    \"JOB_STATE_EXPIRED\",\n}\nbatch_job = client.batches.get(name=job.name)\nwhile batch_job.state.name not in terminal_states:\n    time.sleep(10)\n    batch_job = client.batches.get(name=job.name)\n\nprint(f\"Batch final state: {batch_job.state.name}\")\nif batch_job.state.name == \"JOB_STATE_SUCCEEDED\" and batch_job.dest and batch_job.dest.inlined_responses:\n    for idx, item in enumerate(batch_job.dest.inlined_responses, start=1):\n        if item.response:\n            print(f\"Batch response {idx}: {item.response.text}\")\n\n",
+          "display_code": "terminal_states = {\n    \"JOB_STATE_SUCCEEDED\",\n    \"JOB_STATE_FAILED\",\n    \"JOB_STATE_CANCELLED\",\n    \"JOB_STATE_EXPIRED\",\n}\nbatch_job = client.batches.get(name=job.name)\nwhile batch_job.state.name not in terminal_states:\n    time.sleep(10)\n    batch_job = client.batches.get(name=job.name)\n\nprint(f\"Batch final state: {batch_job.state.name}\")\nif batch_job.state.name == \"JOB_STATE_SUCCEEDED\" and batch_job.dest and batch_job.dest.inlined_responses:\n    for idx, item in enumerate(batch_job.dest.inlined_responses, start=1):\n        if item.response:\n            print(f\"Batch response {idx}: {item.response.text}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 25,
+          "line_range": [
+            25,
+            41
+          ]
+        },
+        {
+          "code": "# 2. Flex inference (50% discount, synchronous Interactions call with relaxed latency).\n# Use a 15-minute timeout (900,000 ms) so slower flex requests do not time out client-side.\n",
+          "display_code": "",
+          "annotation": "2. Flex inference (50% discount, synchronous Interactions call with relaxed latency).\nUse a 15-minute timeout (900,000 ms) so slower flex requests do not time out client-side.",
+          "is_comment": true,
+          "start_line": 42,
+          "line_range": [
+            42,
+            43
+          ],
+          "target_line_range": [
+            44,
+            52
+          ]
+        },
+        {
+          "code": "flex_client = genai.Client(http_options={\"timeout\": 900_000})\nflex_res = flex_client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Summarize the main benefit of HTTP/3 over HTTP/2 in one sentence.\",\n    service_tier=\"flex\",\n)\nprint(f\"\\nFlex tier used: {flex_res.service_tier}\")\nprint(f\"Flex output: {flex_res.output_text}\")\n\n",
+          "display_code": "flex_client = genai.Client(http_options={\"timeout\": 900_000})\nflex_res = flex_client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Summarize the main benefit of HTTP/3 over HTTP/2 in one sentence.\",\n    service_tier=\"flex\",\n)\nprint(f\"\\nFlex tier used: {flex_res.service_tier}\")\nprint(f\"Flex output: {flex_res.output_text}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 44,
+          "line_range": [
+            44,
+            52
+          ]
+        },
+        {
+          "code": "# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to \"standard\").\n",
+          "display_code": "",
+          "annotation": "3. Priority inference (low-latency non-sheddable compute, falls back gracefully to \"standard\").",
+          "is_comment": true,
+          "start_line": 53,
+          "line_range": [
+            53,
+            53
+          ],
+          "target_line_range": [
+            54,
+            60
+          ]
+        },
+        {
+          "code": "prio_res = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Give one practical tip for cutting p99 API tail latency.\",\n    service_tier=\"priority\",\n)\nprint(f\"\\nPriority tier used: {prio_res.service_tier}\")\nprint(f\"Priority output: {prio_res.output_text}\")\n",
+          "display_code": "prio_res = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Give one practical tip for cutting p99 API tail latency.\",\n    service_tier=\"priority\",\n)\nprint(f\"\\nPriority tier used: {prio_res.service_tier}\")\nprint(f\"Priority output: {prio_res.output_text}\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 54,
+          "line_range": [
+            54,
+            60
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the example",
+          "command": "uv run batch-and-service-tiers.py",
+          "output": "Batch job created: batches/1234567890abcdef\nBatch final state: JOB_STATE_SUCCEEDED\nBatch response 1: Why do Python programmers prefer dark mode? Because light attracts bugs, and nobody wants another IndentationError.\nBatch response 2: Molecules in Earth's atmosphere scatter shorter blue wavelengths of sunlight in every direction much more strongly than longer red wavelengths.\n\nFlex tier used: flex\nFlex output: HTTP/3 runs over QUIC instead of TCP, eliminating TCP head-of-line blocking and speeding up connection setup on lossy networks.\n\nPriority tier used: priority\nPriority output: Set tight per-dependency timeouts with hedged retries or request budgets so a single slow downstream call cannot stall the entire response."
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/batch-api",
+        "https://aistudio.google.com/docs/flex-inference",
+        "https://aistudio.google.com/docs/priority-inference"
+      ],
+      "section_id": "008-misc",
+      "section_title": "Production & Ecosystem"
+    },
+    {
       "id": "031-embeddings",
       "title": "Multimodal and text embeddings",
       "description": "Generate normalized text and multimodal embeddings in a shared vector space using gemini-embedding-2.",
@@ -4569,71 +7152,83 @@
     {
       "id": "001-basic-text",
       "title": "Text & Reasoning",
-      "description": "Core text generation, streaming, system instructions, thinking levels, and structured outputs with the Interactions API.",
+      "description": "Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.",
       "order": 1,
       "examples": [
         "001-basic-generation",
         "002-streaming-text",
         "003-system-prompt",
+        "034-multi-turn-conversations",
         "017-content-translation",
         "019-reasoning-models",
-        "020-structured-output"
+        "020-structured-output",
+        "035-background-execution-long-decode"
       ]
     },
     {
       "id": "002-basic-images",
       "title": "Images",
-      "description": "Image understanding, Nano Banana 3 generation and editing, bounding boxes, and segmentation.",
+      "description": "Image understanding, Nano Banana 3 generation, multi-turn editing, layers, masks, SVG output, bounding boxes, and segmentation.",
       "order": 2,
       "examples": [
         "004-image-q-a",
         "005-image-generation",
         "006-editing-images",
+        "044-advanced-image-editing",
         "007-bounding-boxes",
         "008-image-segmentation"
       ]
     },
     {
       "id": "003-basic-audio",
-      "title": "Audio",
-      "description": "Multimodal audio understanding and dedicated speech transcription with timestamps and speaker diarization.",
+      "title": "Audio & Speech",
+      "description": "Audio understanding, dedicated transcription with diarization, native text-to-speech, and real-time voice with the Live API.",
       "order": 3,
       "examples": [
         "009-audio-q-a",
-        "010-audio-transcription"
+        "010-audio-transcription",
+        "042-text-to-speech",
+        "045-live-api-realtime"
       ]
     },
     {
       "id": "004-basic-video",
       "title": "Video",
-      "description": "Video understanding with Auto/Agentic processing, transcription with timestamps, and YouTube summaries.",
+      "description": "Video understanding with Auto/Agentic processing, transcription, YouTube summaries, and Omni 1.2 Flash video generation and editing.",
       "order": 4,
       "examples": [
         "012-video-q-a",
         "014-video-transcription",
-        "015-youtube-video-summarization"
+        "015-youtube-video-summarization",
+        "043-video-generation-editing"
       ]
     },
     {
       "id": "005-other-data-types",
-      "title": "Documents & Structured Extraction",
-      "description": "PDF and Office document processing, page/spreadsheet slicing, and typed JSON extraction.",
+      "title": "Documents & Managed RAG",
+      "description": "PDF and Office document processing, page/spreadsheet slicing, typed JSON extraction, and File Search managed RAG.",
       "order": 5,
       "examples": [
         "016-pdf-csv-analysis",
-        "018-structured-data-extraction"
+        "018-structured-data-extraction",
+        "036-file-search-rag"
       ]
     },
     {
       "id": "006-agentic",
-      "title": "Tools & Agentic Behaviour",
-      "description": "Function calling, Python code execution with images, Model Context Protocol (MCP), and Google Search grounding.",
+      "title": "Tools, Grounding & Agents",
+      "description": "Function calling, code execution, MCP, Google Search, URL Context, Google Maps, tool combinations, Decisions API, and Deep Research.",
       "order": 6,
       "examples": [
         "021-tool-use-function-calling",
         "022-code-execution",
         "023-mcp-model-context-protocol",
-        "024-grounded-responses"
+        "024-grounded-responses",
+        "037-url-context",
+        "038-google-maps-grounding",
+        "039-combining-tools-structured-output",
+        "040-decisions-api",
+        "041-deep-research-agent"
       ]
     },
     {
@@ -4650,11 +7245,12 @@
     {
       "id": "008-misc",
       "title": "Production & Ecosystem",
-      "description": "Retries and error handling, async requests, multimodal embeddings, safety settings, and LiteLLM.",
+      "description": "Retries and error handling, async requests, Batch API and Flex/Priority tiers, multimodal embeddings, safety settings, and LiteLLM.",
       "order": 8,
       "examples": [
         "029-rate-limits-retries",
         "030-async-requests",
+        "046-batch-and-service-tiers",
         "031-embeddings",
         "032-safety-filters",
         "033-litellm"

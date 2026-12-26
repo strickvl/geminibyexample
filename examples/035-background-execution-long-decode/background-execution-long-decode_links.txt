@@ -1,0 +1,2 @@
+https://aistudio.google.com/docs/background-execution
+https://aistudio.google.com/docs/long-decode

@@ -223,7 +223,7 @@
             </p>
             <div style="margin-top: 20px;">
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Text &amp; Reasoning</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Core text generation, streaming, system instructions, thinking levels, and structured outputs with the Interactions API.</p>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.</p>
                 <div class="example-link">
                         <a href="001-basic-generation/">Basic text generation</a>
                     </div>
@@ -234,6 +234,9 @@
                         <a href="003-system-prompt/">System prompt</a>
                     </div>
                 <div class="example-link">
+                        <a href="034-multi-turn-conversations/">Multi-turn conversations</a>
+                    </div>
+                <div class="example-link">
                         <a href="017-content-translation/">Content translation</a>
                     </div>
                 <div class="example-link">
@@ -242,8 +245,11 @@
                 <div class="example-link">
                         <a href="020-structured-output/">Structured output</a>
                     </div>
+                <div class="example-link">
+                        <a href="035-background-execution-long-decode/">Background execution &amp; long decode</a>
+                    </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Images</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Image understanding, Nano Banana 3 generation and editing, bounding boxes, and segmentation.</p>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Image understanding, Nano Banana 3 generation, multi-turn editing, layers, masks, SVG output, bounding boxes, and segmentation.</p>
                 <div class="example-link">
                         <a href="004-image-q-a/">Image question answering</a>
                     </div>
@@ -254,21 +260,30 @@
                         <a href="006-editing-images/">Editing images</a>
                     </div>
                 <div class="example-link">
+                        <a href="044-advanced-image-editing/">Advanced image editing with Nano Banana 3</a>
+                    </div>
+                <div class="example-link">
                         <a href="007-bounding-boxes/">Bounding boxes</a>
                     </div>
                 <div class="example-link">
                         <a href="008-image-segmentation/">Image segmentation</a>
                     </div>
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Audio</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Multimodal audio understanding and dedicated speech transcription with timestamps and speaker diarization.</p>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Audio &amp; Speech</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Audio understanding, dedicated transcription with diarization, native text-to-speech, and real-time voice with the Live API.</p>
                 <div class="example-link">
                         <a href="009-audio-q-a/">Audio Understanding (Q&amp;A &amp; Summarization)</a>
                     </div>
                 <div class="example-link">
                         <a href="010-audio-transcription/">Audio Transcription</a>
                     </div>
+                <div class="example-link">
+                        <a href="042-text-to-speech/">Native text-to-speech</a>
+                    </div>
+                <div class="example-link">
+                        <a href="045-live-api-realtime/">Real-time voice and ephemeral tokens (Live API)</a>
+                    </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Video</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Video understanding with Auto/Agentic processing, transcription with timestamps, and YouTube summaries.</p>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Video understanding with Auto/Agentic processing, transcription, YouTube summaries, and Omni 1.2 Flash video generation and editing.</p>
                 <div class="example-link">
                         <a href="012-video-q-a/">Video Understanding (Q&amp;A &amp; Summarization)</a>
                     </div>
@@ -278,16 +293,22 @@
                 <div class="example-link">
                         <a href="015-youtube-video-summarization/">YouTube Video Summarization</a>
                     </div>
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Documents &amp; Structured Extraction</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">PDF and Office document processing, page/spreadsheet slicing, and typed JSON extraction.</p>
+                <div class="example-link">
+                        <a href="043-video-generation-editing/">Video generation and editing</a>
+                    </div>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Documents &amp; Managed RAG</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">PDF and Office document processing, page/spreadsheet slicing, typed JSON extraction, and File Search managed RAG.</p>
                 <div class="example-link">
                         <a href="016-pdf-csv-analysis/">PDF &amp; Office Document Analysis</a>
                     </div>
                 <div class="example-link">
                         <a href="018-structured-data-extraction/">Structured Data Extraction from PDFs</a>
                     </div>
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Tools &amp; Agentic Behaviour</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Function calling, Python code execution with images, Model Context Protocol (MCP), and Google Search grounding.</p>
+                <div class="example-link">
+                        <a href="036-file-search-rag/">Managed RAG with File Search</a>
+                    </div>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Tools, Grounding &amp; Agents</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Function calling, code execution, MCP, Google Search, URL Context, Google Maps, tool combinations, Decisions API, and Deep Research.</p>
                 <div class="example-link">
                         <a href="021-tool-use-function-calling/">Tool Use &amp; Function Calling</a>
                     </div>
@@ -299,6 +320,21 @@
                     </div>
                 <div class="example-link">
                         <a href="024-grounded-responses/">Grounding with Google Search</a>
+                    </div>
+                <div class="example-link">
+                        <a href="037-url-context/">URL context tool</a>
+                    </div>
+                <div class="example-link">
+                        <a href="038-google-maps-grounding/">Grounding with Google Maps</a>
+                    </div>
+                <div class="example-link">
+                        <a href="039-combining-tools-structured-output/">Combining Tools &amp; Structured Output</a>
+                    </div>
+                <div class="example-link">
+                        <a href="040-decisions-api/">Decisions API: Zero-Token Routing &amp; Scoring</a>
+                    </div>
+                <div class="example-link">
+                        <a href="041-deep-research-agent/">Deep Research Agent</a>
                     </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Tokens, Models &amp; Caching</h3>
                 <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Inspecting model limits, counting text and multimodal tokens, and Gemini 4 implicit context caching.</p>
@@ -312,12 +348,15 @@
                         <a href="028-context-caching/">Context caching</a>
                     </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Production &amp; Ecosystem</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Retries and error handling, async requests, multimodal embeddings, safety settings, and LiteLLM.</p>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Retries and error handling, async requests, Batch API and Flex/Priority tiers, multimodal embeddings, safety settings, and LiteLLM.</p>
                 <div class="example-link">
                         <a href="029-rate-limits-retries/">Rate limits and retries</a>
                     </div>
                 <div class="example-link">
                         <a href="030-async-requests/">Async concurrent requests</a>
+                    </div>
+                <div class="example-link">
+                        <a href="046-batch-and-service-tiers/">Batch API &amp; Service Tiers (Flex / Priority)</a>
                     </div>
                 <div class="example-link">
                         <a href="031-embeddings/">Multimodal and text embeddings</a>

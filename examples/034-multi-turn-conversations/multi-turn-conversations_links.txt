@@ -1,0 +1,2 @@
+https://aistudio.google.com/docs/interactions-overview
+https://aistudio.google.com/docs/text-generation

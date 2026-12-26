@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decisions API: Zero-Token Routing &amp; Scoring - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
+    <script defer data-domain="geminibyexample.com"
+    src="https://plausible.io/js/script.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
+    <style>
+        code, pre code, .hljs {
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-feature-settings: "liga" 1;
+        }
+
+        @supports (font-variation-settings: normal) {
+            code, pre code, .hljs {
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            hljs.highlightAll();
+        });
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        header {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        .site-title {
+            text-decoration: none;
+            color: #375EAB;
+            font-weight: 500;
+            font-size: 20px;
+        }
+        main {
+            padding-bottom: 40px;
+        }
+        footer {
+            border-top: 1px solid #eee;
+            padding: 15px 0;
+            margin-top: 20px;
+            color: #595959;
+            font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 36px;
+            font-weight: 500;
+            margin: 0 0 25px 0;
+            color: #333;
+        }
+        p {
+            margin: 20px 0;
+            color: #444;
+            line-height: 1.6;
+        }
+        a {
+            color: #375EAB;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .example-link {
+            margin: 4px 0;
+            line-height: 1.3;
+        }
+        .row {
+            display: flex;
+            width: 100%;
+            margin-bottom: 30px;
+            gap: 40px;
+        }
+        .docs {
+            flex: 0.75;
+            min-width: 0;
+            color: #444;
+            line-height: 1.6;
+            font-size: 1em;
+        }
+        .code {
+            flex: 2.25;
+            min-width: 0;
+            position: relative;
+        }
+        pre {
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f8f8;
+            border-radius: 5px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        pre code.hljs, pre code {
+            background-color: transparent;
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+        .buttons {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 10;
+        }
+        .copy-btn {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
+            background-color: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
+        }
+        .copy-btn:hover, .copy-btn:focus-visible {
+            opacity: 1;
+            color: #375EAB;
+            border-color: #375EAB;
+        }
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            top: -28px;
+            right: 0;
+            white-space: nowrap;
+        }
+        .command-prompt {
+            color: #666;
+            user-select: none;
+        }
+        .command-text {
+            font-weight: bold;
+        }
+        .navigation {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .prev, .next {
+            margin: 5px 0;
+            font-weight: 500;
+        }
+        .prev {
+            margin-right: auto;
+        }
+        .next {
+            margin-left: auto;
+        }
+        .prev span, .next span {
+            color: #595959;
+            font-weight: normal;
+        }
+        @media (max-width: 900px) {
+            .row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .docs, .code {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../" class="site-title">Gemini by Example</a>
+        </header>
+        <main>
+            <div class="example-header">
+                <div>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Tools, Grounding &amp; Agents</a>
+                    </div>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Decisions API: Zero-Token Routing &amp; Scoring</h1>
+                </div>
+                <div style="position: relative; margin-top: 10px;">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                        </svg>
+                        Copy All Python
+                    </button>
+                    <pre id="all-python-code" style="display: none;">from google import genai
+
+# The Decisions API requires the v1beta endpoint.
+client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
+
+# Evaluate all three question types against one shared input prefix in a single call.
+result = client.decisions.create(
+    model=&quot;gemini-decision-2&quot;,
+    input=&quot;Audio cuts out on the left earcup. Fix it today or I cancel.&quot;,
+    questions={
+        # Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].
+        &quot;is_defect&quot;: {
+            &quot;type&quot;: &quot;noul&quot;,
+            &quot;instructions&quot;: &quot;Determine whether the message reports a hardware or product defect.&quot;,
+            &quot;criteria&quot;: {
+                &quot;true_description&quot;: &quot;The customer reports broken, faulty, or malfunctioning hardware or software.&quot;,
+                &quot;false_description&quot;: &quot;The message is a billing, shipping, or general inquiry without a defect.&quot;,
+            },
+        },
+        # Multi-class (choice) decision: picks one label with calibrated class probabilities.
+        &quot;department&quot;: {
+            &quot;type&quot;: &quot;choice&quot;,
+            &quot;instructions&quot;: &quot;Route the support ticket to the single best team.&quot;,
+            &quot;criteria&quot;: {
+                &quot;billing&quot;: &quot;Invoices, refunds, payment methods, or subscription charges.&quot;,
+                &quot;technical&quot;: &quot;Product defects, troubleshooting, firmware, or audio issues.&quot;,
+                &quot;shipping&quot;: &quot;Delivery status, tracking numbers, or damaged parcels.&quot;,
+                &quot;other&quot;: &quot;Anything that does not fit billing, technical, or shipping.&quot;,
+            },
+        },
+        # Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.
+        &quot;churn_risk&quot;: {
+            &quot;type&quot;: &quot;score&quot;,
+            &quot;instructions&quot;: &quot;Rate the customer&#x27;s immediate cancellation risk.&quot;,
+            &quot;criteria&quot;: [
+                &quot;No churn signal&quot;,
+                &quot;Mild frustration&quot;,
+                &quot;Mentions alternatives&quot;,
+                &quot;Threatens to cancel&quot;,
+            ],
+        },
+    },
+)
+
+# Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.
+n = result.answers[&quot;is_defect&quot;]
+print(f&quot;is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})&quot;)
+
+# Read the routed choice, confidence, and per-class probability distribution.
+c = result.answers[&quot;department&quot;]
+print(f&quot;department: {c.choice} (confidence={c.confidence:.3f})&quot;)
+print(f&quot;  probabilities: {c.probabilities}&quot;)
+
+# Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are &quot;0&quot;, &quot;1&quot;, ...).
+s = result.answers[&quot;churn_risk&quot;]
+nearest_bucket = str(round(s.score))
+print(
+    f&quot;churn_risk: {s.score:.2f} -&gt; {s.legend[nearest_bucket]} (confidence={s.confidence:.3f})&quot;
+)
+print(f&quot;  probabilities: {s.probabilities}&quot;)
+
+# Decisions score directly from the forward pass, so output tokens are always 0.
+print(f&quot;\nOutput tokens generated: {result.usage.total_output_tokens}&quot;)</pre>
+                </div>
+            </div>
+            <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
+                Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the v1beta Decisions API.
+            </p>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;"></div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">from google import genai</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">The Decisions API requires the v1beta endpoint.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Evaluate all three question types against one shared input prefix in a single call.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">result = client.decisions.create(
+    model=&quot;gemini-decision-2&quot;,
+    input=&quot;Audio cuts out on the left earcup. Fix it today or I cancel.&quot;,
+    questions={</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">        &quot;is_defect&quot;: {
+            &quot;type&quot;: &quot;noul&quot;,
+            &quot;instructions&quot;: &quot;Determine whether the message reports a hardware or product defect.&quot;,
+            &quot;criteria&quot;: {
+                &quot;true_description&quot;: &quot;The customer reports broken, faulty, or malfunctioning hardware or software.&quot;,
+                &quot;false_description&quot;: &quot;The message is a billing, shipping, or general inquiry without a defect.&quot;,
+            },
+        },</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Multi-class (choice) decision: picks one label with calibrated class probabilities.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">        &quot;department&quot;: {
+            &quot;type&quot;: &quot;choice&quot;,
+            &quot;instructions&quot;: &quot;Route the support ticket to the single best team.&quot;,
+            &quot;criteria&quot;: {
+                &quot;billing&quot;: &quot;Invoices, refunds, payment methods, or subscription charges.&quot;,
+                &quot;technical&quot;: &quot;Product defects, troubleshooting, firmware, or audio issues.&quot;,
+                &quot;shipping&quot;: &quot;Delivery status, tracking numbers, or damaged parcels.&quot;,
+                &quot;other&quot;: &quot;Anything that does not fit billing, technical, or shipping.&quot;,
+            },
+        },</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">        &quot;churn_risk&quot;: {
+            &quot;type&quot;: &quot;score&quot;,
+            &quot;instructions&quot;: &quot;Rate the customer&#x27;s immediate cancellation risk.&quot;,
+            &quot;criteria&quot;: [
+                &quot;No churn signal&quot;,
+                &quot;Mild frustration&quot;,
+                &quot;Mentions alternatives&quot;,
+                &quot;Threatens to cancel&quot;,
+            ],
+        },
+    },
+)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">n = result.answers[&quot;is_defect&quot;]
+print(f&quot;is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Read the routed choice, confidence, and per-class probability distribution.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">c = result.answers[&quot;department&quot;]
+print(f&quot;department: {c.choice} (confidence={c.confidence:.3f})&quot;)
+print(f&quot;  probabilities: {c.probabilities}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are &quot;0&quot;, &quot;1&quot;, ...).</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">s = result.answers[&quot;churn_risk&quot;]
+nearest_bucket = str(round(s.score))
+print(
+    f&quot;churn_risk: {s.score:.2f} -&gt; {s.legend[nearest_bucket]} (confidence={s.confidence:.3f})&quot;
+)
+print(f&quot;  probabilities: {s.probabilities}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Decisions score directly from the forward pass, so output tokens are always 0.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">print(f&quot;\nOutput tokens generated: {result.usage.total_output_tokens}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h2>Running the Example</h2>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Set your API key
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">export GEMINI_API_KEY=&quot;your-api-key&quot;</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the example
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run decisions-api.py</span></span>
+is_defect: 0.994 (confidence=0.988)
+department: technical (confidence=0.971)
+  probabilities: {&#x27;billing&#x27;: 0.019, &#x27;technical&#x27;: 0.971, &#x27;shipping&#x27;: 0.006, &#x27;other&#x27;: 0.004}
+churn_risk: 2.98 -&gt; Threatens to cancel (confidence=0.988)
+  probabilities: {&#x27;0&#x27;: 0.001, &#x27;1&#x27;: 0.004, &#x27;2&#x27;: 0.007, &#x27;3&#x27;: 0.988}
+
+Output tokens generated: 0</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h4>Further Information</h4>
+            <ul style="font-size: 0.9em;">
+                <li><a href="https://aistudio.google.com/docs/decisions-api" target="_blank" rel="noopener noreferrer">Gemini API Docs: Decisions Api</a></li>
+            </ul>
+            <div class="navigation">
+                <p class="prev">
+                    <span>← Previous:</span> <a href="../039-combining-tools-structured-output/">Combining Tools &amp; Structured Output</a>
+                </p>
+                <p class="next">
+                    <span>Next:</span> <a href="../041-deep-research-agent/">Deep Research Agent</a> →
+                </p>
+            </div>
+        </main>
+        <footer>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
+        </footer>
+    </div>
+    <script>
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const copyAllButton = document.getElementById('copy-all-python');
+            if (copyAllButton) {
+                copyAllButton.addEventListener('click', function() {
+                    const allCodeElement = document.getElementById('all-python-code');
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
+                });
+            }
+        });
+
+        function copyToClipboard(text, element) {
+            if (!navigator.clipboard) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showTooltip(element, 'Copied!');
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    showTooltip(element, 'Error!');
+                }
+                document.body.removeChild(textArea);
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                showTooltip(element, 'Copied!');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                showTooltip(element, 'Error!');
+            });
+        }
+
+        function showTooltip(element, message) {
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
+            if (tooltip) {
+                tooltip.textContent = message;
+            } else {
+                tooltip = document.createElement('span');
+                tooltip.textContent = message;
+                tooltip.className = 'tooltip';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
+                }
+                parent.appendChild(tooltip);
+            }
+            setTimeout(() => tooltip.remove(), 1500);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
+                return;
+            }
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
+            if (e.key === 'ArrowRight') {
+                const nextLink = document.querySelector('.next a');
+                if (nextLink) {
+                    window.location.href = nextLink.getAttribute('href');
+                }
+            }
+
+            if (e.key === 'ArrowLeft') {
+                const prevLink = document.querySelector('.prev a');
+                if (prevLink) {
+                    window.location.href = prevLink.getAttribute('href');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

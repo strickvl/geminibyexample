@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch API &amp; Service Tiers (Flex / Priority) - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
+    <script defer data-domain="geminibyexample.com"
+    src="https://plausible.io/js/script.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
+    <style>
+        code, pre code, .hljs {
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-feature-settings: "liga" 1;
+        }
+
+        @supports (font-variation-settings: normal) {
+            code, pre code, .hljs {
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            hljs.highlightAll();
+        });
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        header {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        .site-title {
+            text-decoration: none;
+            color: #375EAB;
+            font-weight: 500;
+            font-size: 20px;
+        }
+        main {
+            padding-bottom: 40px;
+        }
+        footer {
+            border-top: 1px solid #eee;
+            padding: 15px 0;
+            margin-top: 20px;
+            color: #595959;
+            font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 36px;
+            font-weight: 500;
+            margin: 0 0 25px 0;
+            color: #333;
+        }
+        p {
+            margin: 20px 0;
+            color: #444;
+            line-height: 1.6;
+        }
+        a {
+            color: #375EAB;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .example-link {
+            margin: 4px 0;
+            line-height: 1.3;
+        }
+        .row {
+            display: flex;
+            width: 100%;
+            margin-bottom: 30px;
+            gap: 40px;
+        }
+        .docs {
+            flex: 0.75;
+            min-width: 0;
+            color: #444;
+            line-height: 1.6;
+            font-size: 1em;
+        }
+        .code {
+            flex: 2.25;
+            min-width: 0;
+            position: relative;
+        }
+        pre {
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f8f8;
+            border-radius: 5px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        pre code.hljs, pre code {
+            background-color: transparent;
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+        .buttons {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 10;
+        }
+        .copy-btn {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
+            background-color: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
+        }
+        .copy-btn:hover, .copy-btn:focus-visible {
+            opacity: 1;
+            color: #375EAB;
+            border-color: #375EAB;
+        }
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            top: -28px;
+            right: 0;
+            white-space: nowrap;
+        }
+        .command-prompt {
+            color: #666;
+            user-select: none;
+        }
+        .command-text {
+            font-weight: bold;
+        }
+        .navigation {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .prev, .next {
+            margin: 5px 0;
+            font-weight: 500;
+        }
+        .prev {
+            margin-right: auto;
+        }
+        .next {
+            margin-left: auto;
+        }
+        .prev span, .next span {
+            color: #595959;
+            font-weight: normal;
+        }
+        @media (max-width: 900px) {
+            .row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .docs, .code {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../" class="site-title">Gemini by Example</a>
+        </header>
+        <main>
+            <div class="example-header">
+                <div>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Production &amp; Ecosystem</a>
+                    </div>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Batch API &amp; Service Tiers (Flex / Priority)</h1>
+                </div>
+                <div style="position: relative; margin-top: 10px;">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                        </svg>
+                        Copy All Python
+                    </button>
+                    <pre id="all-python-code" style="display: none;">import time
+
+from google import genai
+
+# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# 1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).
+inline_requests = [
+    {&quot;contents&quot;: [{&quot;parts&quot;: [{&quot;text&quot;: &quot;Tell me a one-sentence joke about Python.&quot;}], &quot;role&quot;: &quot;user&quot;}]},
+    {&quot;contents&quot;: [{&quot;parts&quot;: [{&quot;text&quot;: &quot;Why is the sky blue in one sentence?&quot;}], &quot;role&quot;: &quot;user&quot;}]},
+]
+
+job = client.batches.create(
+    model=&quot;gemini-helium&quot;,
+    src=inline_requests,
+    config={&quot;display_name&quot;: &quot;demo-batch&quot;},
+)
+print(f&quot;Batch job created: {job.name}&quot;)
+
+# Poll until the batch job reaches a terminal state.
+terminal_states = {
+    &quot;JOB_STATE_SUCCEEDED&quot;,
+    &quot;JOB_STATE_FAILED&quot;,
+    &quot;JOB_STATE_CANCELLED&quot;,
+    &quot;JOB_STATE_EXPIRED&quot;,
+}
+batch_job = client.batches.get(name=job.name)
+while batch_job.state.name not in terminal_states:
+    time.sleep(10)
+    batch_job = client.batches.get(name=job.name)
+
+print(f&quot;Batch final state: {batch_job.state.name}&quot;)
+if batch_job.state.name == &quot;JOB_STATE_SUCCEEDED&quot; and batch_job.dest and batch_job.dest.inlined_responses:
+    for idx, item in enumerate(batch_job.dest.inlined_responses, start=1):
+        if item.response:
+            print(f&quot;Batch response {idx}: {item.response.text}&quot;)
+
+# 2. Flex inference (50% discount, synchronous Interactions call with relaxed latency).
+# Use a 15-minute timeout (900,000 ms) so slower flex requests do not time out client-side.
+flex_client = genai.Client(http_options={&quot;timeout&quot;: 900_000})
+flex_res = flex_client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=&quot;Summarize the main benefit of HTTP/3 over HTTP/2 in one sentence.&quot;,
+    service_tier=&quot;flex&quot;,
+)
+print(f&quot;\nFlex tier used: {flex_res.service_tier}&quot;)
+print(f&quot;Flex output: {flex_res.output_text}&quot;)
+
+# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to &quot;standard&quot;).
+prio_res = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=&quot;Give one practical tip for cutting p99 API tail latency.&quot;,
+    service_tier=&quot;priority&quot;,
+)
+print(f&quot;\nPriority tier used: {prio_res.service_tier}&quot;)
+print(f&quot;Priority output: {prio_res.output_text}&quot;)</pre>
+                </div>
+            </div>
+            <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
+                Trade off cost and latency using the asynchronous Batch API (50% off), synchronous Flex inference (50% off), and low-latency Priority inference.
+            </p>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;"></div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">import time
+
+from google import genai</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Initialize the default v1 client using GEMINI_API_KEY from the environment.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">client = genai.Client()</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">inline_requests = [
+    {&quot;contents&quot;: [{&quot;parts&quot;: [{&quot;text&quot;: &quot;Tell me a one-sentence joke about Python.&quot;}], &quot;role&quot;: &quot;user&quot;}]},
+    {&quot;contents&quot;: [{&quot;parts&quot;: [{&quot;text&quot;: &quot;Why is the sky blue in one sentence?&quot;}], &quot;role&quot;: &quot;user&quot;}]},
+]
+
+job = client.batches.create(
+    model=&quot;gemini-helium&quot;,
+    src=inline_requests,
+    config={&quot;display_name&quot;: &quot;demo-batch&quot;},
+)
+print(f&quot;Batch job created: {job.name}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Poll until the batch job reaches a terminal state.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">terminal_states = {
+    &quot;JOB_STATE_SUCCEEDED&quot;,
+    &quot;JOB_STATE_FAILED&quot;,
+    &quot;JOB_STATE_CANCELLED&quot;,
+    &quot;JOB_STATE_EXPIRED&quot;,
+}
+batch_job = client.batches.get(name=job.name)
+while batch_job.state.name not in terminal_states:
+    time.sleep(10)
+    batch_job = client.batches.get(name=job.name)
+
+print(f&quot;Batch final state: {batch_job.state.name}&quot;)
+if batch_job.state.name == &quot;JOB_STATE_SUCCEEDED&quot; and batch_job.dest and batch_job.dest.inlined_responses:
+    for idx, item in enumerate(batch_job.dest.inlined_responses, start=1):
+        if item.response:
+            print(f&quot;Batch response {idx}: {item.response.text}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">2. Flex inference (50% discount, synchronous Interactions call with relaxed latency).<br>Use a 15-minute timeout (900,000 ms) so slower flex requests do not time out client-side.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">flex_client = genai.Client(http_options={&quot;timeout&quot;: 900_000})
+flex_res = flex_client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=&quot;Summarize the main benefit of HTTP/3 over HTTP/2 in one sentence.&quot;,
+    service_tier=&quot;flex&quot;,
+)
+print(f&quot;\nFlex tier used: {flex_res.service_tier}&quot;)
+print(f&quot;Flex output: {flex_res.output_text}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">3. Priority inference (low-latency non-sheddable compute, falls back gracefully to &quot;standard&quot;).</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">prio_res = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=&quot;Give one practical tip for cutting p99 API tail latency.&quot;,
+    service_tier=&quot;priority&quot;,
+)
+print(f&quot;\nPriority tier used: {prio_res.service_tier}&quot;)
+print(f&quot;Priority output: {prio_res.output_text}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h2>Running the Example</h2>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Set your API key
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">export GEMINI_API_KEY=&quot;your-api-key&quot;</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the example
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run batch-and-service-tiers.py</span></span>
+Batch job created: batches/1234567890abcdef
+Batch final state: JOB_STATE_SUCCEEDED
+Batch response 1: Why do Python programmers prefer dark mode? Because light attracts bugs, and nobody wants another IndentationError.
+Batch response 2: Molecules in Earth&#x27;s atmosphere scatter shorter blue wavelengths of sunlight in every direction much more strongly than longer red wavelengths.
+
+Flex tier used: flex
+Flex output: HTTP/3 runs over QUIC instead of TCP, eliminating TCP head-of-line blocking and speeding up connection setup on lossy networks.
+
+Priority tier used: priority
+Priority output: Set tight per-dependency timeouts with hedged retries or request budgets so a single slow downstream call cannot stall the entire response.</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h4>Further Information</h4>
+            <ul style="font-size: 0.9em;">
+                <li><a href="https://aistudio.google.com/docs/batch-api" target="_blank" rel="noopener noreferrer">Gemini API Docs: Batch Api</a></li>
+                <li><a href="https://aistudio.google.com/docs/flex-inference" target="_blank" rel="noopener noreferrer">Gemini API Docs: Flex Inference</a></li>
+                <li><a href="https://aistudio.google.com/docs/priority-inference" target="_blank" rel="noopener noreferrer">Gemini API Docs: Priority Inference</a></li>
+            </ul>
+            <div class="navigation">
+                <p class="prev">
+                    <span>← Previous:</span> <a href="../030-async-requests/">Async concurrent requests</a>
+                </p>
+                <p class="next">
+                    <span>Next:</span> <a href="../031-embeddings/">Multimodal and text embeddings</a> →
+                </p>
+            </div>
+        </main>
+        <footer>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
+        </footer>
+    </div>
+    <script>
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const copyAllButton = document.getElementById('copy-all-python');
+            if (copyAllButton) {
+                copyAllButton.addEventListener('click', function() {
+                    const allCodeElement = document.getElementById('all-python-code');
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
+                });
+            }
+        });
+
+        function copyToClipboard(text, element) {
+            if (!navigator.clipboard) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showTooltip(element, 'Copied!');
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    showTooltip(element, 'Error!');
+                }
+                document.body.removeChild(textArea);
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                showTooltip(element, 'Copied!');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                showTooltip(element, 'Error!');
+            });
+        }
+
+        function showTooltip(element, message) {
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
+            if (tooltip) {
+                tooltip.textContent = message;
+            } else {
+                tooltip = document.createElement('span');
+                tooltip.textContent = message;
+                tooltip.className = 'tooltip';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
+                }
+                parent.appendChild(tooltip);
+            }
+            setTimeout(() => tooltip.remove(), 1500);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
+                return;
+            }
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
+            if (e.key === 'ArrowRight') {
+                const nextLink = document.querySelector('.next a');
+                if (nextLink) {
+                    window.location.href = nextLink.getAttribute('href');
+                }
+            }
+
+            if (e.key === 'ArrowLeft') {
+                const prevLink = document.querySelector('.prev a');
+                if (prevLink) {
+                    window.location.href = prevLink.getAttribute('href');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+https://aistudio.google.com/docs/speech-generation
+https://aistudio.google.com/docs/voice-design

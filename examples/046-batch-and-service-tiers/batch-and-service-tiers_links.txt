@@ -1,0 +1,3 @@
+https://aistudio.google.com/docs/batch-api
+https://aistudio.google.com/docs/flex-inference
+https://aistudio.google.com/docs/priority-inference
