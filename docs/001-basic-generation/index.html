@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -227,7 +234,7 @@
                     <pre id="all-python-code" style="display: none;"># Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client. It automatically reads GEMINI_API_KEY from your environment.
+# Initialize the client. It automatically reads `GEMINI_API_KEY` from your environment.
 client = genai.Client()
 
 # Create an interaction with Gemini Helium and cap the response length.
@@ -255,7 +262,7 @@ print(interaction.output_text)</pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client. It automatically reads GEMINI_API_KEY from your environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client. It automatically reads <code>GEMINI_API_KEY</code> from your environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>

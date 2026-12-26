@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,14 +233,14 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 
-# Gemini 2.5+ and Gemini 4 models default configurable safety filters to &quot;off&quot;,
+# Gemini 2.5+ and Gemini 4 models default configurable safety filters to `off`,
 # relying on built-in model safety unless you tighten specific categories.
-# Supported categories include: hate_speech, dangerous_content, harassment,
-# sexually_explicit, and civic_integrity.
-# Thresholds: block_low_and_above, block_medium_and_above, block_only_high, block_none, off.
+# Supported categories include: `hate_speech`, `dangerous_content`, `harassment`,
+# `sexually_explicit`, and `civic_integrity`.
+# Thresholds: `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`, `off`.
 interaction = client.interactions.create(
     model=&quot;gemini-helium&quot;,
     input=&quot;Write a lighthearted reminder about keeping a community forum welcoming.&quot;,
@@ -243,7 +250,7 @@ interaction = client.interactions.create(
     ],
 )
 
-# Check interaction.status and output_text to handle blocked or incomplete responses cleanly.
+# Check `interaction.status` and `output_text` to handle blocked or incomplete responses cleanly.
 print(f&quot;Status: {interaction.status}&quot;)
 if interaction.status == &quot;completed&quot; and interaction.output_text:
     print(interaction.output_text)
@@ -265,7 +272,7 @@ else:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads GEMINI_API_KEY from the environment automatically).</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads <code>GEMINI_API_KEY</code> from the environment automatically).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -274,7 +281,7 @@ else:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Gemini 2.5+ and Gemini 4 models default configurable safety filters to &quot;off&quot;,<br>relying on built-in model safety unless you tighten specific categories.<br>Supported categories include: hate_speech, dangerous_content, harassment,<br>sexually_explicit, and civic_integrity.<br>Thresholds: block_low_and_above, block_medium_and_above, block_only_high, block_none, off.</div>
+                    <div style="font-size: 0.9em; color: #555;">Gemini 2.5+ and Gemini 4 models default configurable safety filters to <code>off</code>,<br>relying on built-in model safety unless you tighten specific categories.<br>Supported categories include: <code>hate_speech</code>, <code>dangerous_content</code>, <code>harassment</code>,<br><code>sexually_explicit</code>, and <code>civic_integrity</code>.<br>Thresholds: <code>block_low_and_above</code>, <code>block_medium_and_above</code>, <code>block_only_high</code>, <code>block_none</code>, <code>off</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -290,7 +297,7 @@ else:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Check interaction.status and output_text to handle blocked or incomplete responses cleanly.</div>
+                    <div style="font-size: 0.9em; color: #555;">Check <code>interaction.status</code> and <code>output_text</code> to handle blocked or incomplete responses cleanly.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">print(f&quot;Status: {interaction.status}&quot;)
@@ -319,7 +326,7 @@ else:
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires GEMINI_API_KEY in your environment)
+                    Run the script (requires <code>GEMINI_API_KEY</code> in your environment)
                 </div>
                 <div class="code">
                     <div class="buttons">

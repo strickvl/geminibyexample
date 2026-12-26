@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -235,9 +242,9 @@ client = OpenAI(
     base_url=&quot;https://generativelanguage.googleapis.com/v1beta/openai/&quot;,
 )
 
-# 1. Chat completions with reasoning_effort mapped to Gemini&#x27;s thinking_level.
-# Supported values map to thinking levels (&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;);
-# &quot;minimal&quot; is only supported on &quot;gemini-helium&quot; (which also works on the free tier).
+# 1. Chat completions with `reasoning_effort` mapped to Gemini&#x27;s `thinking_level`.
+# Supported values map to thinking levels (`low`, `medium`, `high`);
+# `minimal` is only supported on `gemini-helium` (which also works on the free tier).
 chat = client.chat.completions.create(
     model=&quot;gemini-4-neon&quot;,
     reasoning_effort=&quot;medium&quot;,
@@ -252,7 +259,7 @@ chat = client.chat.completions.create(
 print(chat.choices[0].message.content)
 
 
-# 2. Structured outputs with Pydantic using client.beta.chat.completions.parse.
+# 2. Structured outputs with Pydantic using `client.beta.chat.completions.parse`.
 class CalendarEvent(BaseModel):
     name: str
     date: str
@@ -273,7 +280,7 @@ completion = client.beta.chat.completions.parse(
 event = completion.choices[0].message.parsed
 print(f&quot;\nParsed event: {event}&quot;)
 
-# 3. Embeddings through the same OpenAI client using gemini-embedding-2.
+# 3. Embeddings through the same OpenAI client using `gemini-embedding-2`.
 embedding = client.embeddings.create(
     model=&quot;gemini-embedding-2&quot;,
     input=&quot;Gemini works with the OpenAI Python SDK.&quot;,
@@ -310,7 +317,7 @@ from pydantic import BaseModel</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">1. Chat completions with reasoning_effort mapped to Gemini&#x27;s thinking_level.<br>Supported values map to thinking levels (&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;);<br>&quot;minimal&quot; is only supported on &quot;gemini-helium&quot; (which also works on the free tier).</div>
+                    <div style="font-size: 0.9em; color: #555;">1. Chat completions with <code>reasoning_effort</code> mapped to Gemini&#x27;s <code>thinking_level</code>.<br>Supported values map to thinking levels (<code>low</code>, <code>medium</code>, <code>high</code>);<br><code>minimal</code> is only supported on <code>gemini-helium</code> (which also works on the free tier).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">chat = client.chat.completions.create(
@@ -330,7 +337,7 @@ print(chat.choices[0].message.content)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">2. Structured outputs with Pydantic using client.beta.chat.completions.parse.</div>
+                    <div style="font-size: 0.9em; color: #555;">2. Structured outputs with Pydantic using <code>client.beta.chat.completions.parse</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">class CalendarEvent(BaseModel):
@@ -357,7 +364,7 @@ print(f&quot;\nParsed event: {event}&quot;)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">3. Embeddings through the same OpenAI client using gemini-embedding-2.</div>
+                    <div style="font-size: 0.9em; color: #555;">3. Embeddings through the same OpenAI client using <code>gemini-embedding-2</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">embedding = client.embeddings.create(

@@ -1,7 +1,7 @@
 # Install the Google GenAI SDK
 $ uv pip install google-genai
 
-# Run the script (requires a local meeting.mp3 audio file)
+# Run the script (requires a local `meeting.mp3` audio file)
 $ uv run audio-transcription.py
 Transcript:
  Welcome everyone. Today we are migrating our pipeline to the Gemini Interactions API. Sounds good, let's start with the audio transcription endpoint.

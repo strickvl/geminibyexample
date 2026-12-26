@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -240,10 +247,10 @@ class CatList(BaseModel):
     cats: list[Cat]
 
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Pass the JSON schema in response_format so the model outputs schema-valid JSON.
+# Pass the JSON schema in `response_format` so the model outputs schema-valid JSON.
 interaction = client.interactions.create(
     model=&quot;gemini-helium&quot;,
     input=&quot;Generate data for 3 fictional cats with a name, colour, and special ability.&quot;,
@@ -262,7 +269,7 @@ for cat in result.cats:
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Constrain Gemini to return valid JSON matching a Pydantic schema using response_format.
+                Constrain Gemini to return valid JSON matching a Pydantic schema using <code>response_format</code>.
             </p>
             <div class="row">
                 <div class="docs">
@@ -292,7 +299,7 @@ class CatList(BaseModel):
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -301,7 +308,7 @@ class CatList(BaseModel):
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Pass the JSON schema in response_format so the model outputs schema-valid JSON.</div>
+                    <div style="font-size: 0.9em; color: #555;">Pass the JSON schema in <code>response_format</code> so the model outputs schema-valid JSON.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(

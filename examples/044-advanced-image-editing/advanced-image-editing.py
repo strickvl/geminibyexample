@@ -9,8 +9,8 @@ from pathlib import Path
 from google import genai
 from PIL import Image, ImageDraw
 
-# SVG layering and mask annotations require v1beta; allow a 300s timeout for 2K generation.
-# Do not set max_output_tokens when requesting image outputs from gemini-nano-banana-3.
+# SVG layering and mask annotations require `v1beta`; allow a 300s timeout for 2K generation.
+# Do not set `max_output_tokens` when requesting image outputs from `gemini-nano-banana-3`.
 client = genai.Client(http_options={"api_version": "v1beta", "timeout": 300_000})
 
 # 1. Layered editable SVG generation: request both an editable vector SVG and a 2K raster preview.
@@ -28,7 +28,7 @@ svg_interaction = client.interactions.create(
     },
 )
 
-# Iterate model_output steps to save both the layered SVG file and the PNG preview.
+# Iterate `model_output` steps to save both the layered SVG file and the PNG preview.
 preview_path = Path("poster_preview.png")
 for step in svg_interaction.steps or []:
     if step.type != "model_output":
@@ -63,7 +63,7 @@ mask_buf = io.BytesIO()
 mask_img.save(mask_buf, format="PNG")
 mask_bytes = mask_buf.getvalue()
 
-# Tag each input image with an image_metadata annotation identifying base_image and mask.
+# Tag each input image with an `image_metadata` annotation identifying `base_image` and `mask`.
 mask_interaction = client.interactions.create(
     model="gemini-nano-banana-3",
     input=[

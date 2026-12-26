@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -227,9 +234,9 @@
                     <pre id="all-python-code" style="display: none;">import litellm
 from pydantic import BaseModel
 
-# LiteLLM reads GEMINI_API_KEY from the environment automatically.
-# Prefix Gemini model IDs with &quot;gemini/&quot; — e.g. &quot;gemini/gemini-3.5-flash-lite&quot; for fast,
-# low-cost tasks or &quot;gemini/gemini-helium&quot; for flagship reasoning.
+# LiteLLM reads `GEMINI_API_KEY` from the environment automatically.
+# Prefix Gemini model IDs with `gemini/` — e.g. `gemini/gemini-3.5-flash-lite` for fast,
+# low-cost tasks or `gemini/gemini-helium` for flagship reasoning.
 model = &quot;gemini/gemini-3.5-flash-lite&quot;
 
 # Make a standard text completion call through LiteLLM.
@@ -247,7 +254,7 @@ class Response(BaseModel):
     fun_fact: str
 
 
-# Pass the Pydantic model directly to response_format for structured output.
+# Pass the Pydantic model directly to `response_format` for structured output.
 structured = litellm.completion(
     model=model,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tell me about Maine Coon cats.&quot;}],
@@ -273,7 +280,7 @@ from pydantic import BaseModel</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">LiteLLM reads GEMINI_API_KEY from the environment automatically.<br>Prefix Gemini model IDs with &quot;gemini/&quot; — e.g. &quot;gemini/gemini-3.5-flash-lite&quot; for fast,<br>low-cost tasks or &quot;gemini/gemini-helium&quot; for flagship reasoning.</div>
+                    <div style="font-size: 0.9em; color: #555;">LiteLLM reads <code>GEMINI_API_KEY</code> from the environment automatically.<br>Prefix Gemini model IDs with <code>gemini/</code> — e.g. <code>gemini/gemini-3.5-flash-lite</code> for fast,<br>low-cost tasks or <code>gemini/gemini-helium</code> for flagship reasoning.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">model = &quot;gemini/gemini-3.5-flash-lite&quot;</code></pre>
@@ -307,7 +314,7 @@ print(response.choices[0].message.content)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Pass the Pydantic model directly to response_format for structured output.</div>
+                    <div style="font-size: 0.9em; color: #555;">Pass the Pydantic model directly to <code>response_format</code> for structured output.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">structured = litellm.completion(
@@ -339,7 +346,7 @@ print(parsed.model_dump())</code></pre>
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Set GEMINI_API_KEY in your environment, then run the script
+                    Set <code>GEMINI_API_KEY</code> in your environment, then run the script
                 </div>
                 <div class="code">
                     <div class="buttons">

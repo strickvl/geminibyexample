@@ -3,10 +3,10 @@
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Pass flat latitude and longitude keys inside the google_maps tool definition.
+# Pass flat `latitude` and `longitude` keys inside the `google_maps` tool definition.
 # These coordinates center the search in Delft, Netherlands.
 interaction = client.interactions.create(
     model="gemini-helium",

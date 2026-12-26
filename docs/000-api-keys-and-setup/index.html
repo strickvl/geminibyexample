@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -228,9 +235,9 @@
 
 from google import genai
 
-# 1. Environment variable precedence: GOOGLE_API_KEY vs GEMINI_API_KEY.
-# genai.Client() checks GOOGLE_API_KEY first, then GEMINI_API_KEY.
-# If both are set in your shell, GOOGLE_API_KEY wins and the SDK logs a warning—
+# 1. Environment variable precedence: `GOOGLE_API_KEY` vs `GEMINI_API_KEY`.
+# `genai.Client()` checks `GOOGLE_API_KEY` first, then `GEMINI_API_KEY`.
+# If both are set in your shell, `GOOGLE_API_KEY` wins and the SDK logs a warning—
 # a common reason requests hit the wrong Google Cloud project or billing tier.
 google_key = os.getenv(&quot;GOOGLE_API_KEY&quot;)
 gemini_key = os.getenv(&quot;GEMINI_API_KEY&quot;)
@@ -251,20 +258,20 @@ else:
 # New keys created in Google AI Studio are service-account-bound Authorization keys,
 # scoped to the Gemini API by default. Unrestricted legacy standard keys are rejected.
 # Tip: brand-new Authorization keys can take up to 60 seconds to activate—if your
-# first call returns HTTP 401 (UNAUTHENTICATED), wait a minute and retry.
+# first call returns `HTTP 401` (`UNAUTHENTICATED`), wait a minute and retry.
 
-# 3. Default v1 client (Python &gt;=3.11, google-genai &gt;=3.12.0).
-# Most examples use the Interactions API (client.interactions.create), which is now
-# Google&#x27;s default interface; client.models.* handles model metadata, token counting,
+# 3. Default `v1` client (Python `&gt;=3.11`, `google-genai` `&gt;=3.12.0`).
+# Most examples use the Interactions API (`client.interactions.create`), which is now
+# Google&#x27;s default interface; `client.models.*` handles model metadata, token counting,
 # embeddings, and batches.
 client = genai.Client()
 
 # 4. Choosing a model (free tier vs paid tier):
-# - gemini-helium: free + paid default used for introductory examples.
-# - gemini-4-neon: flagship paid model used in reasoning, tool-use, code-execution,
-#   and caching examples (swap to gemini-helium if you are on a free key).
-# - gemini-3.5-flash-lite: fastest, lowest-cost model for high-volume tasks.
-# - gemini-4-carbon: heaviest paid model for hard math, science, and SWE.
+# - `gemini-helium`: free + paid default used for introductory examples.
+# - `gemini-4-neon`: flagship paid model used in reasoning, tool-use, code-execution,
+#   and caching examples (swap to `gemini-helium` if you are on a free key).
+# - `gemini-3.5-flash-lite`: fastest, lowest-cost model for high-volume tasks.
+# - `gemini-4-carbon`: heaviest paid model for hard math, science, and SWE.
 interaction = client.interactions.create(
     model=&quot;gemini-helium&quot;,
     input=&quot;Reply with OK if my API key works.&quot;,
@@ -272,24 +279,24 @@ interaction = client.interactions.create(
 )
 print(&quot;v1 Interactions check:&quot;, interaction.output_text.strip())
 
-# 5. v1 vs v1beta endpoints:
-# Starting in google-genai 3.0, the SDK defaults to API version v1.
+# 5. `v1` vs `v1beta` endpoints:
+# Starting in `google-genai` 3.0, the SDK defaults to API version `v1`.
 # Preview/beta features (Decisions API, Deep Research, TTS, Lyria 4, Live API,
 # Managed Agents, Tool Retrieval, Mid-conversation instructions, and
-# Nano Banana 3 transparency/SVG/masks) require v1beta—either per client below
-# or globally via export GOOGLE_GENAI_API_VERSION=v1beta.
+# Nano Banana 3 transparency/SVG/masks) require `v1beta`—either per client below
+# or globally via `export GOOGLE_GENAI_API_VERSION=v1beta`.
 beta_client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 print(&quot;v1beta client configured for beta/preview endpoints.&quot;)
 
 # 6. Google AI Studio vs Vertex AI:
-# The examples on this site use Google AI Studio API keys (genai.Client()).
+# The examples on this site use Google AI Studio API keys (`genai.Client()`).
 # To run against Vertex AI instead, authenticate with Application Default Credentials
-# and pass vertexai=True, project=&quot;your-gcp-project&quot;, location=&quot;global&quot;
-# (or set GOOGLE_GENAI_USE_VERTEXAI=true).</pre>
+# and pass `vertexai=True`, `project=&quot;your-gcp-project&quot;`, `location=&quot;global&quot;`
+# (or set `GOOGLE_GENAI_USE_VERTEXAI=true`).</pre>
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Understand Gemini API key types, environment variable precedence, v1 vs v1beta endpoints, and which model to pick across free and paid tiers.
+                Understand Gemini API key types, environment variable precedence, <code>v1</code> vs <code>v1beta</code> endpoints, and which model to pick across free and paid tiers.
             </p>
             <div class="row">
                 <div class="docs">
@@ -304,7 +311,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">1. Environment variable precedence: GOOGLE_API_KEY vs GEMINI_API_KEY.<br>genai.Client() checks GOOGLE_API_KEY first, then GEMINI_API_KEY.<br>If both are set in your shell, GOOGLE_API_KEY wins and the SDK logs a warning—<br>a common reason requests hit the wrong Google Cloud project or billing tier.</div>
+                    <div style="font-size: 0.9em; color: #555;">1. Environment variable precedence: <code>GOOGLE_API_KEY</code> vs <code>GEMINI_API_KEY</code>.<br><code>genai.Client()</code> checks <code>GOOGLE_API_KEY</code> first, then <code>GEMINI_API_KEY</code>.<br>If both are set in your shell, <code>GOOGLE_API_KEY</code> wins and the SDK logs a warning—<br>a common reason requests hit the wrong Google Cloud project or billing tier.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">google_key = os.getenv(&quot;GOOGLE_API_KEY&quot;)
@@ -326,7 +333,7 @@ else:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">2. Standard keys vs Authorization keys (May 2026+):<br>New keys created in Google AI Studio are service-account-bound Authorization keys,<br>scoped to the Gemini API by default. Unrestricted legacy standard keys are rejected.<br>Tip: brand-new Authorization keys can take up to 60 seconds to activate—if your<br>first call returns HTTP 401 (UNAUTHENTICATED), wait a minute and retry.<br><br>3. Default v1 client (Python &gt;=3.11, google-genai &gt;=3.12.0).<br>Most examples use the Interactions API (client.interactions.create), which is now<br>Google&#x27;s default interface; client.models.* handles model metadata, token counting,<br>embeddings, and batches.</div>
+                    <div style="font-size: 0.9em; color: #555;">2. Standard keys vs Authorization keys (May 2026+):<br>New keys created in Google AI Studio are service-account-bound Authorization keys,<br>scoped to the Gemini API by default. Unrestricted legacy standard keys are rejected.<br>Tip: brand-new Authorization keys can take up to 60 seconds to activate—if your<br>first call returns <code>HTTP 401</code> (<code>UNAUTHENTICATED</code>), wait a minute and retry.<br><br>3. Default <code>v1</code> client (Python <code>&gt;=3.11</code>, <code>google-genai</code> <code>&gt;=3.12.0</code>).<br>Most examples use the Interactions API (<code>client.interactions.create</code>), which is now<br>Google&#x27;s default interface; <code>client.models.*</code> handles model metadata, token counting,<br>embeddings, and batches.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -335,7 +342,7 @@ else:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">4. Choosing a model (free tier vs paid tier):<br>- gemini-helium: free + paid default used for introductory examples.<br>- gemini-4-neon: flagship paid model used in reasoning, tool-use, code-execution,<br>  and caching examples (swap to gemini-helium if you are on a free key).<br>- gemini-3.5-flash-lite: fastest, lowest-cost model for high-volume tasks.<br>- gemini-4-carbon: heaviest paid model for hard math, science, and SWE.</div>
+                    <div style="font-size: 0.9em; color: #555;">4. Choosing a model (free tier vs paid tier):<br>- <code>gemini-helium</code>: free + paid default used for introductory examples.<br>- <code>gemini-4-neon</code>: flagship paid model used in reasoning, tool-use, code-execution,<br>  and caching examples (swap to <code>gemini-helium</code> if you are on a free key).<br>- <code>gemini-3.5-flash-lite</code>: fastest, lowest-cost model for high-volume tasks.<br>- <code>gemini-4-carbon</code>: heaviest paid model for hard math, science, and SWE.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -349,7 +356,7 @@ print(&quot;v1 Interactions check:&quot;, interaction.output_text.strip())</code
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">5. v1 vs v1beta endpoints:<br>Starting in google-genai 3.0, the SDK defaults to API version v1.<br>Preview/beta features (Decisions API, Deep Research, TTS, Lyria 4, Live API,<br>Managed Agents, Tool Retrieval, Mid-conversation instructions, and<br>Nano Banana 3 transparency/SVG/masks) require v1beta—either per client below<br>or globally via export GOOGLE_GENAI_API_VERSION=v1beta.</div>
+                    <div style="font-size: 0.9em; color: #555;">5. <code>v1</code> vs <code>v1beta</code> endpoints:<br>Starting in <code>google-genai</code> 3.0, the SDK defaults to API version <code>v1</code>.<br>Preview/beta features (Decisions API, Deep Research, TTS, Lyria 4, Live API,<br>Managed Agents, Tool Retrieval, Mid-conversation instructions, and<br>Nano Banana 3 transparency/SVG/masks) require <code>v1beta</code>—either per client below<br>or globally via <code>export GOOGLE_GENAI_API_VERSION=v1beta</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">beta_client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
@@ -359,14 +366,14 @@ print(&quot;v1beta client configured for beta/preview endpoints.&quot;)</code></
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">6. Google AI Studio vs Vertex AI:<br>The examples on this site use Google AI Studio API keys (genai.Client()).<br>To run against Vertex AI instead, authenticate with Application Default Credentials<br>and pass vertexai=True, project=&quot;your-gcp-project&quot;, location=&quot;global&quot;<br>(or set GOOGLE_GENAI_USE_VERTEXAI=true).</div>
+                    <div style="font-size: 0.9em; color: #555;">6. Google AI Studio vs Vertex AI:<br>The examples on this site use Google AI Studio API keys (<code>genai.Client()</code>).<br>To run against Vertex AI instead, authenticate with Application Default Credentials<br>and pass <code>vertexai=True</code>, <code>project=&quot;your-gcp-project&quot;</code>, <code>location=&quot;global&quot;</code><br>(or set <code>GOOGLE_GENAI_USE_VERTEXAI=true</code>).</div>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Install the Google GenAI SDK (requires Python &gt;=3.11)
+                    Install the Google GenAI SDK (requires Python <code>&gt;=3.11</code>)
                 </div>
                 <div class="code">
                     <div class="buttons">
@@ -381,7 +388,7 @@ print(&quot;v1beta client configured for beta/preview endpoints.&quot;)</code></
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Create an Authorization key in Google AI Studio (https://aistudio.google.com/apikey)<br>and export GEMINI_API_KEY (unset GOOGLE_API_KEY to avoid precedence surprises)
+                    Create an Authorization key in Google AI Studio (https://aistudio.google.com/apikey)<br>and export <code>GEMINI_API_KEY</code> (unset <code>GOOGLE_API_KEY</code> to avoid precedence surprises)
                 </div>
                 <div class="code">
                     <div class="buttons">

@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,14 +233,14 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Public YouTube URLs work directly in Interactions API inputs.
-# For local videos, upload with client.files.upload(file=&quot;talk.mp4&quot;) and pass video_file.uri.
+# For local videos, upload with `client.files.upload(file=&quot;talk.mp4&quot;)` and pass `video_file.uri`.
 video_url = &quot;https://www.youtube.com/watch?v=9hE5-98ZeCg&quot;
 
-# Use static processing with start_offset/end_offset to transcribe only the first minute
+# Use `static` processing with `start_offset`/`end_offset` to transcribe only the first minute
 interaction = client.interactions.create(
     model=&quot;gemini-helium&quot;,
     input=[
@@ -260,7 +267,7 @@ print(interaction.output_text)</pre>
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Generate a timestamped transcript of spoken audio and visual events from a video segment using gemini-helium.
+                Generate a timestamped transcript of spoken audio and visual events from a video segment using <code>gemini-helium</code>.
             </p>
             <div class="row">
                 <div class="docs">
@@ -273,7 +280,7 @@ print(interaction.output_text)</pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your <code>GEMINI_API_KEY</code> environment variable</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -282,7 +289,7 @@ print(interaction.output_text)</pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Public YouTube URLs work directly in Interactions API inputs.<br>For local videos, upload with client.files.upload(file=&quot;talk.mp4&quot;) and pass video_file.uri.</div>
+                    <div style="font-size: 0.9em; color: #555;">Public YouTube URLs work directly in Interactions API inputs.<br>For local videos, upload with <code>client.files.upload(file=&quot;talk.mp4&quot;)</code> and pass <code>video_file.uri</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">video_url = &quot;https://www.youtube.com/watch?v=9hE5-98ZeCg&quot;</code></pre>
@@ -291,7 +298,7 @@ print(interaction.output_text)</pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Use static processing with start_offset/end_offset to transcribe only the first minute</div>
+                    <div style="font-size: 0.9em; color: #555;">Use <code>static</code> processing with <code>start_offset</code>/<code>end_offset</code> to transcribe only the first minute</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(

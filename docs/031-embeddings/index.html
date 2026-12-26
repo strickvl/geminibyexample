@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -229,12 +236,12 @@
 from google import genai
 from google.genai import types
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 model = &quot;gemini-embedding-2&quot;
 
-# gemini-embedding-2 does not accept task_type in EmbedContentConfig. Instead, encode
-# the retrieval task directly in the prompt prefix. Setting output_dimensionality=768
+# `gemini-embedding-2` does not accept `task_type` in `EmbedContentConfig`. Instead, encode
+# the retrieval task directly in the prompt prefix. Setting `output_dimensionality=768`
 # returns compact, auto-normalized unit vectors.
 documents = [
     &quot;title: Siamese cat | text: Sleek, vocal cats known for striking blue eyes.&quot;,
@@ -242,7 +249,7 @@ documents = [
     &quot;title: Cat nutrition | text: Balanced wet and dry food for healthy felines.&quot;,
 ]
 
-# Wrap each document in its own types.Content so gemini-embedding-2 returns one vector
+# Wrap each document in its own `types.Content` so `gemini-embedding-2` returns one vector
 # per document (passing a flat list of strings aggregates them into a single embedding).
 text_result = client.models.embed_content(
     model=model,
@@ -267,7 +274,7 @@ multimodal_result = client.models.embed_content(
 query_vec = multimodal_result.embeddings[0].values
 print(f&quot;\nMultimodal embedding ({len(query_vec)}d) generated.&quot;)
 
-# Because 768-d vectors from gemini-embedding-2 are auto-normalized, the dot product
+# Because 768-d vectors from `gemini-embedding-2` are auto-normalized, the dot product
 # equals cosine similarity directly.
 print(&quot;\nCosine similarity against text documents:&quot;)
 for doc, emb in zip(documents, text_result.embeddings):
@@ -276,7 +283,7 @@ for doc, emb in zip(documents, text_result.embeddings):
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Generate normalized text and multimodal embeddings in a shared vector space using gemini-embedding-2.
+                Generate normalized text and multimodal embeddings in a shared vector space using <code>gemini-embedding-2</code>.
             </p>
             <div class="row">
                 <div class="docs">
@@ -292,7 +299,7 @@ from google.genai import types</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads GEMINI_API_KEY from the environment automatically).</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads <code>GEMINI_API_KEY</code> from the environment automatically).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()
@@ -302,7 +309,7 @@ model = &quot;gemini-embedding-2&quot;</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">gemini-embedding-2 does not accept task_type in EmbedContentConfig. Instead, encode<br>the retrieval task directly in the prompt prefix. Setting output_dimensionality=768<br>returns compact, auto-normalized unit vectors.</div>
+                    <div style="font-size: 0.9em; color: #555;"><code>gemini-embedding-2</code> does not accept <code>task_type</code> in <code>EmbedContentConfig</code>. Instead, encode<br>the retrieval task directly in the prompt prefix. Setting <code>output_dimensionality=768</code><br>returns compact, auto-normalized unit vectors.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">documents = [
@@ -315,7 +322,7 @@ model = &quot;gemini-embedding-2&quot;</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Wrap each document in its own types.Content so gemini-embedding-2 returns one vector<br>per document (passing a flat list of strings aggregates them into a single embedding).</div>
+                    <div style="font-size: 0.9em; color: #555;">Wrap each document in its own <code>types.Content</code> so <code>gemini-embedding-2</code> returns one vector<br>per document (passing a flat list of strings aggregates them into a single embedding).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">text_result = client.models.embed_content(
@@ -351,7 +358,7 @@ print(f&quot;\nMultimodal embedding ({len(query_vec)}d) generated.&quot;)</code>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Because 768-d vectors from gemini-embedding-2 are auto-normalized, the dot product<br>equals cosine similarity directly.</div>
+                    <div style="font-size: 0.9em; color: #555;">Because 768-d vectors from <code>gemini-embedding-2</code> are auto-normalized, the dot product<br>equals cosine similarity directly.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">print(&quot;\nCosine similarity against text documents:&quot;)
@@ -379,7 +386,7 @@ for doc, emb in zip(documents, text_result.embeddings):
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires GEMINI_API_KEY and a local cat.jpg file)
+                    Run the script (requires <code>GEMINI_API_KEY</code> and a local <code>cat.jpg</code> file)
                 </div>
                 <div class="code">
                     <div class="buttons">

@@ -6,7 +6,7 @@ import base64
 import httpx
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Part 1: PDF analysis with page slicing and explicit content layers.
@@ -40,7 +40,7 @@ pdf_interaction = client.interactions.create(
 )
 print("PDF Analysis:\n", pdf_interaction.output_text)
 
-# Part 2: Native Excel (.xlsx) analysis via the Files API.
+# Part 2: Native Excel (`.xlsx`) analysis via the Files API.
 # Inspect a specific sheet, cell range, and both evaluated values and underlying formulas.
 sheet_file = client.files.upload(file="budget.xlsx")
 

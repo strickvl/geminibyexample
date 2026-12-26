@@ -1,10 +1,10 @@
 # Mid-Conversation Instructions & Dynamic Tools
-# Inject updated developer instructions and add or remove tools mid-conversation with system_input without invalidating the prompt cache.
+# Inject updated developer instructions and add or remove tools mid-conversation with `system_input` without invalidating the prompt cache.
 
 from google import genai
 
-# Mid-conversation system_input steps require the v1beta endpoint.
-# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+# Mid-conversation `system_input` steps require the `v1beta` endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client(http_options={"api_version": "v1beta"})
 MODEL = "gemini-4-neon"
 
@@ -66,9 +66,9 @@ first = client.interactions.create(
 )
 print("Turn 1:", first.output_text)
 
-# Turn 2: Inject a system_input step right before user_input to update policy and swap tools.
-# CRITICAL: Keep the exact same top-level system_instruction and tools list (`original_tools`)
-# so the cached prompt prefix stays valid; apply tool changes via removed_tools and added_tools.
+# Turn 2: Inject a `system_input` step right before `user_input` to update policy and swap tools.
+# CRITICAL: Keep the exact same top-level `system_instruction` and `tools` list (`original_tools`)
+# so the cached prompt prefix stays valid; apply tool changes via `removed_tools` and `added_tools`.
 second = client.interactions.create(
     model=MODEL,
     previous_interaction_id=first.id,
@@ -96,7 +96,7 @@ second = client.interactions.create(
     ],
 )
 
-# Inspect the model's decision: it should call create_escalation_ticket instead of issue_refund.
+# Inspect the model's decision: it should call `create_escalation_ticket` instead of `issue_refund`.
 function_calls = [step for step in (second.steps or []) if step.type == "function_call"]
 if function_calls:
     for call in function_calls:

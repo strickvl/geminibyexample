@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -257,7 +264,7 @@ if __name__ == &quot;__main__&quot;:
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Send multiple requests to the Gemini Interactions API concurrently using asyncio and the SDK&#x27;s native async client.
+                Send multiple requests to the Gemini Interactions API concurrently using <code>asyncio</code> and the SDK&#x27;s native async client.
             </p>
             <div class="row">
                 <div class="docs">
@@ -334,7 +341,7 @@ if __name__ == &quot;__main__&quot;:
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the async script (requires GEMINI_API_KEY in your environment)
+                    Run the async script (requires <code>GEMINI_API_KEY</code> in your environment)
                 </div>
                 <div class="code">
                     <div class="buttons">

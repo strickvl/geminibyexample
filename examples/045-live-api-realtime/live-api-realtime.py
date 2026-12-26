@@ -8,12 +8,12 @@ from datetime import datetime, timedelta, timezone
 
 from google import genai
 
-# Live API sessions and ephemeral token minting require api_version="v1beta".
-# Use "gemini-live-1" for WebSocket voice sessions, or "gemini-live-duplex-1" for full-duplex WebRTC.
+# Live API sessions and ephemeral token minting require `api_version="v1beta"`.
+# Use `gemini-live-1` for WebSocket voice sessions, or `gemini-live-duplex-1` for full-duplex WebRTC.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 # 1. Mint a short-lived ephemeral token on your backend so browser or mobile clients
-# can connect directly to the Live API without exposing your long-lived GEMINI_API_KEY.
+# can connect directly to the Live API without exposing your long-lived `GEMINI_API_KEY`.
 interaction = client.interactions.create(
     model="gemini-live-1",
     store=False,
@@ -42,12 +42,12 @@ async def run_live_session() -> None:
         },
     ) as session:
         # Send text input in real time (to stream microphone audio instead, pass
-        # types.Blob(data=pcm_chunk, mime_type="audio/pcm;rate=16000") to send_realtime_input).
+        # `types.Blob(data=pcm_chunk, mime_type="audio/pcm;rate=16000")` to `send_realtime_input`).
         await session.send_realtime_input(
             text="In two short sentences, explain what makes a solar eclipse total."
         )
 
-        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until turn_complete.
+        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until `turn_complete`.
         pcm_chunks: list[bytes] = []
         transcript_parts: list[str] = []
 

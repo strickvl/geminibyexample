@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,7 +233,7 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# The Decisions API requires the v1beta endpoint.
+# The Decisions API requires the `v1beta` endpoint.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 
 # Evaluate all three question types against one shared input prefix in a single call.
@@ -234,7 +241,7 @@ result = client.decisions.create(
     model=&quot;gemini-decision-2&quot;,
     input=&quot;Audio cuts out on the left earcup. Fix it today or I cancel.&quot;,
     questions={
-        # Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].
+        # Binary (`noul`) decision: returns a calibrated probability in [0.0, 1.0].
         &quot;is_defect&quot;: {
             &quot;type&quot;: &quot;noul&quot;,
             &quot;instructions&quot;: &quot;Determine whether the message reports a hardware or product defect.&quot;,
@@ -243,7 +250,7 @@ result = client.decisions.create(
                 &quot;false_description&quot;: &quot;The message is a billing, shipping, or general inquiry without a defect.&quot;,
             },
         },
-        # Multi-class (choice) decision: picks one label with calibrated class probabilities.
+        # Multi-class (`choice`) decision: picks one label with calibrated class probabilities.
         &quot;department&quot;: {
             &quot;type&quot;: &quot;choice&quot;,
             &quot;instructions&quot;: &quot;Route the support ticket to the single best team.&quot;,
@@ -254,7 +261,7 @@ result = client.decisions.create(
                 &quot;other&quot;: &quot;Anything that does not fit billing, technical, or shipping.&quot;,
             },
         },
-        # Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.
+        # Ordinal rubric (`score`) decision: scores from 0 to N-1 using ordered criteria.
         &quot;churn_risk&quot;: {
             &quot;type&quot;: &quot;score&quot;,
             &quot;instructions&quot;: &quot;Rate the customer&#x27;s immediate cancellation risk.&quot;,
@@ -268,16 +275,16 @@ result = client.decisions.create(
     },
 )
 
-# Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.
+# Read the binary `noul` probability (0.0 = false, 1.0 = true) and confidence score.
 n = result.answers[&quot;is_defect&quot;]
 print(f&quot;is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})&quot;)
 
-# Read the routed choice, confidence, and per-class probability distribution.
+# Read the routed `choice`, confidence, and per-class probability distribution.
 c = result.answers[&quot;department&quot;]
 print(f&quot;department: {c.choice} (confidence={c.confidence:.3f})&quot;)
 print(f&quot;  probabilities: {c.probabilities}&quot;)
 
-# Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are &quot;0&quot;, &quot;1&quot;, ...).
+# Read the expected rubric `score` (`float`), nearest `legend` bucket, and `probabilities` (keys are `&quot;0&quot;`, `&quot;1&quot;`, ...).
 s = result.answers[&quot;churn_risk&quot;]
 nearest_bucket = str(round(s.score))
 print(
@@ -290,7 +297,7 @@ print(f&quot;\nOutput tokens generated: {result.usage.total_output_tokens}&quot;
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the v1beta Decisions API.
+                Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the <code>v1beta</code> Decisions API.
             </p>
             <div class="row">
                 <div class="docs">
@@ -303,7 +310,7 @@ print(f&quot;\nOutput tokens generated: {result.usage.total_output_tokens}&quot;
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">The Decisions API requires the v1beta endpoint.</div>
+                    <div style="font-size: 0.9em; color: #555;">The Decisions API requires the <code>v1beta</code> endpoint.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})</code></pre>
@@ -324,7 +331,7 @@ print(f&quot;\nOutput tokens generated: {result.usage.total_output_tokens}&quot;
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].</div>
+                    <div style="font-size: 0.9em; color: #555;">Binary (<code>noul</code>) decision: returns a calibrated probability in [0.0, 1.0].</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        &quot;is_defect&quot;: {
@@ -340,7 +347,7 @@ print(f&quot;\nOutput tokens generated: {result.usage.total_output_tokens}&quot;
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Multi-class (choice) decision: picks one label with calibrated class probabilities.</div>
+                    <div style="font-size: 0.9em; color: #555;">Multi-class (<code>choice</code>) decision: picks one label with calibrated class probabilities.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        &quot;department&quot;: {
@@ -358,7 +365,7 @@ print(f&quot;\nOutput tokens generated: {result.usage.total_output_tokens}&quot;
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.</div>
+                    <div style="font-size: 0.9em; color: #555;">Ordinal rubric (<code>score</code>) decision: scores from 0 to N-1 using ordered criteria.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        &quot;churn_risk&quot;: {
@@ -378,7 +385,7 @@ print(f&quot;\nOutput tokens generated: {result.usage.total_output_tokens}&quot;
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.</div>
+                    <div style="font-size: 0.9em; color: #555;">Read the binary <code>noul</code> probability (0.0 = false, 1.0 = true) and confidence score.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">n = result.answers[&quot;is_defect&quot;]
@@ -388,7 +395,7 @@ print(f&quot;is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})&quot;)</cod
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Read the routed choice, confidence, and per-class probability distribution.</div>
+                    <div style="font-size: 0.9em; color: #555;">Read the routed <code>choice</code>, confidence, and per-class probability distribution.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">c = result.answers[&quot;department&quot;]
@@ -399,7 +406,7 @@ print(f&quot;  probabilities: {c.probabilities}&quot;)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are &quot;0&quot;, &quot;1&quot;, ...).</div>
+                    <div style="font-size: 0.9em; color: #555;">Read the expected rubric <code>score</code> (<code>float</code>), nearest <code>legend</code> bucket, and <code>probabilities</code> (keys are <code>&quot;0&quot;</code>, <code>&quot;1&quot;</code>, ...).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">s = result.answers[&quot;churn_risk&quot;]

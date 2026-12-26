@@ -1,7 +1,7 @@
 # Bounding boxes
 # Detect objects in an image with structured JSON output and convert normalized coordinates to pixel coordinates.
 
-# Import standard library utilities, httpx, Pillow, Pydantic, and the Google GenAI SDK.
+# Import standard library utilities, `httpx`, `Pillow`, Pydantic, and the Google GenAI SDK.
 import base64
 from io import BytesIO
 
@@ -11,7 +11,7 @@ from PIL import Image
 from pydantic import BaseModel
 
 
-# Define Pydantic models for each [ymin, xmin, ymax, xmax] bounding box and the full list.
+# Define Pydantic models for each `[ymin, xmin, ymax, xmax]` bounding box and the full list.
 class BoundingBox(BaseModel):
     box_2d: list[int]
     label: str
@@ -21,7 +21,7 @@ class BoundingBoxes(BaseModel):
     objects: list[BoundingBox]
 
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Download a sample cat image, base64-encode it, and read its actual pixel dimensions.

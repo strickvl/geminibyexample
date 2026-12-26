@@ -3,10 +3,10 @@
 
 from google import genai
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 
-# Gemini 4 uses implicit context caching automatically — explicit client.caches.create()
+# Gemini 4 uses implicit context caching automatically — explicit `client.caches.create()`
 # is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens
 # is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours
 # of encrypted SSD durability.
@@ -29,7 +29,7 @@ questions = [
 
 try:
     for index, question in enumerate(questions, start=1):
-        # Uses gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
+        # Uses `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
         interaction = client.interactions.create(
             model="gemini-4-neon",
             system_instruction=system_instruction,
@@ -43,7 +43,7 @@ try:
             ],
         )
 
-        # Compare total_cached_tokens across requests to observe the implicit cache hit.
+        # Compare `total_cached_tokens` across requests to observe the implicit cache hit.
         usage = interaction.usage
         cached = usage.total_cached_tokens if usage else 0
         total_in = usage.total_input_tokens if usage else 0

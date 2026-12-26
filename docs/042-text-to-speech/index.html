@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -230,12 +237,12 @@ from pathlib import Path
 
 from google import genai
 
-# Native TTS on the Interactions API requires api_version=&quot;v1beta&quot;.
-# Use &quot;gemini-3.8-flash-tts&quot; for expressive speech, or &quot;gemini-3.8-flash-lite-tts&quot; for high-volume workloads.
+# Native TTS on the Interactions API requires `api_version=&quot;v1beta&quot;`.
+# Use `gemini-3.8-flash-tts` for expressive speech, or `gemini-3.8-flash-lite-tts` for high-volume workloads.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 
-# 1. Single-speaker TTS: pass speech_config as a list with a single voice dict.
-# Style directions live in speech_metadata annotations, and inline tags like &lt;short pause&gt; control pacing.
+# 1. Single-speaker TTS: pass `speech_config` as a list with a single voice dict.
+# Style directions live in `speech_metadata` annotations, and inline tags like `&lt;short pause&gt;` control pacing.
 single = client.interactions.create(
     model=&quot;gemini-3.8-flash-tts&quot;,
     input=[
@@ -259,14 +266,14 @@ single = client.interactions.create(
     generation_config={&quot;speech_config&quot;: [{&quot;voice&quot;: &quot;Kore&quot;}]},
 )
 
-# Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no wave module is needed.
+# Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no `wave` module is needed.
 # (Streaming TTS returns headerless PCM chunks instead.)
 single_bytes = base64.b64decode(single.output_audio.data)
 Path(&quot;single.wav&quot;).write_bytes(single_bytes)
 print(f&quot;Saved single.wav ({len(single_bytes):,} bytes)&quot;)
 
-# 2. Multi-speaker dialogue: pass speech_config as a dict with a &quot;speakers&quot; list
-# mapping each speaker name in speech_metadata to a distinct voice.
+# 2. Multi-speaker dialogue: pass `speech_config` as a dict with a `speakers` list
+# mapping each speaker name in `speech_metadata` to a distinct voice.
 multi = client.interactions.create(
     model=&quot;gemini-3.8-flash-tts&quot;,
     input=[
@@ -332,7 +339,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Native TTS on the Interactions API requires api_version=&quot;v1beta&quot;.<br>Use &quot;gemini-3.8-flash-tts&quot; for expressive speech, or &quot;gemini-3.8-flash-lite-tts&quot; for high-volume workloads.</div>
+                    <div style="font-size: 0.9em; color: #555;">Native TTS on the Interactions API requires <code>api_version=&quot;v1beta&quot;</code>.<br>Use <code>gemini-3.8-flash-tts</code> for expressive speech, or <code>gemini-3.8-flash-lite-tts</code> for high-volume workloads.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})</code></pre>
@@ -341,7 +348,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">1. Single-speaker TTS: pass speech_config as a list with a single voice dict.<br>Style directions live in speech_metadata annotations, and inline tags like &lt;short pause&gt; control pacing.</div>
+                    <div style="font-size: 0.9em; color: #555;">1. Single-speaker TTS: pass <code>speech_config</code> as a list with a single voice dict.<br>Style directions live in <code>speech_metadata</code> annotations, and inline tags like <code>&lt;short pause&gt;</code> control pacing.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">single = client.interactions.create(
@@ -371,7 +378,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no wave module is needed.<br>(Streaming TTS returns headerless PCM chunks instead.)</div>
+                    <div style="font-size: 0.9em; color: #555;">Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no <code>wave</code> module is needed.<br>(Streaming TTS returns headerless PCM chunks instead.)</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">single_bytes = base64.b64decode(single.output_audio.data)
@@ -382,7 +389,7 @@ print(f&quot;Saved single.wav ({len(single_bytes):,} bytes)&quot;)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">2. Multi-speaker dialogue: pass speech_config as a dict with a &quot;speakers&quot; list<br>mapping each speaker name in speech_metadata to a distinct voice.</div>
+                    <div style="font-size: 0.9em; color: #555;">2. Multi-speaker dialogue: pass <code>speech_config</code> as a dict with a <code>speakers</code> list<br>mapping each speaker name in <code>speech_metadata</code> to a distinct voice.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">multi = client.interactions.create(

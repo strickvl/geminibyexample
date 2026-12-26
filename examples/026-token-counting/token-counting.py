@@ -6,12 +6,12 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 model = "gemini-helium"
 
-# Token counting uses client.models.count_tokens (there is no
-# client.interactions.count_tokens method).
+# Token counting uses `client.models.count_tokens` (there is no
+# `client.interactions.count_tokens` method).
 prompt = "Explain why cats purr in three concise bullet points."
 text_count = client.models.count_tokens(model=model, contents=prompt)
 print(f"Text prompt tokens: {text_count.total_tokens}")
@@ -27,7 +27,7 @@ multimodal_count = client.models.count_tokens(
 )
 print(f"Multimodal prompt tokens (text + image): {multimodal_count.total_tokens}")
 
-# Run the interaction and inspect the actual billed token counts in interaction.usage.
+# Run the interaction and inspect the actual billed token counts in `interaction.usage`.
 interaction = client.interactions.create(model=model, input=prompt)
 print(f"\nResponse:\n{interaction.output_text}")
 

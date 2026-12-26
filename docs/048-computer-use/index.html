@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -234,12 +241,12 @@ VIEWPORT_WIDTH = 1440
 VIEWPORT_HEIGHT = 900
 MAX_TURNS = 5
 
-# Computer Use works on the default v1 Interactions endpoint.
-# gemini-4-neon requires a paid tier; swap in &quot;gemini-helium&quot; on the free tier.
+# Computer Use works on the default `v1` Interactions endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client()
 MODEL = &quot;gemini-4-neon&quot;
 
-# Declare the built-in browser computer_use tool with prompt injection detection enabled,
+# Declare the built-in browser `computer_use` tool with prompt injection detection enabled,
 # excluding low-level pointer/key-hold actions this demo does not wire up.
 tools = [
     {
@@ -339,7 +346,7 @@ with sync_playwright() as p:
     )
 
     for turn in range(1, MAX_TURNS + 1):
-        # Computer Use actions arrive as standard function_call steps.
+        # Computer Use actions arrive as standard `function_call` steps.
         function_calls = [
             step for step in (interaction.steps or []) if step.type == &quot;function_call&quot;
         ]
@@ -378,7 +385,7 @@ with sync_playwright() as p:
             else:
                 page.wait_for_timeout(500)
 
-            # Return the updated URL and fresh screenshot as a function_result.
+            # Return the updated URL and fresh screenshot as a `function_result`.
             tool_results.append(
                 {
                     &quot;type&quot;: &quot;function_result&quot;,
@@ -395,7 +402,7 @@ with sync_playwright() as p:
                 }
             )
 
-        # Pass previous_interaction_id and re-pass tools on every follow-up turn.
+        # Pass `previous_interaction_id` and re-pass `tools` on every follow-up turn.
         interaction = client.interactions.create(
             model=MODEL,
             previous_interaction_id=interaction.id,
@@ -409,7 +416,7 @@ with sync_playwright() as p:
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Drive a real Chromium browser with Playwright by pairing screenshots with the built-in computer_use tool and a bounded action loop.
+                Drive a real Chromium browser with Playwright by pairing screenshots with the built-in <code>computer_use</code> tool and a bounded action loop.
             </p>
             <div class="row">
                 <div class="docs">
@@ -430,7 +437,7 @@ MAX_TURNS = 5</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Computer Use works on the default v1 Interactions endpoint.<br>gemini-4-neon requires a paid tier; swap in &quot;gemini-helium&quot; on the free tier.</div>
+                    <div style="font-size: 0.9em; color: #555;">Computer Use works on the default <code>v1</code> Interactions endpoint.<br><code>gemini-4-neon</code> requires a paid tier; swap in <code>gemini-helium</code> on the free tier.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()
@@ -440,7 +447,7 @@ MODEL = &quot;gemini-4-neon&quot;</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Declare the built-in browser computer_use tool with prompt injection detection enabled,<br>excluding low-level pointer/key-hold actions this demo does not wire up.</div>
+                    <div style="font-size: 0.9em; color: #555;">Declare the built-in browser <code>computer_use</code> tool with prompt injection detection enabled,<br>excluding low-level pointer/key-hold actions this demo does not wire up.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">tools = [
@@ -557,7 +564,7 @@ def capture_screenshot_b64(page: Page) -&gt; str:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Computer Use actions arrive as standard function_call steps.</div>
+                    <div style="font-size: 0.9em; color: #555;">Computer Use actions arrive as standard <code>function_call</code> steps.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        function_calls = [
@@ -608,7 +615,7 @@ def capture_screenshot_b64(page: Page) -&gt; str:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Return the updated URL and fresh screenshot as a function_result.</div>
+                    <div style="font-size: 0.9em; color: #555;">Return the updated URL and fresh screenshot as a <code>function_result</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">            tool_results.append(
@@ -631,7 +638,7 @@ def capture_screenshot_b64(page: Page) -&gt; str:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Pass previous_interaction_id and re-pass tools on every follow-up turn.</div>
+                    <div style="font-size: 0.9em; color: #555;">Pass <code>previous_interaction_id</code> and re-pass <code>tools</code> on every follow-up turn.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        interaction = client.interactions.create(

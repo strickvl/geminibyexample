@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -230,13 +237,13 @@ from pathlib import Path
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Turn 1: generate a 10-second 720p video with synchronized native audio.
-# gemini-omni-1.2-flash replaces Veo on the Gemini Developer API and generates up to 15s clips.
-# For &gt;720p (1080p or 4k) videos larger than 4 MB, pass &quot;delivery&quot;: &quot;uri&quot; in response_format
-# and download the file via client.files.download.
+# `gemini-omni-1.2-flash` replaces Veo on the Gemini Developer API and generates up to 15s clips.
+# For &gt;720p (1080p or 4k) videos larger than 4 MB, pass `&quot;delivery&quot;: &quot;uri&quot;` in `response_format`
+# and download the file via `client.files.download`.
 res1 = client.interactions.create(
     model=&quot;gemini-omni-1.2-flash&quot;,
     input=(
@@ -256,7 +263,7 @@ clip1_bytes = base64.b64decode(res1.output_video.data)
 Path(&quot;violin.mp4&quot;).write_bytes(clip1_bytes)
 print(f&quot;Saved violin.mp4 ({len(clip1_bytes):,} bytes)&quot;)
 
-# Turn 2: edit the generated video conversationally by passing previous_interaction_id.
+# Turn 2: edit the generated video conversationally by passing `previous_interaction_id`.
 res2 = client.interactions.create(
     model=&quot;gemini-omni-1.2-flash&quot;,
     previous_interaction_id=res1.id,
@@ -289,7 +296,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the default v1 client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the default <code>v1</code> client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -298,7 +305,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 1: generate a 10-second 720p video with synchronized native audio.<br>gemini-omni-1.2-flash replaces Veo on the Gemini Developer API and generates up to 15s clips.<br>For &gt;720p (1080p or 4k) videos larger than 4 MB, pass &quot;delivery&quot;: &quot;uri&quot; in response_format<br>and download the file via client.files.download.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 1: generate a 10-second 720p video with synchronized native audio.<br><code>gemini-omni-1.2-flash</code> replaces Veo on the Gemini Developer API and generates up to 15s clips.<br>For &gt;720p (1080p or 4k) videos larger than 4 MB, pass <code>&quot;delivery&quot;: &quot;uri&quot;</code> in <code>response_format</code><br>and download the file via <code>client.files.download</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">res1 = client.interactions.create(
@@ -330,7 +337,7 @@ print(f&quot;Saved violin.mp4 ({len(clip1_bytes):,} bytes)&quot;)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 2: edit the generated video conversationally by passing previous_interaction_id.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 2: edit the generated video conversationally by passing <code>previous_interaction_id</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">res2 = client.interactions.create(

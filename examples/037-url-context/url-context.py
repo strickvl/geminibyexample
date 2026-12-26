@@ -3,12 +3,12 @@
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Enable the built-in url_context tool so Gemini can retrieve pages referenced in the prompt.
+# Enable the built-in `url_context` tool so Gemini can retrieve pages referenced in the prompt.
 # Limits: up to 20 public URLs per request (34 MB max per URL).
-# You can combine {"type": "url_context"} with {"type": "google_search"} in the same tools list.
+# You can combine `{"type": "url_context"}` with `{"type": "google_search"}` in the same `tools` list.
 interaction = client.interactions.create(
     model="gemini-helium",
     input=(
@@ -27,7 +27,7 @@ for step in interaction.steps or []:
         print("Requested URLs:", step.arguments.urls)
     elif step.type == "url_context_result":
         print("\nRetrieval results:")
-        # Status is one of: 'success', 'error', 'paywall', or 'unsafe'.
+        # Status is one of: `success`, `error`, `paywall`, or `unsafe`.
         for result in step.result or []:
             print(f"- {result.url} -> {result.status}")
     elif step.type == "model_output":

@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -224,7 +231,7 @@
                         </svg>
                         Copy All Python
                     </button>
-                    <pre id="all-python-code" style="display: none;"># Import standard library utilities, httpx, Pillow, Pydantic, and the Google GenAI SDK.
+                    <pre id="all-python-code" style="display: none;"># Import standard library utilities, `httpx`, `Pillow`, Pydantic, and the Google GenAI SDK.
 import base64
 from io import BytesIO
 
@@ -234,7 +241,7 @@ from PIL import Image
 from pydantic import BaseModel
 
 
-# Define Pydantic models for each [ymin, xmin, ymax, xmax] bounding box and the full list.
+# Define Pydantic models for each `[ymin, xmin, ymax, xmax]` bounding box and the full list.
 class BoundingBox(BaseModel):
     box_2d: list[int]
     label: str
@@ -244,7 +251,7 @@ class BoundingBoxes(BaseModel):
     objects: list[BoundingBox]
 
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Download a sample cat image, base64-encode it, and read its actual pixel dimensions.
@@ -299,7 +306,7 @@ for item in detections.objects:
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Import standard library utilities, httpx, Pillow, Pydantic, and the Google GenAI SDK.</div>
+                    <div style="font-size: 0.9em; color: #555;">Import standard library utilities, <code>httpx</code>, <code>Pillow</code>, Pydantic, and the Google GenAI SDK.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">import base64
@@ -314,7 +321,7 @@ from pydantic import BaseModel</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Define Pydantic models for each [ymin, xmin, ymax, xmax] bounding box and the full list.</div>
+                    <div style="font-size: 0.9em; color: #555;">Define Pydantic models for each <code>[ymin, xmin, ymax, xmax]</code> bounding box and the full list.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">class BoundingBox(BaseModel):
@@ -329,7 +336,7 @@ class BoundingBoxes(BaseModel):
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -403,7 +410,7 @@ for item in detections.objects:
             <h2>Running the Example</h2>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Install the Google GenAI SDK, httpx, Pillow, and Pydantic
+                    Install the Google GenAI SDK, <code>httpx</code>, <code>Pillow</code>, and Pydantic
                 </div>
                 <div class="code">
                     <div class="buttons">

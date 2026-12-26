@@ -1,4 +1,4 @@
-# Install the Google GenAI SDK, httpx, and Pydantic
+# Install the Google GenAI SDK, `httpx`, and Pydantic
 $ uv pip install google-genai httpx pydantic
 
 # Run the script

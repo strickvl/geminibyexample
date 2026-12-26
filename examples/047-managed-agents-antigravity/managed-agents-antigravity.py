@@ -3,7 +3,7 @@
 
 from google import genai
 
-# Managed agents and remote sandboxes require the v1beta endpoint.
+# Managed agents and remote sandboxes require the `v1beta` endpoint.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 AGENT = "antigravity-preview-09-2026"
@@ -16,7 +16,7 @@ AGENT_CONFIG = {
 env_id: str | None = None
 
 try:
-    # Turn 1: Passing environment="remote" provisions a fresh Ubuntu Linux sandbox
+    # Turn 1: Passing `environment="remote"` provisions a fresh Ubuntu Linux sandbox
     # with Python and Node pre-installed for the agent to execute code.
     interaction = client.interactions.create(
         agent=AGENT,
@@ -33,7 +33,7 @@ try:
     print(f"Environment ID: {env_id}")
     print(f"\nTurn 1 output:\n{interaction.output_text}")
 
-    # Turn 2: Continue in the same sandbox by passing both previous_interaction_id
+    # Turn 2: Continue in the same sandbox by passing both `previous_interaction_id`
     # and the existing environment ID so files and state stay intact.
     followup = client.interactions.create(
         agent=AGENT,

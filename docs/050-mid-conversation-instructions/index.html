@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,8 +233,8 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Mid-conversation system_input steps require the v1beta endpoint.
-# gemini-4-neon requires a paid tier; swap in &quot;gemini-helium&quot; on the free tier.
+# Mid-conversation `system_input` steps require the `v1beta` endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 MODEL = &quot;gemini-4-neon&quot;
 
@@ -289,9 +296,9 @@ first = client.interactions.create(
 )
 print(&quot;Turn 1:&quot;, first.output_text)
 
-# Turn 2: Inject a system_input step right before user_input to update policy and swap tools.
-# CRITICAL: Keep the exact same top-level system_instruction and tools list (`original_tools`)
-# so the cached prompt prefix stays valid; apply tool changes via removed_tools and added_tools.
+# Turn 2: Inject a `system_input` step right before `user_input` to update policy and swap tools.
+# CRITICAL: Keep the exact same top-level `system_instruction` and `tools` list (`original_tools`)
+# so the cached prompt prefix stays valid; apply tool changes via `removed_tools` and `added_tools`.
 second = client.interactions.create(
     model=MODEL,
     previous_interaction_id=first.id,
@@ -319,7 +326,7 @@ second = client.interactions.create(
     ],
 )
 
-# Inspect the model&#x27;s decision: it should call create_escalation_ticket instead of issue_refund.
+# Inspect the model&#x27;s decision: it should call `create_escalation_ticket` instead of `issue_refund`.
 function_calls = [step for step in (second.steps or []) if step.type == &quot;function_call&quot;]
 if function_calls:
     for call in function_calls:
@@ -329,7 +336,7 @@ else:
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Inject updated developer instructions and add or remove tools mid-conversation with system_input without invalidating the prompt cache.
+                Inject updated developer instructions and add or remove tools mid-conversation with <code>system_input</code> without invalidating the prompt cache.
             </p>
             <div class="row">
                 <div class="docs">
@@ -342,7 +349,7 @@ else:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Mid-conversation system_input steps require the v1beta endpoint.<br>gemini-4-neon requires a paid tier; swap in &quot;gemini-helium&quot; on the free tier.</div>
+                    <div style="font-size: 0.9em; color: #555;">Mid-conversation <code>system_input</code> steps require the <code>v1beta</code> endpoint.<br><code>gemini-4-neon</code> requires a paid tier; swap in <code>gemini-helium</code> on the free tier.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
@@ -428,7 +435,7 @@ print(&quot;Turn 1:&quot;, first.output_text)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 2: Inject a system_input step right before user_input to update policy and swap tools.<br>CRITICAL: Keep the exact same top-level system_instruction and tools list (`original_tools`)<br>so the cached prompt prefix stays valid; apply tool changes via removed_tools and added_tools.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 2: Inject a <code>system_input</code> step right before <code>user_input</code> to update policy and swap tools.<br>CRITICAL: Keep the exact same top-level <code>system_instruction</code> and <code>tools</code> list (<code>original_tools</code>)<br>so the cached prompt prefix stays valid; apply tool changes via <code>removed_tools</code> and <code>added_tools</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">second = client.interactions.create(
@@ -462,7 +469,7 @@ print(&quot;Turn 1:&quot;, first.output_text)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Inspect the model&#x27;s decision: it should call create_escalation_ticket instead of issue_refund.</div>
+                    <div style="font-size: 0.9em; color: #555;">Inspect the model&#x27;s decision: it should call <code>create_escalation_ticket</code> instead of <code>issue_refund</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">function_calls = [step for step in (second.steps or []) if step.type == &quot;function_call&quot;]

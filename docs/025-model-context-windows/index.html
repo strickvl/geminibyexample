@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,7 +233,7 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 
 # Inspect live token limits for current Gemini models rather than hardcoding them,
@@ -244,7 +251,7 @@ for model_name in models:
     print(f&quot;  Input token limit:  {model_info.input_token_limit:,}&quot;)
     print(f&quot;  Output token limit: {model_info.output_token_limit:,}&quot;)
 
-# You can also discover every model available to your API key with client.models.list().
+# You can also discover every model available to your API key with `client.models.list()`.
 available_models = [model.name for model in client.models.list()]
 print(f&quot;\nAvailable models ({len(available_models)} total), first 3:&quot;)
 for name in available_models[:3]:
@@ -265,7 +272,7 @@ for name in available_models[:3]:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads GEMINI_API_KEY from the environment automatically).</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads <code>GEMINI_API_KEY</code> from the environment automatically).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -294,7 +301,7 @@ for model_name in models:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">You can also discover every model available to your API key with client.models.list().</div>
+                    <div style="font-size: 0.9em; color: #555;">You can also discover every model available to your API key with <code>client.models.list()</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">available_models = [model.name for model in client.models.list()]
@@ -322,7 +329,7 @@ for name in available_models[:3]:
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires GEMINI_API_KEY in your environment)
+                    Run the script (requires <code>GEMINI_API_KEY</code> in your environment)
                 </div>
                 <div class="code">
                     <div class="buttons">

@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,7 +233,7 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Pass the YouTube URL directly as a video content block
@@ -255,7 +262,7 @@ print(interaction.output_text)</pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your <code>GEMINI_API_KEY</code> environment variable</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>

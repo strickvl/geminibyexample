@@ -4,11 +4,11 @@
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Enable high thinking effort and automatic thought summaries on gemini-4-neon
-# (paid tier; swap to "gemini-helium" if using a free-tier API key).
+# Enable high thinking effort and automatic thought summaries on `gemini-4-neon`
+# (paid tier; swap to `gemini-helium` if using a free-tier API key).
 interaction = client.interactions.create(
     model="gemini-4-neon",
     input="If the universe is expanding, what is it expanding into? Answer concisely.",

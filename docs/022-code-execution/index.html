@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -237,8 +244,8 @@ from rich.syntax import Syntax
 console = Console()
 client = genai.Client()
 
-# Part 1: Sandboxed code execution for exact computation on gemini-4-neon
-# (paid tier; swap to &quot;gemini-helium&quot; on the free tier).
+# Part 1: Sandboxed code execution for exact computation on `gemini-4-neon`
+# (paid tier; swap to `gemini-helium` on the free tier).
 # Gemini writes Python, runs it in its sandbox, and incorporates the output.
 interaction = client.interactions.create(
     model=&quot;gemini-4-neon&quot;,
@@ -283,7 +290,7 @@ for step in interaction.steps or []:
                 out_path.write_bytes(base64.b64decode(block.data))
                 console.print(f&quot;[green]Saved generated image to {out_path}[/green]&quot;)
 
-# Part 2: Agentic Vision — combine an image input with code_execution.
+# Part 2: Agentic Vision — combine an image input with `code_execution`.
 # Gemini writes Python to crop, zoom, and inspect fine details before answering.
 image_file = client.files.upload(file=&quot;circuit_board.jpg&quot;)
 
@@ -332,7 +339,7 @@ client = genai.Client()</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Part 1: Sandboxed code execution for exact computation on gemini-4-neon<br>(paid tier; swap to &quot;gemini-helium&quot; on the free tier).<br>Gemini writes Python, runs it in its sandbox, and incorporates the output.</div>
+                    <div style="font-size: 0.9em; color: #555;">Part 1: Sandboxed code execution for exact computation on <code>gemini-4-neon</code><br>(paid tier; swap to <code>gemini-helium</code> on the free tier).<br>Gemini writes Python, runs it in its sandbox, and incorporates the output.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -388,7 +395,7 @@ for step in interaction.steps or []:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Part 2: Agentic Vision — combine an image input with code_execution.<br>Gemini writes Python to crop, zoom, and inspect fine details before answering.</div>
+                    <div style="font-size: 0.9em; color: #555;">Part 2: Agentic Vision — combine an image input with <code>code_execution</code>.<br>Gemini writes Python to crop, zoom, and inspect fine details before answering.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">image_file = client.files.upload(file=&quot;circuit_board.jpg&quot;)
@@ -426,7 +433,7 @@ console.print(Panel(Markdown(vision_interaction.output_text or &quot;&quot;), ti
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires a local circuit_board.jpg for Part 2)
+                    Run the script (requires a local <code>circuit_board.jpg</code> for Part 2)
                 </div>
                 <div class="code">
                     <div class="buttons">

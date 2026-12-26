@@ -1,5 +1,5 @@
 # Model Context Protocol (MCP)
-# Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native ClientSession support.
+# Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native `ClientSession` support.
 
 import asyncio
 
@@ -8,7 +8,7 @@ from google.genai import types
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Part 1: Remote MCP server in the Interactions API.
@@ -26,8 +26,8 @@ remote_interaction = client.interactions.create(
 )
 print("Remote MCP:\n", remote_interaction.output_text)
 
-# Part 2: Local stdio MCP server with native ClientSession support.
-# No manual JSON Schema conversion is needed—pass the MCP session directly in tools=[session].
+# Part 2: Local stdio MCP server with native `ClientSession` support.
+# No manual JSON Schema conversion is needed—pass the MCP session directly in `tools=[session]`.
 server_params = StdioServerParameters(
     command="npx",
     args=["-y", "@philschmid/weather-mcp"],

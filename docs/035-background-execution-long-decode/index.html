@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -228,15 +235,15 @@
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # The default output cap is 64K (65,536) tokens.
-# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).
-# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately
+# Setting `max_output_tokens` above 64K triggers multi-hop Long Decode (up to the 1M unified context window).
+# Foreground calls use `automatic_continuation=True` by default in the SDK; `background=True` returns immediately
 # so you can poll without holding an open HTTP connection.
-# Uses gemini-4-neon (paid tier; use &quot;gemini-4-carbon&quot; for the hardest math/science
-# proofs, or &quot;gemini-helium&quot; on the free tier).
+# Uses `gemini-4-neon` (paid tier; use `gemini-4-carbon` for the hardest math/science
+# proofs, or `gemini-helium` on the free tier).
 interaction = client.interactions.create(
     model=&quot;gemini-4-neon&quot;,
     input=(
@@ -263,7 +270,7 @@ while interaction.status in (&quot;in_progress&quot;, &quot;queued&quot;):
     interaction = client.interactions.get(id=interaction.id)
     print(f&quot;Status: {interaction.status}&quot;)
 
-# Each Long Decode hop appends its own model_output step, so join text across all of them.
+# Each Long Decode hop appends its own `model_output` step, so join text across all of them.
 if interaction.status == &quot;completed&quot;:
     text_blocks = [
         block.text
@@ -276,12 +283,12 @@ if interaction.status == &quot;completed&quot;:
     print(f&quot;\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.&quot;)
     print(full_document[:400] + &quot;...&quot;)
 elif interaction.status == &quot;failed&quot;:
-    # Failed interactions report structured details in the .errors list.
+    # Failed interactions report structured details in the `.errors` list.
     print(&quot;Interaction failed:&quot;, interaction.errors)</pre>
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Run long-output generation asynchronously with background=True and poll until multi-hop Long Decode completes.
+                Run long-output generation asynchronously with <code>background=True</code> and poll until multi-hop Long Decode completes.
             </p>
             <div class="row">
                 <div class="docs">
@@ -296,7 +303,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -305,7 +312,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">The default output cap is 64K (65,536) tokens.<br>Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).<br>Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately<br>so you can poll without holding an open HTTP connection.<br>Uses gemini-4-neon (paid tier; use &quot;gemini-4-carbon&quot; for the hardest math/science<br>proofs, or &quot;gemini-helium&quot; on the free tier).</div>
+                    <div style="font-size: 0.9em; color: #555;">The default output cap is 64K (65,536) tokens.<br>Setting <code>max_output_tokens</code> above 64K triggers multi-hop Long Decode (up to the 1M unified context window).<br>Foreground calls use <code>automatic_continuation=True</code> by default in the SDK; <code>background=True</code> returns immediately<br>so you can poll without holding an open HTTP connection.<br>Uses <code>gemini-4-neon</code> (paid tier; use <code>gemini-4-carbon</code> for the hardest math/science<br>proofs, or <code>gemini-helium</code> on the free tier).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -344,7 +351,7 @@ while interaction.status in (&quot;in_progress&quot;, &quot;queued&quot;):
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Each Long Decode hop appends its own model_output step, so join text across all of them.</div>
+                    <div style="font-size: 0.9em; color: #555;">Each Long Decode hop appends its own <code>model_output</code> step, so join text across all of them.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">if interaction.status == &quot;completed&quot;:
@@ -364,7 +371,7 @@ elif interaction.status == &quot;failed&quot;:</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Failed interactions report structured details in the .errors list.</div>
+                    <div style="font-size: 0.9em; color: #555;">Failed interactions report structured details in the <code>.errors</code> list.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    print(&quot;Interaction failed:&quot;, interaction.errors)</code></pre>

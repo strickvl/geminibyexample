@@ -148,3 +148,14 @@ def test_html_escaping_and_clean_llms_txt(tmp_path: Path) -> None:
 
     llms_txt = (tmp_path / "docs" / "llms.txt").read_text(encoding="utf-8")
     assert ".." not in llms_txt
+
+
+def test_inline_backticks_render_as_escaped_code_tags() -> None:
+    rendered = build_static_site.format_inline_text(
+        "Use `genai.Client()` with `GEMINI_API_KEY` and `<tag>`.\nNext line `v1beta`."
+    )
+    assert "<code>genai.Client()</code>" in rendered
+    assert "<code>GEMINI_API_KEY</code>" in rendered
+    assert "<code>&lt;tag&gt;</code>" in rendered
+    assert "<br>Next line <code>v1beta</code>." in rendered
+    assert "<tag>" not in rendered

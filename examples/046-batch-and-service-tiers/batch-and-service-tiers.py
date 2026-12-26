@@ -5,10 +5,10 @@ import time
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# 1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).
+# 1. Batch API (50% discount, asynchronous 24-hour SLA via `client.batches`).
 inline_requests = [
     {"contents": [{"parts": [{"text": "Tell me a one-sentence joke about Python."}], "role": "user"}]},
     {"contents": [{"parts": [{"text": "Why is the sky blue in one sentence?"}], "role": "user"}]},
@@ -50,7 +50,7 @@ flex_res = flex_client.interactions.create(
 print(f"\nFlex tier used: {flex_res.service_tier}")
 print(f"Flex output: {flex_res.output_text}")
 
-# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to "standard").
+# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to `standard`).
 prio_res = client.interactions.create(
     model="gemini-helium",
     input="Give one practical tip for cutting p99 API tail latency.",

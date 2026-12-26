@@ -99,6 +99,13 @@ def find_prev_example(
     return None
 
 
+def format_inline_text(text: str, *, multiline: bool = True) -> str:
+    """Escape HTML and render inline `backtick` spans as <code> elements."""
+    escaped = escape(text)
+    formatted = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", escaped)
+    return formatted.replace("\n", "<br>") if multiline else formatted
+
+
 def format_doc_link_label(url: str) -> str:
     """Turn a documentation URL into a human-readable link label."""
     parsed = urlparse(url)
@@ -247,6 +254,13 @@ def generate_html_head(
             padding: 0;
             margin: 0;
             border: none;
+        }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
         }
         hr {
             border: none;
@@ -493,7 +507,7 @@ def generate_index_html(
                 description = section.get("description", "")
                 if description:
                     f.write(
-                        f"""                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">{escape(description)}</p>\n"""
+                        f"""                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">{format_inline_text(description, multiline=False)}</p>\n"""
                     )
 
                 for example in section_examples:
@@ -659,7 +673,7 @@ def generate_example_html(
 """)
 
         if example.get("description"):
-            desc_html = escape(example["description"]).replace("\n", "<br>")
+            desc_html = format_inline_text(example["description"])
             f.write(
                 f"""            <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
                 {desc_html}
@@ -673,9 +687,7 @@ def generate_example_html(
                 f.write("            <hr>\n")
             f.write('            <div class="row">\n')
             annotation_html = (
-                escape(row["annotation"]).replace("\n", "<br>")
-                if row["annotation"]
-                else ""
+                format_inline_text(row["annotation"]) if row["annotation"] else ""
             )
             f.write(
                 f"""                <div class="docs">
@@ -704,7 +716,7 @@ def generate_example_html(
 
                 f.write('            <div class="row">\n')
                 exp_html = (
-                    escape(explanation).replace("\n", "<br>") if explanation else ""
+                    format_inline_text(explanation) if explanation else ""
                 )
                 f.write(
                     f"""                <div class="docs" style="font-size: 0.9em; color: #555;">

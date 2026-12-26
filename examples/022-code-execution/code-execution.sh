@@ -1,7 +1,7 @@
 # Install the Google GenAI SDK and Rich for terminal formatting
 $ uv pip install google-genai rich
 
-# Run the script (requires a local circuit_board.jpg for Part 2)
+# Run the script (requires a local `circuit_board.jpg` for Part 2)
 $ uv run code-execution.py
 ╭────────────────────────────── Code ──────────────────────────────╮
 │  1 def is_prime(n: int) -> bool:                                 │

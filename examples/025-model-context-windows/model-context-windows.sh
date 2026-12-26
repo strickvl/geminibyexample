@@ -1,7 +1,7 @@
 # Install the Google Gen AI SDK
 $ uv pip install google-genai
 
-# Run the script (requires GEMINI_API_KEY in your environment)
+# Run the script (requires `GEMINI_API_KEY` in your environment)
 $ uv run model-context-windows.py
 gemini-4-neon:
   Input token limit:  1,048,576

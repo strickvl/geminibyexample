@@ -1,5 +1,5 @@
 # Computer Use Agent
-# Drive a real Chromium browser with Playwright by pairing screenshots with the built-in computer_use tool and a bounded action loop.
+# Drive a real Chromium browser with Playwright by pairing screenshots with the built-in `computer_use` tool and a bounded action loop.
 
 import base64
 import json
@@ -11,12 +11,12 @@ VIEWPORT_WIDTH = 1440
 VIEWPORT_HEIGHT = 900
 MAX_TURNS = 5
 
-# Computer Use works on the default v1 Interactions endpoint.
-# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+# Computer Use works on the default `v1` Interactions endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client()
 MODEL = "gemini-4-neon"
 
-# Declare the built-in browser computer_use tool with prompt injection detection enabled,
+# Declare the built-in browser `computer_use` tool with prompt injection detection enabled,
 # excluding low-level pointer/key-hold actions this demo does not wire up.
 tools = [
     {
@@ -116,7 +116,7 @@ with sync_playwright() as p:
     )
 
     for turn in range(1, MAX_TURNS + 1):
-        # Computer Use actions arrive as standard function_call steps.
+        # Computer Use actions arrive as standard `function_call` steps.
         function_calls = [
             step for step in (interaction.steps or []) if step.type == "function_call"
         ]
@@ -155,7 +155,7 @@ with sync_playwright() as p:
             else:
                 page.wait_for_timeout(500)
 
-            # Return the updated URL and fresh screenshot as a function_result.
+            # Return the updated URL and fresh screenshot as a `function_result`.
             tool_results.append(
                 {
                     "type": "function_result",
@@ -172,7 +172,7 @@ with sync_playwright() as p:
                 }
             )
 
-        # Pass previous_interaction_id and re-pass tools on every follow-up turn.
+        # Pass `previous_interaction_id` and re-pass `tools` on every follow-up turn.
         interaction = client.interactions.create(
             model=MODEL,
             previous_interaction_id=interaction.id,

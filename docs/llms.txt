@@ -10,19 +10,19 @@ For full code context suitable for coding agents and IDEs, see [https://geminiby
 
 ## Getting Started
 
-- [API keys, setup & model choices](https://geminibyexample.com/000-api-keys-and-setup/): Understand Gemini API key types, environment variable precedence, v1 vs v1beta endpoints, and which model to pick across free and paid tiers.
+- [API keys, setup & model choices](https://geminibyexample.com/000-api-keys-and-setup/): Understand Gemini API key types, environment variable precedence, `v1` vs `v1beta` endpoints, and which model to pick across free and paid tiers.
 
 ## Text & Reasoning
 
 - [Basic text generation](https://geminibyexample.com/001-basic-generation/): Send a simple prompt to Gemini using the Interactions API and print the response.
 - [Streaming text](https://geminibyexample.com/002-streaming-text/): Stream text from Gemini as tokens arrive using the Interactions API.
 - [System prompt](https://geminibyexample.com/003-system-prompt/): Guide Gemini's persona, tone, and constraints with a system instruction.
-- [Multi-turn conversations](https://geminibyexample.com/034-multi-turn-conversations/): Maintain conversation history across turns either server-side with previous_interaction_id or client-side with store=False.
-- [Mid-Conversation Instructions & Dynamic Tools](https://geminibyexample.com/050-mid-conversation-instructions/): Inject updated developer instructions and add or remove tools mid-conversation with system_input without invalidating the prompt cache.
+- [Multi-turn conversations](https://geminibyexample.com/034-multi-turn-conversations/): Maintain conversation history across turns either server-side with `previous_interaction_id` or client-side with `store=False`.
+- [Mid-Conversation Instructions & Dynamic Tools](https://geminibyexample.com/050-mid-conversation-instructions/): Inject updated developer instructions and add or remove tools mid-conversation with `system_input` without invalidating the prompt cache.
 - [Content translation](https://geminibyexample.com/017-content-translation/): Translate multi-paragraph text into another language with Gemini 3.5 Flash-Lite for fast, high-throughput localization.
 - [Reasoning models](https://geminibyexample.com/019-reasoning-models/): Configure Gemini's thinking depth and inspect both thought summaries and the final answer.
-- [Structured output](https://geminibyexample.com/020-structured-output/): Constrain Gemini to return valid JSON matching a Pydantic schema using response_format.
-- [Background execution & long decode](https://geminibyexample.com/035-background-execution-long-decode/): Run long-output generation asynchronously with background=True and poll until multi-hop Long Decode completes.
+- [Structured output](https://geminibyexample.com/020-structured-output/): Constrain Gemini to return valid JSON matching a Pydantic schema using `response_format`.
+- [Background execution & long decode](https://geminibyexample.com/035-background-execution-long-decode/): Run long-output generation asynchronously with `background=True` and poll until multi-hop Long Decode completes.
 
 ## Images
 
@@ -36,15 +36,15 @@ For full code context suitable for coding agents and IDEs, see [https://geminiby
 ## Audio, Speech & Music
 
 - [Audio Understanding (Q&A & Summarization)](https://geminibyexample.com/009-audio-q-a/): Ask questions about inline audio clips and summarize larger recordings with the Files API and segment slicing.
-- [Audio Transcription](https://geminibyexample.com/010-audio-transcription/): Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated gemini-transcribe-1 model.
+- [Audio Transcription](https://geminibyexample.com/010-audio-transcription/): Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated `gemini-transcribe-1` model.
 - [Native text-to-speech](https://geminibyexample.com/042-text-to-speech/): Synthesize expressive single-speaker and multi-speaker audio with Gemini native TTS models.
 - [Real-time voice and ephemeral tokens (Live API)](https://geminibyexample.com/045-live-api-realtime/): Mint a short-lived ephemeral token for client apps and stream live audio with transcripts over WebSockets.
 - [Music generation and stem editing with Lyria 4](https://geminibyexample.com/051-music-generation-lyria/): Generate full 48 kHz stereo songs and edit individual instrument stems across turns using Lyria 4.
 
 ## Video
 
-- [Video Understanding (Q&A & Summarization)](https://geminibyexample.com/012-video-q-a/): Upload a video with the Files API, wait for processing, and run both summarization and visual Q&A with gemini-helium.
-- [Video Transcription & Timestamps](https://geminibyexample.com/014-video-transcription/): Generate a timestamped transcript of spoken audio and visual events from a video segment using gemini-helium.
+- [Video Understanding (Q&A & Summarization)](https://geminibyexample.com/012-video-q-a/): Upload a video with the Files API, wait for processing, and run both summarization and visual Q&A with `gemini-helium`.
+- [Video Transcription & Timestamps](https://geminibyexample.com/014-video-transcription/): Generate a timestamped transcript of spoken audio and visual events from a video segment using `gemini-helium`.
 - [YouTube Video Summarization](https://geminibyexample.com/015-youtube-video-summarization/): Summarize a public YouTube video directly from its URL using the Interactions API.
 - [Video generation and editing](https://geminibyexample.com/043-video-generation-editing/): Generate video with synchronized native audio and refine it across turns using Gemini Omni.
 
@@ -57,17 +57,17 @@ For full code context suitable for coding agents and IDEs, see [https://geminiby
 ## Tools, Grounding & Agents
 
 - [Tool Use & Function Calling](https://geminibyexample.com/021-tool-use-function-calling/): Declare a Python function as a tool, execute the model's function call, and return the result in a stateful Interactions API loop.
-- [Dynamic Tool Retrieval](https://geminibyexample.com/049-tool-retrieval/): Defer loading large tool catalogs with defer_loading and tool_search so the model pulls full JSON schemas only for the functions it needs.
+- [Dynamic Tool Retrieval](https://geminibyexample.com/049-tool-retrieval/): Defer loading large tool catalogs with `defer_loading` and `tool_search` so the model pulls full JSON schemas only for the functions it needs.
 - [Code Execution & Agentic Vision](https://geminibyexample.com/022-code-execution/): Run sandboxed Python inside Gemini to compute exact results, save generated charts, and zoom into image details.
-- [Model Context Protocol (MCP)](https://geminibyexample.com/023-mcp-model-context-protocol/): Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native ClientSession support.
+- [Model Context Protocol (MCP)](https://geminibyexample.com/023-mcp-model-context-protocol/): Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native `ClientSession` support.
 - [Grounding with Google Search](https://geminibyexample.com/024-grounded-responses/): Ground Gemini responses in live Google Search results and inspect returned sources and URL citations.
 - [URL context tool](https://geminibyexample.com/037-url-context/): Let Gemini fetch and read specific web pages directly, then inspect retrieval statuses and inline URL citations.
 - [Grounding with Google Maps](https://geminibyexample.com/038-google-maps-grounding/): Ground location-aware responses in live Google Maps data using latitude/longitude coordinates and place citations.
 - [Combining Tools & Structured Output](https://geminibyexample.com/039-combining-tools-structured-output/): Combine built-in tools like Google Search and URL Context with Pydantic structured output, or mix Google Search with custom function calls.
-- [Decisions API: Zero-Token Routing & Scoring](https://geminibyexample.com/040-decisions-api/): Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the v1beta Decisions API.
-- [Deep Research Agent](https://geminibyexample.com/041-deep-research-agent/): Run an asynchronous multi-step web research workflow with collaborative planning using the v1beta Deep Research agent.
+- [Decisions API: Zero-Token Routing & Scoring](https://geminibyexample.com/040-decisions-api/): Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the `v1beta` Decisions API.
+- [Deep Research Agent](https://geminibyexample.com/041-deep-research-agent/): Run an asynchronous multi-step web research workflow with collaborative planning using the `v1beta` Deep Research agent.
 - [Managed Agents & Antigravity Agent](https://geminibyexample.com/047-managed-agents-antigravity/): Run an autonomous coding agent inside a remote Ubuntu Linux sandbox, continue work across turns, inspect and download generated files, and clean up the environment.
-- [Computer Use Agent](https://geminibyexample.com/048-computer-use/): Drive a real Chromium browser with Playwright by pairing screenshots with the built-in computer_use tool and a bounded action loop.
+- [Computer Use Agent](https://geminibyexample.com/048-computer-use/): Drive a real Chromium browser with Playwright by pairing screenshots with the built-in `computer_use` tool and a bounded action loop.
 
 ## Tokens, Models & Caching
 
@@ -78,10 +78,10 @@ For full code context suitable for coding agents and IDEs, see [https://geminiby
 ## Production & Ecosystem
 
 - [Rate limits and retries](https://geminibyexample.com/029-rate-limits-retries/): Configure automatic exponential backoff retries and request timeouts for transient API errors and rate limits.
-- [Async concurrent requests](https://geminibyexample.com/030-async-requests/): Send multiple requests to the Gemini Interactions API concurrently using asyncio and the SDK's native async client.
+- [Async concurrent requests](https://geminibyexample.com/030-async-requests/): Send multiple requests to the Gemini Interactions API concurrently using `asyncio` and the SDK's native async client.
 - [Batch API & Service Tiers (Flex / Priority)](https://geminibyexample.com/046-batch-and-service-tiers/): Trade off cost and latency using the asynchronous Batch API (50% off), synchronous Flex inference (50% off), and low-latency Priority inference.
 - [Event-driven webhooks](https://geminibyexample.com/052-webhooks/): Receive push notifications for background interactions and batch jobs with static webhooks, dynamic per-request webhooks, and HMAC-SHA256 verification.
-- [Multimodal and text embeddings](https://geminibyexample.com/031-embeddings/): Generate normalized text and multimodal embeddings in a shared vector space using gemini-embedding-2.
+- [Multimodal and text embeddings](https://geminibyexample.com/031-embeddings/): Generate normalized text and multimodal embeddings in a shared vector space using `gemini-embedding-2`.
 - [Safety settings and filters](https://geminibyexample.com/032-safety-filters/): Configure per-category safety thresholds on the Interactions API and inspect interaction status cleanly.
 - [OpenAI SDK compatibility](https://geminibyexample.com/053-openai-compatibility/): Call Gemini chat completions, reasoning controls, Pydantic structured outputs, and embeddings through the OpenAI Python SDK.
 - [Using Gemini with LiteLLM](https://geminibyexample.com/033-litellm/): Call Gemini models through LiteLLM's unified interface, including structured outputs backed by Pydantic.

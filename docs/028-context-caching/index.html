@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,10 +233,10 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 
-# Gemini 4 uses implicit context caching automatically — explicit client.caches.create()
+# Gemini 4 uses implicit context caching automatically — explicit `client.caches.create()`
 # is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens
 # is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours
 # of encrypted SSD durability.
@@ -252,7 +259,7 @@ questions = [
 
 try:
     for index, question in enumerate(questions, start=1):
-        # Uses gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).
+        # Uses `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
         interaction = client.interactions.create(
             model=&quot;gemini-4-neon&quot;,
             system_instruction=system_instruction,
@@ -266,7 +273,7 @@ try:
             ],
         )
 
-        # Compare total_cached_tokens across requests to observe the implicit cache hit.
+        # Compare `total_cached_tokens` across requests to observe the implicit cache hit.
         usage = interaction.usage
         cached = usage.total_cached_tokens if usage else 0
         total_in = usage.total_input_tokens if usage else 0
@@ -292,7 +299,7 @@ finally:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads GEMINI_API_KEY from the environment automatically).</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads <code>GEMINI_API_KEY</code> from the environment automatically).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -301,7 +308,7 @@ finally:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Gemini 4 uses implicit context caching automatically — explicit client.caches.create()<br>is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens<br>is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours<br>of encrypted SSD durability.<br><br>Upload a large document once via the Files API so we can reuse its URI across queries.</div>
+                    <div style="font-size: 0.9em; color: #555;">Gemini 4 uses implicit context caching automatically — explicit <code>client.caches.create()</code><br>is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens<br>is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours<br>of encrypted SSD durability.<br><br>Upload a large document once via the Files API so we can reuse its URI across queries.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">manual = client.files.upload(file=&quot;manual.pdf&quot;)
@@ -331,7 +338,7 @@ try:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Uses gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).</div>
+                    <div style="font-size: 0.9em; color: #555;">Uses <code>gemini-4-neon</code> (paid tier; swap to <code>gemini-helium</code> on the free tier).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        interaction = client.interactions.create(
@@ -351,7 +358,7 @@ try:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Compare total_cached_tokens across requests to observe the implicit cache hit.</div>
+                    <div style="font-size: 0.9em; color: #555;">Compare <code>total_cached_tokens</code> across requests to observe the implicit cache hit.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        usage = interaction.usage
@@ -391,7 +398,7 @@ finally:</code></pre>
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires GEMINI_API_KEY and a local manual.pdf with 4,096+ tokens)
+                    Run the script (requires <code>GEMINI_API_KEY</code> and a local <code>manual.pdf</code> with 4,096+ tokens)
                 </div>
                 <div class="code">
                     <div class="buttons">

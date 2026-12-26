@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,10 +233,10 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# --- Stateful mode (store=True is the default) ---
+# --- Stateful mode (`store=True` is the default) ---
 # Stored interactions are retained for 55 days on paid tiers (1 day on free tiers).
 turn1 = client.interactions.create(
     model=&quot;gemini-helium&quot;,
@@ -237,8 +244,8 @@ turn1 = client.interactions.create(
 )
 print(&quot;Stateful turn 1:&quot;, turn1.output_text)
 
-# Pass previous_interaction_id to continue the server-side thread.
-# Note: system_instruction, tools, and generation_config are interaction-scoped,
+# Pass `previous_interaction_id` to continue the server-side thread.
+# Note: `system_instruction`, `tools`, and `generation_config` are interaction-scoped,
 # so re-pass them on follow-up turns whenever you want them active.
 turn2 = client.interactions.create(
     model=&quot;gemini-helium&quot;,
@@ -251,7 +258,7 @@ print(&quot;Stateful turn 2:&quot;, turn2.output_text)
 client.interactions.delete(id=turn2.id)
 client.interactions.delete(id=turn1.id)
 
-# --- Stateless mode (store=False) ---
+# --- Stateless mode (`store=False`) ---
 # Manage the full conversation transcript locally when you prefer not to store state on Google servers.
 history: list[dict] = [
     {
@@ -267,7 +274,7 @@ r1 = client.interactions.create(
 )
 print(&quot;\nStateless turn 1:&quot;, r1.output_text)
 
-# Append the raw steps via model_dump() rather than just plain text.
+# Append the raw steps via `model_dump()` rather than just plain text.
 # Keeping full step objects preserves thought signatures and tool-call metadata across turns.
 history.extend(step.model_dump() for step in r1.steps or [])
 history.append(
@@ -286,7 +293,7 @@ print(&quot;Stateless turn 2:&quot;, r2.output_text)</pre>
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Maintain conversation history across turns either server-side with previous_interaction_id or client-side with store=False.
+                Maintain conversation history across turns either server-side with <code>previous_interaction_id</code> or client-side with <code>store=False</code>.
             </p>
             <div class="row">
                 <div class="docs">
@@ -299,7 +306,7 @@ print(&quot;Stateless turn 2:&quot;, r2.output_text)</pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -308,7 +315,7 @@ print(&quot;Stateless turn 2:&quot;, r2.output_text)</pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">--- Stateful mode (store=True is the default) ---<br>Stored interactions are retained for 55 days on paid tiers (1 day on free tiers).</div>
+                    <div style="font-size: 0.9em; color: #555;">--- Stateful mode (<code>store=True</code> is the default) ---<br>Stored interactions are retained for 55 days on paid tiers (1 day on free tiers).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">turn1 = client.interactions.create(
@@ -321,7 +328,7 @@ print(&quot;Stateful turn 1:&quot;, turn1.output_text)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Pass previous_interaction_id to continue the server-side thread.<br>Note: system_instruction, tools, and generation_config are interaction-scoped,<br>so re-pass them on follow-up turns whenever you want them active.</div>
+                    <div style="font-size: 0.9em; color: #555;">Pass <code>previous_interaction_id</code> to continue the server-side thread.<br>Note: <code>system_instruction</code>, <code>tools</code>, and <code>generation_config</code> are interaction-scoped,<br>so re-pass them on follow-up turns whenever you want them active.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">turn2 = client.interactions.create(
@@ -345,7 +352,7 @@ client.interactions.delete(id=turn1.id)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">--- Stateless mode (store=False) ---<br>Manage the full conversation transcript locally when you prefer not to store state on Google servers.</div>
+                    <div style="font-size: 0.9em; color: #555;">--- Stateless mode (<code>store=False</code>) ---<br>Manage the full conversation transcript locally when you prefer not to store state on Google servers.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">history: list[dict] = [
@@ -366,7 +373,7 @@ print(&quot;\nStateless turn 1:&quot;, r1.output_text)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Append the raw steps via model_dump() rather than just plain text.<br>Keeping full step objects preserves thought signatures and tool-call metadata across turns.</div>
+                    <div style="font-size: 0.9em; color: #555;">Append the raw steps via <code>model_dump()</code> rather than just plain text.<br>Keeping full step objects preserves thought signatures and tool-call metadata across turns.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">history.extend(step.model_dump() for step in r1.steps or [])

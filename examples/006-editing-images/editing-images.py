@@ -1,14 +1,14 @@
 # Editing images
 # Edit an existing image and apply multi-turn follow-up refinements with Nano Banana 3.
 
-# Import standard library helpers, httpx, and the Google GenAI SDK.
+# Import standard library helpers, `httpx`, and the Google GenAI SDK.
 import base64
 from pathlib import Path
 
 import httpx
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Download a cat image to edit and base64-encode its bytes.
@@ -32,7 +32,7 @@ first_edit = Path("cat_with_hat.png")
 first_edit.write_bytes(base64.b64decode(interaction.output_image.data))
 print(f"Saved first edit to {first_edit}")
 
-# Refine the edited image in a second turn by chaining previous_interaction_id.
+# Refine the edited image in a second turn by chaining `previous_interaction_id`.
 follow_up = client.interactions.create(
     model="gemini-nano-banana-3",
     previous_interaction_id=interaction.id,

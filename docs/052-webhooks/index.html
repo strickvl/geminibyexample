@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -231,13 +238,13 @@ import time
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 
 # Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.
-# Static webhooks sign payloads with HMAC-SHA256 (&quot;v1,...&quot;), whereas dynamic webhooks
-# sign payloads with Ed25519 keys published via JWKS (&quot;v1a,...&quot;).
+# Static webhooks sign payloads with HMAC-SHA256 (`v1,...`), whereas dynamic webhooks
+# sign payloads with Ed25519 keys published via JWKS (`v1a,...`).
 def verify_static_webhook(
     raw_body: bytes,
     webhook_id: str,
@@ -254,12 +261,12 @@ def verify_static_webhook(
     if abs(time.time() - ts) &gt; 300:
         return False
 
-    # Decode the signing secret after stripping the &quot;whsec_&quot; prefix.
+    # Decode the signing secret after stripping the `whsec_` prefix.
     key = base64.b64decode(secret.removeprefix(&quot;whsec_&quot;))
     signed_content = f&quot;{webhook_id}.{timestamp}.&quot;.encode() + raw_body
     expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()
 
-    # The webhook-signature header may hold space-separated versioned signatures during rotation.
+    # The `webhook-signature` header may hold space-separated versioned signatures during rotation.
     for entry in signature_header.split(&quot; &quot;):
         version, _, sig = entry.partition(&quot;,&quot;)
         if version == &quot;v1&quot; and hmac.compare_digest(sig, expected):
@@ -279,11 +286,11 @@ wh = client.webhooks.create(
 )
 
 try:
-    # Store new_signing_secret immediately — the API returns it ONLY ONCE at creation time.
+    # Store `new_signing_secret` immediately — the API returns it ONLY ONCE at creation time.
     signing_secret = wh.new_signing_secret
     print(f&quot;Created static webhook: {wh.id} (secret received: {bool(signing_secret)})&quot;)
 
-    # List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).
+    # List registered webhooks via `.webhooks` (`client.webhooks.list()` returns a `WebhookListResponse`).
     for existing in client.webhooks.list().webhooks or []:
         print(f&quot;Registered webhook: {existing.id} -&gt; {existing.uri}&quot;)
 
@@ -292,8 +299,8 @@ try:
     print(f&quot;Sent ping event to {wh.id}&quot;)
 
     # 2. Dynamic per-request webhook: attach a destination URL to a single background interaction.
-    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),
-    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).
+    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (`v1,...`),
+    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (`v1a,...`).
     interaction = client.interactions.create(
         model=&quot;gemini-helium&quot;,
         input=&quot;Write a concise release checklist for a Python package.&quot;,
@@ -346,7 +353,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the default v1 client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the default <code>v1</code> client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -355,7 +362,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.<br>Static webhooks sign payloads with HMAC-SHA256 (&quot;v1,...&quot;), whereas dynamic webhooks<br>sign payloads with Ed25519 keys published via JWKS (&quot;v1a,...&quot;).</div>
+                    <div style="font-size: 0.9em; color: #555;">Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.<br>Static webhooks sign payloads with HMAC-SHA256 (<code>v1,...</code>), whereas dynamic webhooks<br>sign payloads with Ed25519 keys published via JWKS (<code>v1a,...</code>).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">def verify_static_webhook(
@@ -384,7 +391,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Decode the signing secret after stripping the &quot;whsec_&quot; prefix.</div>
+                    <div style="font-size: 0.9em; color: #555;">Decode the signing secret after stripping the <code>whsec_</code> prefix.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    key = base64.b64decode(secret.removeprefix(&quot;whsec_&quot;))
@@ -395,7 +402,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">The webhook-signature header may hold space-separated versioned signatures during rotation.</div>
+                    <div style="font-size: 0.9em; color: #555;">The <code>webhook-signature</code> header may hold space-separated versioned signatures during rotation.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    for entry in signature_header.split(&quot; &quot;):
@@ -427,7 +434,7 @@ try:</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Store new_signing_secret immediately — the API returns it ONLY ONCE at creation time.</div>
+                    <div style="font-size: 0.9em; color: #555;">Store <code>new_signing_secret</code> immediately — the API returns it ONLY ONCE at creation time.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    signing_secret = wh.new_signing_secret
@@ -437,7 +444,7 @@ try:</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).</div>
+                    <div style="font-size: 0.9em; color: #555;">List registered webhooks via <code>.webhooks</code> (<code>client.webhooks.list()</code> returns a <code>WebhookListResponse</code>).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    for existing in client.webhooks.list().webhooks or []:
@@ -457,7 +464,7 @@ try:</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">2. Dynamic per-request webhook: attach a destination URL to a single background interaction.<br>Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),<br>whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).</div>
+                    <div style="font-size: 0.9em; color: #555;">2. Dynamic per-request webhook: attach a destination URL to a single background interaction.<br>Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (<code>v1,...</code>),<br>whereas dynamic webhooks sign deliveries with Ed25519 JWKS (<code>v1a,...</code>).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    interaction = client.interactions.create(

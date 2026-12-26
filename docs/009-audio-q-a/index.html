@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -230,10 +237,10 @@ from pathlib import Path
 import httpx
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
-# Download a sample audio clip with a descriptive User-Agent (required by Wikimedia)
+# Download a sample audio clip with a descriptive `User-Agent` (required by Wikimedia)
 audio_url = (
     &quot;https://upload.wikimedia.org/wikipedia/commons/1/1f/&quot;
     &quot;%22DayBreak%22_with_Jay_Young_on_the_USA_Radio_Network.ogg&quot;
@@ -295,7 +302,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your <code>GEMINI_API_KEY</code> environment variable</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -304,7 +311,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Download a sample audio clip with a descriptive User-Agent (required by Wikimedia)</div>
+                    <div style="font-size: 0.9em; color: #555;">Download a sample audio clip with a descriptive <code>User-Agent</code> (required by Wikimedia)</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">audio_url = (
@@ -365,7 +372,7 @@ print(&quot;\n30s Summary:&quot;, summary_interaction.output_text)</code></pre>
             <h2>Running the Example</h2>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Install the Google GenAI SDK and httpx for downloading the sample clip
+                    Install the Google GenAI SDK and <code>httpx</code> for downloading the sample clip
                 </div>
                 <div class="code">
                     <div class="buttons">

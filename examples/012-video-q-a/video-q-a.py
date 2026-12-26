@@ -1,11 +1,11 @@
 # Video Understanding (Q&A & Summarization)
-# Upload a video with the Files API, wait for processing, and run both summarization and visual Q&A with gemini-helium.
+# Upload a video with the Files API, wait for processing, and run both summarization and visual Q&A with `gemini-helium`.
 
 import time
 
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Upload a local video file with the Files API
@@ -20,9 +20,9 @@ if video_file.state.name != "ACTIVE":
     raise RuntimeError(f"Video processing failed with state: {video_file.state.name}")
 
 # Video processing modes control how frames are sampled:
-# - "auto": lets Gemini pick the best strategy for the prompt.
-# - "agentic": inspects the video iteratively to read small text or fast details.
-# - "static" (or {"type": "static", "start_offset": ..., "end_offset": ..., "fps": ...}):
+# - `"auto"`: lets Gemini pick the best strategy for the prompt.
+# - `"agentic"`: inspects the video iteratively to read small text or fast details.
+# - `"static"` (or `{"type": "static", "start_offset": ..., "end_offset": ..., "fps": ...}`):
 #   extracts a fixed slice at a fixed frame rate upfront.
 interaction = client.interactions.create(
     model="gemini-helium",

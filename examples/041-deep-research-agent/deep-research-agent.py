@@ -1,18 +1,18 @@
 # Deep Research Agent
-# Run an asynchronous multi-step web research workflow with collaborative planning using the v1beta Deep Research agent.
+# Run an asynchronous multi-step web research workflow with collaborative planning using the `v1beta` Deep Research agent.
 
 import time
 
 from google import genai
 
-# Deep Research runs on the v1beta Interactions API endpoint.
+# Deep Research runs on the `v1beta` Interactions API endpoint.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
-# Use deep-research-preview-04-2026 for standard runs, or swap in
-# deep-research-max-preview-04-2026 when you need maximum research depth.
+# Use `deep-research-preview-04-2026` for standard runs, or swap in
+# `deep-research-max-preview-04-2026` when you need maximum research depth.
 AGENT = "deep-research-preview-04-2026"
 
-# Turn 1: Ask the agent to draft a research plan first (collaborative_planning=True).
+# Turn 1: Ask the agent to draft a research plan first (`collaborative_planning=True`).
 plan = client.interactions.create(
     agent=AGENT,
     input="Research the evolution of Google TPUs and their impact on AI training.",
@@ -36,7 +36,7 @@ if plan_res.status == "failed":
 
 print("\nProposed research plan:\n", plan_res.output_text)
 
-# Turn 2: Approve the plan and run the full research job via previous_interaction_id.
+# Turn 2: Approve the plan and run the full research job via `previous_interaction_id`.
 run = client.interactions.create(
     agent=AGENT,
     input="Looks good, proceed with the research.",

@@ -5,7 +5,7 @@ import time
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Create a multimodal File Search store backed by Gemini Embedding 2.
@@ -19,7 +19,7 @@ store = client.file_search_stores.create(
 print("Created store:", store.name)
 
 try:
-    # Upload a document with custom metadata for filtered retrieval (optional chunking_config is also supported).
+    # Upload a document with custom metadata for filtered retrieval (optional `chunking_config` is also supported).
     op = client.file_search_stores.upload_to_file_search_store(
         file="handbook.pdf",
         file_search_store_name=store.name,
@@ -50,7 +50,7 @@ try:
 
     print("\nAnswer:\n", interaction.output_text)
 
-    # Extract file_citation annotations attached to the model's output text blocks.
+    # Extract `file_citation` annotations attached to the model's output text blocks.
     citations: list[tuple[str | None, int | None, str | None]] = []
     for step in interaction.steps or []:
         if step.type == "model_output":

@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -224,14 +231,14 @@
                         </svg>
                         Copy All Python
                     </button>
-                    <pre id="all-python-code" style="display: none;"># Import standard library helpers, httpx, and the Google GenAI SDK.
+                    <pre id="all-python-code" style="display: none;"># Import standard library helpers, `httpx`, and the Google GenAI SDK.
 import base64
 from pathlib import Path
 
 import httpx
 from google import genai
 
-# Transparent cutout segmentation uses the v1beta API version.
+# Transparent cutout segmentation uses the `v1beta` API version.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 
 # Download a sample cat image and base64-encode its bytes.
@@ -270,7 +277,7 @@ print(f&quot;Saved transparent cutout to {output_path} ({len(cutout_bytes):,} by
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Import standard library helpers, httpx, and the Google GenAI SDK.</div>
+                    <div style="font-size: 0.9em; color: #555;">Import standard library helpers, <code>httpx</code>, and the Google GenAI SDK.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">import base64
@@ -283,7 +290,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Transparent cutout segmentation uses the v1beta API version.</div>
+                    <div style="font-size: 0.9em; color: #555;">Transparent cutout segmentation uses the <code>v1beta</code> API version.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})</code></pre>
@@ -341,7 +348,7 @@ print(f&quot;Saved transparent cutout to {output_path} ({len(cutout_bytes):,} by
             <h2>Running the Example</h2>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Install the Google GenAI SDK and httpx
+                    Install the Google GenAI SDK and <code>httpx</code>
                 </div>
                 <div class="code">
                     <div class="buttons">

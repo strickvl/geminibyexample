@@ -7,7 +7,7 @@ import base64
 import httpx
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Download a sample cat image and base64-encode its bytes once.
@@ -32,7 +32,7 @@ interaction = client.interactions.create(
 
 print("Inline base64 image:\n", interaction.output_text)
 
-# You can also pass a remote image URL directly via uri without downloading it first.
+# You can also pass a remote image URL directly via `uri` without downloading it first.
 url_interaction = client.interactions.create(
     model="gemini-helium",
     input=[

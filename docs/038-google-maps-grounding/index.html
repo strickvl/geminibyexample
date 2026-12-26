@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,10 +233,10 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Pass flat latitude and longitude keys inside the google_maps tool definition.
+# Pass flat `latitude` and `longitude` keys inside the `google_maps` tool definition.
 # These coordinates center the search in Delft, Netherlands.
 interaction = client.interactions.create(
     model=&quot;gemini-helium&quot;,
@@ -283,7 +290,7 @@ if place_citations:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -292,7 +299,7 @@ if place_citations:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Pass flat latitude and longitude keys inside the google_maps tool definition.<br>These coordinates center the search in Delft, Netherlands.</div>
+                    <div style="font-size: 0.9em; color: #555;">Pass flat <code>latitude</code> and <code>longitude</code> keys inside the <code>google_maps</code> tool definition.<br>These coordinates center the search in Delft, Netherlands.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(

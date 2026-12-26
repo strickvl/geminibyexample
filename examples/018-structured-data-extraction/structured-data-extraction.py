@@ -31,10 +31,10 @@ response = httpx.get(pdf_url)
 response.raise_for_status()
 pdf_b64 = base64.b64encode(response.content).decode("utf-8")
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
-# Enforce the Pydantic JSON Schema directly via response_format—no regex parsing needed
+# Enforce the Pydantic JSON Schema directly via `response_format`—no regex parsing needed
 interaction = client.interactions.create(
     model="gemini-helium",
     input=[

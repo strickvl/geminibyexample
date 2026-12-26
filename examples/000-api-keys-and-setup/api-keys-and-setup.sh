@@ -1,8 +1,8 @@
-# Install the Google GenAI SDK (requires Python >=3.11)
+# Install the Google GenAI SDK (requires Python `>=3.11`)
 $ uv pip install google-genai
 
 # Create an Authorization key in Google AI Studio (https://aistudio.google.com/apikey)
-# and export GEMINI_API_KEY (unset GOOGLE_API_KEY to avoid precedence surprises)
+# and export `GEMINI_API_KEY` (unset `GOOGLE_API_KEY` to avoid precedence surprises)
 $ export GEMINI_API_KEY="your-api-key"
 
 # Verify your key, env-var precedence, and SDK setup

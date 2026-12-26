@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -229,12 +236,12 @@
 from google import genai
 from google.genai import types
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 model = &quot;gemini-helium&quot;
 
-# Token counting uses client.models.count_tokens (there is no
-# client.interactions.count_tokens method).
+# Token counting uses `client.models.count_tokens` (there is no
+# `client.interactions.count_tokens` method).
 prompt = &quot;Explain why cats purr in three concise bullet points.&quot;
 text_count = client.models.count_tokens(model=model, contents=prompt)
 print(f&quot;Text prompt tokens: {text_count.total_tokens}&quot;)
@@ -250,7 +257,7 @@ multimodal_count = client.models.count_tokens(
 )
 print(f&quot;Multimodal prompt tokens (text + image): {multimodal_count.total_tokens}&quot;)
 
-# Run the interaction and inspect the actual billed token counts in interaction.usage.
+# Run the interaction and inspect the actual billed token counts in `interaction.usage`.
 interaction = client.interactions.create(model=model, input=prompt)
 print(f&quot;\nResponse:\n{interaction.output_text}&quot;)
 
@@ -280,7 +287,7 @@ from google.genai import types</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads GEMINI_API_KEY from the environment automatically).</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client (reads <code>GEMINI_API_KEY</code> from the environment automatically).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()
@@ -290,7 +297,7 @@ model = &quot;gemini-helium&quot;</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Token counting uses client.models.count_tokens (there is no<br>client.interactions.count_tokens method).</div>
+                    <div style="font-size: 0.9em; color: #555;">Token counting uses <code>client.models.count_tokens</code> (there is no<br><code>client.interactions.count_tokens</code> method).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">prompt = &quot;Explain why cats purr in three concise bullet points.&quot;
@@ -318,7 +325,7 @@ print(f&quot;Multimodal prompt tokens (text + image): {multimodal_count.total_to
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Run the interaction and inspect the actual billed token counts in interaction.usage.</div>
+                    <div style="font-size: 0.9em; color: #555;">Run the interaction and inspect the actual billed token counts in <code>interaction.usage</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(model=model, input=prompt)
@@ -352,7 +359,7 @@ if usage:
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires GEMINI_API_KEY and a local cat.jpg file)
+                    Run the script (requires <code>GEMINI_API_KEY</code> and a local <code>cat.jpg</code> file)
                 </div>
                 <div class="code">
                     <div class="buttons">

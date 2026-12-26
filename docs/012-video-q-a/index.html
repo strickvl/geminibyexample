@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -228,7 +235,7 @@
 
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Upload a local video file with the Files API
@@ -243,9 +250,9 @@ if video_file.state.name != &quot;ACTIVE&quot;:
     raise RuntimeError(f&quot;Video processing failed with state: {video_file.state.name}&quot;)
 
 # Video processing modes control how frames are sampled:
-# - &quot;auto&quot;: lets Gemini pick the best strategy for the prompt.
-# - &quot;agentic&quot;: inspects the video iteratively to read small text or fast details.
-# - &quot;static&quot; (or {&quot;type&quot;: &quot;static&quot;, &quot;start_offset&quot;: ..., &quot;end_offset&quot;: ..., &quot;fps&quot;: ...}):
+# - `&quot;auto&quot;`: lets Gemini pick the best strategy for the prompt.
+# - `&quot;agentic&quot;`: inspects the video iteratively to read small text or fast details.
+# - `&quot;static&quot;` (or `{&quot;type&quot;: &quot;static&quot;, &quot;start_offset&quot;: ..., &quot;end_offset&quot;: ..., &quot;fps&quot;: ...}`):
 #   extracts a fixed slice at a fixed frame rate upfront.
 interaction = client.interactions.create(
     model=&quot;gemini-helium&quot;,
@@ -270,7 +277,7 @@ print(interaction.output_text)</pre>
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Upload a video with the Files API, wait for processing, and run both summarization and visual Q&amp;A with gemini-helium.
+                Upload a video with the Files API, wait for processing, and run both summarization and visual Q&amp;A with <code>gemini-helium</code>.
             </p>
             <div class="row">
                 <div class="docs">
@@ -285,7 +292,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your <code>GEMINI_API_KEY</code> environment variable</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -317,7 +324,7 @@ if video_file.state.name != &quot;ACTIVE&quot;:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Video processing modes control how frames are sampled:<br>- &quot;auto&quot;: lets Gemini pick the best strategy for the prompt.<br>- &quot;agentic&quot;: inspects the video iteratively to read small text or fast details.<br>- &quot;static&quot; (or {&quot;type&quot;: &quot;static&quot;, &quot;start_offset&quot;: ..., &quot;end_offset&quot;: ..., &quot;fps&quot;: ...}):<br>  extracts a fixed slice at a fixed frame rate upfront.</div>
+                    <div style="font-size: 0.9em; color: #555;">Video processing modes control how frames are sampled:<br>- <code>&quot;auto&quot;</code>: lets Gemini pick the best strategy for the prompt.<br>- <code>&quot;agentic&quot;</code>: inspects the video iteratively to read small text or fast details.<br>- <code>&quot;static&quot;</code> (or <code>{&quot;type&quot;: &quot;static&quot;, &quot;start_offset&quot;: ..., &quot;end_offset&quot;: ..., &quot;fps&quot;: ...}</code>):<br>  extracts a fixed slice at a fixed frame rate upfront.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -361,7 +368,7 @@ print(interaction.output_text)</code></pre>
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires a local demo.mp4 video file)
+                    Run the script (requires a local <code>demo.mp4</code> video file)
                 </div>
                 <div class="code">
                     <div class="buttons">

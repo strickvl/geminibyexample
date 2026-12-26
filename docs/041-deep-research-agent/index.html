@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -228,14 +235,14 @@
 
 from google import genai
 
-# Deep Research runs on the v1beta Interactions API endpoint.
+# Deep Research runs on the `v1beta` Interactions API endpoint.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 
-# Use deep-research-preview-04-2026 for standard runs, or swap in
-# deep-research-max-preview-04-2026 when you need maximum research depth.
+# Use `deep-research-preview-04-2026` for standard runs, or swap in
+# `deep-research-max-preview-04-2026` when you need maximum research depth.
 AGENT = &quot;deep-research-preview-04-2026&quot;
 
-# Turn 1: Ask the agent to draft a research plan first (collaborative_planning=True).
+# Turn 1: Ask the agent to draft a research plan first (`collaborative_planning=True`).
 plan = client.interactions.create(
     agent=AGENT,
     input=&quot;Research the evolution of Google TPUs and their impact on AI training.&quot;,
@@ -259,7 +266,7 @@ if plan_res.status == &quot;failed&quot;:
 
 print(&quot;\nProposed research plan:\n&quot;, plan_res.output_text)
 
-# Turn 2: Approve the plan and run the full research job via previous_interaction_id.
+# Turn 2: Approve the plan and run the full research job via `previous_interaction_id`.
 run = client.interactions.create(
     agent=AGENT,
     input=&quot;Looks good, proceed with the research.&quot;,
@@ -286,7 +293,7 @@ else:
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Run an asynchronous multi-step web research workflow with collaborative planning using the v1beta Deep Research agent.
+                Run an asynchronous multi-step web research workflow with collaborative planning using the <code>v1beta</code> Deep Research agent.
             </p>
             <div class="row">
                 <div class="docs">
@@ -301,7 +308,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Deep Research runs on the v1beta Interactions API endpoint.</div>
+                    <div style="font-size: 0.9em; color: #555;">Deep Research runs on the <code>v1beta</code> Interactions API endpoint.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})</code></pre>
@@ -310,7 +317,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Use deep-research-preview-04-2026 for standard runs, or swap in<br>deep-research-max-preview-04-2026 when you need maximum research depth.</div>
+                    <div style="font-size: 0.9em; color: #555;">Use <code>deep-research-preview-04-2026</code> for standard runs, or swap in<br><code>deep-research-max-preview-04-2026</code> when you need maximum research depth.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">AGENT = &quot;deep-research-preview-04-2026&quot;</code></pre>
@@ -319,7 +326,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 1: Ask the agent to draft a research plan first (collaborative_planning=True).</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 1: Ask the agent to draft a research plan first (<code>collaborative_planning=True</code>).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">plan = client.interactions.create(
@@ -355,7 +362,7 @@ print(&quot;\nProposed research plan:\n&quot;, plan_res.output_text)</code></pre
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 2: Approve the plan and run the full research job via previous_interaction_id.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 2: Approve the plan and run the full research job via <code>previous_interaction_id</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">run = client.interactions.create(

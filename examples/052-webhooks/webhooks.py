@@ -8,13 +8,13 @@ import time
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 
 # Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.
-# Static webhooks sign payloads with HMAC-SHA256 ("v1,..."), whereas dynamic webhooks
-# sign payloads with Ed25519 keys published via JWKS ("v1a,...").
+# Static webhooks sign payloads with HMAC-SHA256 (`v1,...`), whereas dynamic webhooks
+# sign payloads with Ed25519 keys published via JWKS (`v1a,...`).
 def verify_static_webhook(
     raw_body: bytes,
     webhook_id: str,
@@ -31,12 +31,12 @@ def verify_static_webhook(
     if abs(time.time() - ts) > 300:
         return False
 
-    # Decode the signing secret after stripping the "whsec_" prefix.
+    # Decode the signing secret after stripping the `whsec_` prefix.
     key = base64.b64decode(secret.removeprefix("whsec_"))
     signed_content = f"{webhook_id}.{timestamp}.".encode() + raw_body
     expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()
 
-    # The webhook-signature header may hold space-separated versioned signatures during rotation.
+    # The `webhook-signature` header may hold space-separated versioned signatures during rotation.
     for entry in signature_header.split(" "):
         version, _, sig = entry.partition(",")
         if version == "v1" and hmac.compare_digest(sig, expected):
@@ -56,11 +56,11 @@ wh = client.webhooks.create(
 )
 
 try:
-    # Store new_signing_secret immediately — the API returns it ONLY ONCE at creation time.
+    # Store `new_signing_secret` immediately — the API returns it ONLY ONCE at creation time.
     signing_secret = wh.new_signing_secret
     print(f"Created static webhook: {wh.id} (secret received: {bool(signing_secret)})")
 
-    # List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).
+    # List registered webhooks via `.webhooks` (`client.webhooks.list()` returns a `WebhookListResponse`).
     for existing in client.webhooks.list().webhooks or []:
         print(f"Registered webhook: {existing.id} -> {existing.uri}")
 
@@ -69,8 +69,8 @@ try:
     print(f"Sent ping event to {wh.id}")
 
     # 2. Dynamic per-request webhook: attach a destination URL to a single background interaction.
-    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),
-    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).
+    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (`v1,...`),
+    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (`v1a,...`).
     interaction = client.interactions.create(
         model="gemini-helium",
         input="Write a concise release checklist for a Python package.",

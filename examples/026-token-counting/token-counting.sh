@@ -1,7 +1,7 @@
 # Install the Google Gen AI SDK
 $ uv pip install google-genai
 
-# Run the script (requires GEMINI_API_KEY and a local cat.jpg file)
+# Run the script (requires `GEMINI_API_KEY` and a local `cat.jpg` file)
 $ uv run token-counting.py
 Text prompt tokens: 12
 Multimodal prompt tokens (text + image): 271

@@ -68,20 +68,20 @@ It is organized by sections, with each example's complete Python code and termin
 
 ## Getting Started
 
-API key types, environment variable precedence, v1 vs v1beta endpoints, and choosing a model.
+API key types, environment variable precedence, `v1` vs `v1beta` endpoints, and choosing a model.
 
 ### API keys, setup & model choices
 
-Understand Gemini API key types, environment variable precedence, v1 vs v1beta endpoints, and which model to pick across free and paid tiers.
+Understand Gemini API key types, environment variable precedence, `v1` vs `v1beta` endpoints, and which model to pick across free and paid tiers.
 
 ```python
 import os
 
 from google import genai
 
-# 1. Environment variable precedence: GOOGLE_API_KEY vs GEMINI_API_KEY.
-# genai.Client() checks GOOGLE_API_KEY first, then GEMINI_API_KEY.
-# If both are set in your shell, GOOGLE_API_KEY wins and the SDK logs a warning—
+# 1. Environment variable precedence: `GOOGLE_API_KEY` vs `GEMINI_API_KEY`.
+# `genai.Client()` checks `GOOGLE_API_KEY` first, then `GEMINI_API_KEY`.
+# If both are set in your shell, `GOOGLE_API_KEY` wins and the SDK logs a warning—
 # a common reason requests hit the wrong Google Cloud project or billing tier.
 google_key = os.getenv("GOOGLE_API_KEY")
 gemini_key = os.getenv("GEMINI_API_KEY")
@@ -102,20 +102,20 @@ else:
 # New keys created in Google AI Studio are service-account-bound Authorization keys,
 # scoped to the Gemini API by default. Unrestricted legacy standard keys are rejected.
 # Tip: brand-new Authorization keys can take up to 60 seconds to activate—if your
-# first call returns HTTP 401 (UNAUTHENTICATED), wait a minute and retry.
+# first call returns `HTTP 401` (`UNAUTHENTICATED`), wait a minute and retry.
 
-# 3. Default v1 client (Python >=3.11, google-genai >=3.12.0).
-# Most examples use the Interactions API (client.interactions.create), which is now
-# Google's default interface; client.models.* handles model metadata, token counting,
+# 3. Default `v1` client (Python `>=3.11`, `google-genai` `>=3.12.0`).
+# Most examples use the Interactions API (`client.interactions.create`), which is now
+# Google's default interface; `client.models.*` handles model metadata, token counting,
 # embeddings, and batches.
 client = genai.Client()
 
 # 4. Choosing a model (free tier vs paid tier):
-# - gemini-helium: free + paid default used for introductory examples.
-# - gemini-4-neon: flagship paid model used in reasoning, tool-use, code-execution,
-#   and caching examples (swap to gemini-helium if you are on a free key).
-# - gemini-3.5-flash-lite: fastest, lowest-cost model for high-volume tasks.
-# - gemini-4-carbon: heaviest paid model for hard math, science, and SWE.
+# - `gemini-helium`: free + paid default used for introductory examples.
+# - `gemini-4-neon`: flagship paid model used in reasoning, tool-use, code-execution,
+#   and caching examples (swap to `gemini-helium` if you are on a free key).
+# - `gemini-3.5-flash-lite`: fastest, lowest-cost model for high-volume tasks.
+# - `gemini-4-carbon`: heaviest paid model for hard math, science, and SWE.
 interaction = client.interactions.create(
     model="gemini-helium",
     input="Reply with OK if my API key works.",
@@ -123,20 +123,20 @@ interaction = client.interactions.create(
 )
 print("v1 Interactions check:", interaction.output_text.strip())
 
-# 5. v1 vs v1beta endpoints:
-# Starting in google-genai 3.0, the SDK defaults to API version v1.
+# 5. `v1` vs `v1beta` endpoints:
+# Starting in `google-genai` 3.0, the SDK defaults to API version `v1`.
 # Preview/beta features (Decisions API, Deep Research, TTS, Lyria 4, Live API,
 # Managed Agents, Tool Retrieval, Mid-conversation instructions, and
-# Nano Banana 3 transparency/SVG/masks) require v1beta—either per client below
-# or globally via export GOOGLE_GENAI_API_VERSION=v1beta.
+# Nano Banana 3 transparency/SVG/masks) require `v1beta`—either per client below
+# or globally via `export GOOGLE_GENAI_API_VERSION=v1beta`.
 beta_client = genai.Client(http_options={"api_version": "v1beta"})
 print("v1beta client configured for beta/preview endpoints.")
 
 # 6. Google AI Studio vs Vertex AI:
-# The examples on this site use Google AI Studio API keys (genai.Client()).
+# The examples on this site use Google AI Studio API keys (`genai.Client()`).
 # To run against Vertex AI instead, authenticate with Application Default Credentials
-# and pass vertexai=True, project="your-gcp-project", location="global"
-# (or set GOOGLE_GENAI_USE_VERTEXAI=true).
+# and pass `vertexai=True`, `project="your-gcp-project"`, `location="global"`
+# (or set `GOOGLE_GENAI_USE_VERTEXAI=true`).
 ```
 
 ```shell
@@ -165,7 +165,7 @@ Send a simple prompt to Gemini using the Interactions API and print the response
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client. It automatically reads GEMINI_API_KEY from your environment.
+# Initialize the client. It automatically reads `GEMINI_API_KEY` from your environment.
 client = genai.Client()
 
 # Create an interaction with Gemini Helium and cap the response length.
@@ -198,7 +198,7 @@ Stream text from Gemini as tokens arrive using the Interactions API.
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Start a streaming interaction so text prints progressively instead of waiting for completion.
@@ -234,10 +234,10 @@ Guide Gemini's persona, tone, and constraints with a system instruction.
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Pass system_instruction alongside the user input to steer how the model replies.
+# Pass `system_instruction` alongside the user input to steer how the model replies.
 interaction = client.interactions.create(
     model="gemini-helium",
     system_instruction="You are a pirate. Answer every question in two short sentences like a pirate.",
@@ -261,15 +261,15 @@ For more information, see the official documentation:
 
 ### Multi-turn conversations
 
-Maintain conversation history across turns either server-side with previous_interaction_id or client-side with store=False.
+Maintain conversation history across turns either server-side with `previous_interaction_id` or client-side with `store=False`.
 
 ```python
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# --- Stateful mode (store=True is the default) ---
+# --- Stateful mode (`store=True` is the default) ---
 # Stored interactions are retained for 55 days on paid tiers (1 day on free tiers).
 turn1 = client.interactions.create(
     model="gemini-helium",
@@ -277,8 +277,8 @@ turn1 = client.interactions.create(
 )
 print("Stateful turn 1:", turn1.output_text)
 
-# Pass previous_interaction_id to continue the server-side thread.
-# Note: system_instruction, tools, and generation_config are interaction-scoped,
+# Pass `previous_interaction_id` to continue the server-side thread.
+# Note: `system_instruction`, `tools`, and `generation_config` are interaction-scoped,
 # so re-pass them on follow-up turns whenever you want them active.
 turn2 = client.interactions.create(
     model="gemini-helium",
@@ -291,7 +291,7 @@ print("Stateful turn 2:", turn2.output_text)
 client.interactions.delete(id=turn2.id)
 client.interactions.delete(id=turn1.id)
 
-# --- Stateless mode (store=False) ---
+# --- Stateless mode (`store=False`) ---
 # Manage the full conversation transcript locally when you prefer not to store state on Google servers.
 history: list[dict] = [
     {
@@ -307,7 +307,7 @@ r1 = client.interactions.create(
 )
 print("\nStateless turn 1:", r1.output_text)
 
-# Append the raw steps via model_dump() rather than just plain text.
+# Append the raw steps via `model_dump()` rather than just plain text.
 # Keeping full step objects preserves thought signatures and tool-call metadata across turns.
 history.extend(step.model_dump() for step in r1.steps or [])
 history.append(
@@ -341,13 +341,13 @@ For more information, see the official documentation:
 
 ### Mid-Conversation Instructions & Dynamic Tools
 
-Inject updated developer instructions and add or remove tools mid-conversation with system_input without invalidating the prompt cache.
+Inject updated developer instructions and add or remove tools mid-conversation with `system_input` without invalidating the prompt cache.
 
 ```python
 from google import genai
 
-# Mid-conversation system_input steps require the v1beta endpoint.
-# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+# Mid-conversation `system_input` steps require the `v1beta` endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client(http_options={"api_version": "v1beta"})
 MODEL = "gemini-4-neon"
 
@@ -409,9 +409,9 @@ first = client.interactions.create(
 )
 print("Turn 1:", first.output_text)
 
-# Turn 2: Inject a system_input step right before user_input to update policy and swap tools.
-# CRITICAL: Keep the exact same top-level system_instruction and tools list (`original_tools`)
-# so the cached prompt prefix stays valid; apply tool changes via removed_tools and added_tools.
+# Turn 2: Inject a `system_input` step right before `user_input` to update policy and swap tools.
+# CRITICAL: Keep the exact same top-level `system_instruction` and `tools` list (`original_tools`)
+# so the cached prompt prefix stays valid; apply tool changes via `removed_tools` and `added_tools`.
 second = client.interactions.create(
     model=MODEL,
     previous_interaction_id=first.id,
@@ -439,7 +439,7 @@ second = client.interactions.create(
     ],
 )
 
-# Inspect the model's decision: it should call create_escalation_ticket instead of issue_refund.
+# Inspect the model's decision: it should call `create_escalation_ticket` instead of `issue_refund`.
 function_calls = [step for step in (second.steps or []) if step.type == "function_call"]
 if function_calls:
     for call in function_calls:
@@ -468,7 +468,7 @@ Translate multi-paragraph text into another language with Gemini 3.5 Flash-Lite 
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Prepare a multi-paragraph English snippet to translate.
@@ -518,11 +518,11 @@ Configure Gemini's thinking depth and inspect both thought summaries and the fin
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Enable high thinking effort and automatic thought summaries on gemini-4-neon
-# (paid tier; swap to "gemini-helium" if using a free-tier API key).
+# Enable high thinking effort and automatic thought summaries on `gemini-4-neon`
+# (paid tier; swap to `gemini-helium` if using a free-tier API key).
 interaction = client.interactions.create(
     model="gemini-4-neon",
     input="If the universe is expanding, what is it expanding into? Answer concisely.",
@@ -568,7 +568,7 @@ For more information, see the official documentation:
 
 ### Structured output
 
-Constrain Gemini to return valid JSON matching a Pydantic schema using response_format.
+Constrain Gemini to return valid JSON matching a Pydantic schema using `response_format`.
 
 ```python
 # Import the Google GenAI SDK and Pydantic.
@@ -587,10 +587,10 @@ class CatList(BaseModel):
     cats: list[Cat]
 
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Pass the JSON schema in response_format so the model outputs schema-valid JSON.
+# Pass the JSON schema in `response_format` so the model outputs schema-valid JSON.
 interaction = client.interactions.create(
     model="gemini-helium",
     input="Generate data for 3 fictional cats with a name, colour, and special ability.",
@@ -622,22 +622,22 @@ For more information, see the official documentation:
 
 ### Background execution & long decode
 
-Run long-output generation asynchronously with background=True and poll until multi-hop Long Decode completes.
+Run long-output generation asynchronously with `background=True` and poll until multi-hop Long Decode completes.
 
 ```python
 import time
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # The default output cap is 64K (65,536) tokens.
-# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).
-# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately
+# Setting `max_output_tokens` above 64K triggers multi-hop Long Decode (up to the 1M unified context window).
+# Foreground calls use `automatic_continuation=True` by default in the SDK; `background=True` returns immediately
 # so you can poll without holding an open HTTP connection.
-# Uses gemini-4-neon (paid tier; use "gemini-4-carbon" for the hardest math/science
-# proofs, or "gemini-helium" on the free tier).
+# Uses `gemini-4-neon` (paid tier; use `gemini-4-carbon` for the hardest math/science
+# proofs, or `gemini-helium` on the free tier).
 interaction = client.interactions.create(
     model="gemini-4-neon",
     input=(
@@ -664,7 +664,7 @@ while interaction.status in ("in_progress", "queued"):
     interaction = client.interactions.get(id=interaction.id)
     print(f"Status: {interaction.status}")
 
-# Each Long Decode hop appends its own model_output step, so join text across all of them.
+# Each Long Decode hop appends its own `model_output` step, so join text across all of them.
 if interaction.status == "completed":
     text_blocks = [
         block.text
@@ -677,7 +677,7 @@ if interaction.status == "completed":
     print(f"\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.")
     print(full_document[:400] + "...")
 elif interaction.status == "failed":
-    # Failed interactions report structured details in the .errors list.
+    # Failed interactions report structured details in the `.errors` list.
     print("Interaction failed:", interaction.errors)
 ```
 
@@ -715,7 +715,7 @@ import base64
 import httpx
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Download a sample cat image and base64-encode its bytes once.
@@ -740,7 +740,7 @@ interaction = client.interactions.create(
 
 print("Inline base64 image:\n", interaction.output_text)
 
-# You can also pass a remote image URL directly via uri without downloading it first.
+# You can also pass a remote image URL directly via `uri` without downloading it first.
 url_interaction = client.interactions.create(
     model="gemini-helium",
     input=[
@@ -783,11 +783,11 @@ from pathlib import Path
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Generate a 2K 16:9 PNG with Nano Banana 3 (the successor to Imagen).
-# Omit max_output_tokens when requesting image outputs.
+# Omit `max_output_tokens` when requesting image outputs.
 interaction = client.interactions.create(
     model="gemini-nano-banana-3",
     input=(
@@ -826,14 +826,14 @@ For more information, see the official documentation:
 Edit an existing image and apply multi-turn follow-up refinements with Nano Banana 3.
 
 ```python
-# Import standard library helpers, httpx, and the Google GenAI SDK.
+# Import standard library helpers, `httpx`, and the Google GenAI SDK.
 import base64
 from pathlib import Path
 
 import httpx
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Download a cat image to edit and base64-encode its bytes.
@@ -857,7 +857,7 @@ first_edit = Path("cat_with_hat.png")
 first_edit.write_bytes(base64.b64decode(interaction.output_image.data))
 print(f"Saved first edit to {first_edit}")
 
-# Refine the edited image in a second turn by chaining previous_interaction_id.
+# Refine the edited image in a second turn by chaining `previous_interaction_id`.
 follow_up = client.interactions.create(
     model="gemini-nano-banana-3",
     previous_interaction_id=interaction.id,
@@ -897,8 +897,8 @@ from pathlib import Path
 from google import genai
 from PIL import Image, ImageDraw
 
-# SVG layering and mask annotations require v1beta; allow a 300s timeout for 2K generation.
-# Do not set max_output_tokens when requesting image outputs from gemini-nano-banana-3.
+# SVG layering and mask annotations require `v1beta`; allow a 300s timeout for 2K generation.
+# Do not set `max_output_tokens` when requesting image outputs from `gemini-nano-banana-3`.
 client = genai.Client(http_options={"api_version": "v1beta", "timeout": 300_000})
 
 # 1. Layered editable SVG generation: request both an editable vector SVG and a 2K raster preview.
@@ -916,7 +916,7 @@ svg_interaction = client.interactions.create(
     },
 )
 
-# Iterate model_output steps to save both the layered SVG file and the PNG preview.
+# Iterate `model_output` steps to save both the layered SVG file and the PNG preview.
 preview_path = Path("poster_preview.png")
 for step in svg_interaction.steps or []:
     if step.type != "model_output":
@@ -951,7 +951,7 @@ mask_buf = io.BytesIO()
 mask_img.save(mask_buf, format="PNG")
 mask_bytes = mask_buf.getvalue()
 
-# Tag each input image with an image_metadata annotation identifying base_image and mask.
+# Tag each input image with an `image_metadata` annotation identifying `base_image` and `mask`.
 mask_interaction = client.interactions.create(
     model="gemini-nano-banana-3",
     input=[
@@ -1002,7 +1002,7 @@ For more information, see the official documentation:
 Detect objects in an image with structured JSON output and convert normalized coordinates to pixel coordinates.
 
 ```python
-# Import standard library utilities, httpx, Pillow, Pydantic, and the Google GenAI SDK.
+# Import standard library utilities, `httpx`, `Pillow`, Pydantic, and the Google GenAI SDK.
 import base64
 from io import BytesIO
 
@@ -1012,7 +1012,7 @@ from PIL import Image
 from pydantic import BaseModel
 
 
-# Define Pydantic models for each [ymin, xmin, ymax, xmax] bounding box and the full list.
+# Define Pydantic models for each `[ymin, xmin, ymax, xmax]` bounding box and the full list.
 class BoundingBox(BaseModel):
     box_2d: list[int]
     label: str
@@ -1022,7 +1022,7 @@ class BoundingBoxes(BaseModel):
     objects: list[BoundingBox]
 
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Download a sample cat image, base64-encode it, and read its actual pixel dimensions.
@@ -1089,14 +1089,14 @@ For more information, see the official documentation:
 Extract a subject onto a transparent RGBA PNG cutout using Nano Banana 3 native background removal.
 
 ```python
-# Import standard library helpers, httpx, and the Google GenAI SDK.
+# Import standard library helpers, `httpx`, and the Google GenAI SDK.
 import base64
 from pathlib import Path
 
 import httpx
 from google import genai
 
-# Transparent cutout segmentation uses the v1beta API version.
+# Transparent cutout segmentation uses the `v1beta` API version.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 # Download a sample cat image and base64-encode its bytes.
@@ -1156,10 +1156,10 @@ from pathlib import Path
 import httpx
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
-# Download a sample audio clip with a descriptive User-Agent (required by Wikimedia)
+# Download a sample audio clip with a descriptive `User-Agent` (required by Wikimedia)
 audio_url = (
     "https://upload.wikimedia.org/wikipedia/commons/1/1f/"
     "%22DayBreak%22_with_Jay_Young_on_the_USA_Radio_Network.ogg"
@@ -1216,12 +1216,12 @@ For more information, see the official documentation:
 
 ### Audio Transcription
 
-Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated gemini-transcribe-1 model.
+Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated `gemini-transcribe-1` model.
 
 ```python
 from google import genai
 
-# gemini-transcribe-1 currently requires the v1beta API version
+# `gemini-transcribe-1` currently requires the `v1beta` API version
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 # Upload a local audio file with the Files API
@@ -1292,12 +1292,12 @@ from pathlib import Path
 
 from google import genai
 
-# Native TTS on the Interactions API requires api_version="v1beta".
-# Use "gemini-3.8-flash-tts" for expressive speech, or "gemini-3.8-flash-lite-tts" for high-volume workloads.
+# Native TTS on the Interactions API requires `api_version="v1beta"`.
+# Use `gemini-3.8-flash-tts` for expressive speech, or `gemini-3.8-flash-lite-tts` for high-volume workloads.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
-# 1. Single-speaker TTS: pass speech_config as a list with a single voice dict.
-# Style directions live in speech_metadata annotations, and inline tags like <short pause> control pacing.
+# 1. Single-speaker TTS: pass `speech_config` as a list with a single voice dict.
+# Style directions live in `speech_metadata` annotations, and inline tags like `<short pause>` control pacing.
 single = client.interactions.create(
     model="gemini-3.8-flash-tts",
     input=[
@@ -1321,14 +1321,14 @@ single = client.interactions.create(
     generation_config={"speech_config": [{"voice": "Kore"}]},
 )
 
-# Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no wave module is needed.
+# Unary TTS returns a complete 24 kHz WAV file with a RIFF header, so no `wave` module is needed.
 # (Streaming TTS returns headerless PCM chunks instead.)
 single_bytes = base64.b64decode(single.output_audio.data)
 Path("single.wav").write_bytes(single_bytes)
 print(f"Saved single.wav ({len(single_bytes):,} bytes)")
 
-# 2. Multi-speaker dialogue: pass speech_config as a dict with a "speakers" list
-# mapping each speaker name in speech_metadata to a distinct voice.
+# 2. Multi-speaker dialogue: pass `speech_config` as a dict with a `speakers` list
+# mapping each speaker name in `speech_metadata` to a distinct voice.
 multi = client.interactions.create(
     model="gemini-3.8-flash-tts",
     input=[
@@ -1401,12 +1401,12 @@ from datetime import datetime, timedelta, timezone
 
 from google import genai
 
-# Live API sessions and ephemeral token minting require api_version="v1beta".
-# Use "gemini-live-1" for WebSocket voice sessions, or "gemini-live-duplex-1" for full-duplex WebRTC.
+# Live API sessions and ephemeral token minting require `api_version="v1beta"`.
+# Use `gemini-live-1` for WebSocket voice sessions, or `gemini-live-duplex-1` for full-duplex WebRTC.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 # 1. Mint a short-lived ephemeral token on your backend so browser or mobile clients
-# can connect directly to the Live API without exposing your long-lived GEMINI_API_KEY.
+# can connect directly to the Live API without exposing your long-lived `GEMINI_API_KEY`.
 interaction = client.interactions.create(
     model="gemini-live-1",
     store=False,
@@ -1435,12 +1435,12 @@ async def run_live_session() -> None:
         },
     ) as session:
         # Send text input in real time (to stream microphone audio instead, pass
-        # types.Blob(data=pcm_chunk, mime_type="audio/pcm;rate=16000") to send_realtime_input).
+        # `types.Blob(data=pcm_chunk, mime_type="audio/pcm;rate=16000")` to `send_realtime_input`).
         await session.send_realtime_input(
             text="In two short sentences, explain what makes a solar eclipse total."
         )
 
-        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until turn_complete.
+        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until `turn_complete`.
         pcm_chunks: list[bytes] = []
         transcript_parts: list[str] = []
 
@@ -1498,16 +1498,16 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
-# Lyria 4 requires api_version="v1beta" and can take over a minute to compose a full track,
-# so set a 5-minute client timeout (timeout is specified in milliseconds).
+# Lyria 4 requires `api_version="v1beta"` and can take over a minute to compose a full track,
+# so set a 5-minute client timeout (`timeout` is specified in milliseconds).
 # Lyria 4 is available on the paid tier ($0.10 per turn) and replaces the retired Lyria RealTime model.
 client = genai.Client(
     http_options=types.HttpOptions(api_version="v1beta", timeout=300_000)
 )
 
 # Turn 1: generate a 48 kHz stereo song with Lyria 4.
-# Guide track length in the prompt text — there is no separate duration parameter.
-# By default Lyria 4 returns MP3 audio; pass response_format={"type": "audio", "mime_type": "audio/wav"}
+# Guide track length in the prompt text — there is no separate `duration` parameter.
+# By default Lyria 4 returns MP3 audio; pass `response_format={"type": "audio", "mime_type": "audio/wav"}`
 # if you want uncompressed WAV instead.
 turn1 = client.interactions.create(
     model="lyria-4",
@@ -1523,11 +1523,11 @@ song_bytes = base64.b64decode(turn1.output_audio.data)
 Path("song.mp3").write_bytes(song_bytes)
 print(f"Saved song.mp3 ({len(song_bytes):,} bytes)")
 
-# Lyria 4 can also return lyrics or arrangement notes in output_text.
+# Lyria 4 can also return lyrics or arrangement notes in `output_text`.
 if turn1.output_text:
     print(f"Arrangement notes:\n{turn1.output_text}")
 
-# Turn 2: edit individual instrument stems across turns by passing previous_interaction_id.
+# Turn 2: edit individual instrument stems across turns by passing `previous_interaction_id`.
 turn2 = client.interactions.create(
     model="lyria-4",
     previous_interaction_id=turn1.id,
@@ -1559,18 +1559,18 @@ For more information, see the official documentation:
 
 ## Video
 
-Video understanding with Auto/Agentic processing, transcription, YouTube summaries, and Omni 1.2 Flash video generation and editing.
+Video understanding with `auto`/`agentic` processing, transcription, YouTube summaries, and Omni 1.2 Flash video generation and editing.
 
 ### Video Understanding (Q&A & Summarization)
 
-Upload a video with the Files API, wait for processing, and run both summarization and visual Q&A with gemini-helium.
+Upload a video with the Files API, wait for processing, and run both summarization and visual Q&A with `gemini-helium`.
 
 ```python
 import time
 
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Upload a local video file with the Files API
@@ -1585,9 +1585,9 @@ if video_file.state.name != "ACTIVE":
     raise RuntimeError(f"Video processing failed with state: {video_file.state.name}")
 
 # Video processing modes control how frames are sampled:
-# - "auto": lets Gemini pick the best strategy for the prompt.
-# - "agentic": inspects the video iteratively to read small text or fast details.
-# - "static" (or {"type": "static", "start_offset": ..., "end_offset": ..., "fps": ...}):
+# - `"auto"`: lets Gemini pick the best strategy for the prompt.
+# - `"agentic"`: inspects the video iteratively to read small text or fast details.
+# - `"static"` (or `{"type": "static", "start_offset": ..., "end_offset": ..., "fps": ...}`):
 #   extracts a fixed slice at a fixed frame rate upfront.
 interaction = client.interactions.create(
     model="gemini-helium",
@@ -1624,19 +1624,19 @@ For more information, see the official documentation:
 
 ### Video Transcription & Timestamps
 
-Generate a timestamped transcript of spoken audio and visual events from a video segment using gemini-helium.
+Generate a timestamped transcript of spoken audio and visual events from a video segment using `gemini-helium`.
 
 ```python
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Public YouTube URLs work directly in Interactions API inputs.
-# For local videos, upload with client.files.upload(file="talk.mp4") and pass video_file.uri.
+# For local videos, upload with `client.files.upload(file="talk.mp4")` and pass `video_file.uri`.
 video_url = "https://www.youtube.com/watch?v=9hE5-98ZeCg"
 
-# Use static processing with start_offset/end_offset to transcribe only the first minute
+# Use `static` processing with `start_offset`/`end_offset` to transcribe only the first minute
 interaction = client.interactions.create(
     model="gemini-helium",
     input=[
@@ -1682,7 +1682,7 @@ Summarize a public YouTube video directly from its URL using the Interactions AP
 ```python
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Pass the YouTube URL directly as a video content block
@@ -1719,13 +1719,13 @@ from pathlib import Path
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Turn 1: generate a 10-second 720p video with synchronized native audio.
-# gemini-omni-1.2-flash replaces Veo on the Gemini Developer API and generates up to 15s clips.
-# For >720p (1080p or 4k) videos larger than 4 MB, pass "delivery": "uri" in response_format
-# and download the file via client.files.download.
+# `gemini-omni-1.2-flash` replaces Veo on the Gemini Developer API and generates up to 15s clips.
+# For >720p (1080p or 4k) videos larger than 4 MB, pass `"delivery": "uri"` in `response_format`
+# and download the file via `client.files.download`.
 res1 = client.interactions.create(
     model="gemini-omni-1.2-flash",
     input=(
@@ -1745,7 +1745,7 @@ clip1_bytes = base64.b64decode(res1.output_video.data)
 Path("violin.mp4").write_bytes(clip1_bytes)
 print(f"Saved violin.mp4 ({len(clip1_bytes):,} bytes)")
 
-# Turn 2: edit the generated video conversationally by passing previous_interaction_id.
+# Turn 2: edit the generated video conversationally by passing `previous_interaction_id`.
 res2 = client.interactions.create(
     model="gemini-omni-1.2-flash",
     previous_interaction_id=res1.id,
@@ -1786,7 +1786,7 @@ import base64
 import httpx
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Part 1: PDF analysis with page slicing and explicit content layers.
@@ -1820,7 +1820,7 @@ pdf_interaction = client.interactions.create(
 )
 print("PDF Analysis:\n", pdf_interaction.output_text)
 
-# Part 2: Native Excel (.xlsx) analysis via the Files API.
+# Part 2: Native Excel (`.xlsx`) analysis via the Files API.
 # Inspect a specific sheet, cell range, and both evaluated values and underlying formulas.
 sheet_file = client.files.upload(file="budget.xlsx")
 
@@ -1900,10 +1900,10 @@ response = httpx.get(pdf_url)
 response.raise_for_status()
 pdf_b64 = base64.b64encode(response.content).decode("utf-8")
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
-# Enforce the Pydantic JSON Schema directly via response_format—no regex parsing needed
+# Enforce the Pydantic JSON Schema directly via `response_format`—no regex parsing needed
 interaction = client.interactions.create(
     model="gemini-helium",
     input=[
@@ -1978,7 +1978,7 @@ import time
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Create a multimodal File Search store backed by Gemini Embedding 2.
@@ -1992,7 +1992,7 @@ store = client.file_search_stores.create(
 print("Created store:", store.name)
 
 try:
-    # Upload a document with custom metadata for filtered retrieval (optional chunking_config is also supported).
+    # Upload a document with custom metadata for filtered retrieval (optional `chunking_config` is also supported).
     op = client.file_search_stores.upload_to_file_search_store(
         file="handbook.pdf",
         file_search_store_name=store.name,
@@ -2023,7 +2023,7 @@ try:
 
     print("\nAnswer:\n", interaction.output_text)
 
-    # Extract file_citation annotations attached to the model's output text blocks.
+    # Extract `file_citation` annotations attached to the model's output text blocks.
     citations: list[tuple[str | None, int | None, str | None]] = []
     for step in interaction.steps or []:
         if step.type == "model_output":
@@ -2104,18 +2104,18 @@ weather_tool = {
     },
 }
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Turn 1: Send the user prompt along with the available tool declarations.
-# Uses gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
+# Uses `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
 interaction = client.interactions.create(
     model="gemini-4-neon",
     input="What is the weather in Delft?",
     tools=[weather_tool],
 )
 
-# Inspect the returned steps for any function_call requests
+# Inspect the returned steps for any `function_call` requests
 function_calls = [
     step for step in (interaction.steps or []) if step.type == "function_call"
 ]
@@ -2140,8 +2140,8 @@ for fc in function_calls:
         }
     )
 
-# Turn 2: Return tool results using previous_interaction_id.
-# Passing previous_interaction_id preserves thought signatures automatically.
+# Turn 2: Return tool results using `previous_interaction_id`.
+# Passing `previous_interaction_id` preserves thought signatures automatically.
 if tool_results:
     final = client.interactions.create(
         model="gemini-4-neon",
@@ -2168,15 +2168,15 @@ For more information, see the official documentation:
 
 ### Dynamic Tool Retrieval
 
-Defer loading large tool catalogs with defer_loading and tool_search so the model pulls full JSON schemas only for the functions it needs.
+Defer loading large tool catalogs with `defer_loading` and `tool_search` so the model pulls full JSON schemas only for the functions it needs.
 
 ```python
 import json
 
 from google import genai
 
-# Dynamic tool retrieval requires the v1beta endpoint.
-# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+# Dynamic tool retrieval requires the `v1beta` endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client(http_options={"api_version": "v1beta"})
 MODEL = "gemini-4-neon"
 
@@ -2195,8 +2195,8 @@ def convert_currency(amount: float, from_currency: str, to_currency: str) -> dic
     }
 
 
-# Enable built-in tool_search alongside deferred function declarations.
-# Only name and short_description are shown up front; full schemas load on demand.
+# Enable built-in `tool_search` alongside deferred function declarations.
+# Only `name` and `short_description` are shown up front; full schemas load on demand.
 tools = [
     {"type": "tool_search"},
     {
@@ -2262,7 +2262,7 @@ tools = [
     },
 ]
 
-# Turn 1: The model searches the deferred catalog, loads convert_currency, and invokes it.
+# Turn 1: The model searches the deferred catalog, loads `convert_currency`, and invokes it.
 interaction = client.interactions.create(
     model=MODEL,
     input="Convert 100 USD to EUR.",
@@ -2290,8 +2290,8 @@ for step in interaction.steps or []:
                 }
             )
 
-# Turn 2: Send the function_result back with previous_interaction_id.
-# You must resend the full tools list on follow-up turns; omitting tools returns HTTP 400.
+# Turn 2: Send the `function_result` back with `previous_interaction_id`.
+# You must resend the full `tools` list on follow-up turns; omitting `tools` returns `HTTP 400`.
 if tool_results:
     final = client.interactions.create(
         model=MODEL,
@@ -2336,8 +2336,8 @@ from rich.syntax import Syntax
 console = Console()
 client = genai.Client()
 
-# Part 1: Sandboxed code execution for exact computation on gemini-4-neon
-# (paid tier; swap to "gemini-helium" on the free tier).
+# Part 1: Sandboxed code execution for exact computation on `gemini-4-neon`
+# (paid tier; swap to `gemini-helium` on the free tier).
 # Gemini writes Python, runs it in its sandbox, and incorporates the output.
 interaction = client.interactions.create(
     model="gemini-4-neon",
@@ -2382,7 +2382,7 @@ for step in interaction.steps or []:
                 out_path.write_bytes(base64.b64decode(block.data))
                 console.print(f"[green]Saved generated image to {out_path}[/green]")
 
-# Part 2: Agentic Vision — combine an image input with code_execution.
+# Part 2: Agentic Vision — combine an image input with `code_execution`.
 # Gemini writes Python to crop, zoom, and inspect fine details before answering.
 image_file = client.files.upload(file="circuit_board.jpg")
 
@@ -2435,7 +2435,7 @@ For more information, see the official documentation:
 
 ### Model Context Protocol (MCP)
 
-Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native ClientSession support.
+Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native `ClientSession` support.
 
 ```python
 import asyncio
@@ -2445,7 +2445,7 @@ from google.genai import types
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Part 1: Remote MCP server in the Interactions API.
@@ -2463,8 +2463,8 @@ remote_interaction = client.interactions.create(
 )
 print("Remote MCP:\n", remote_interaction.output_text)
 
-# Part 2: Local stdio MCP server with native ClientSession support.
-# No manual JSON Schema conversion is needed—pass the MCP session directly in tools=[session].
+# Part 2: Local stdio MCP server with native `ClientSession` support.
+# No manual JSON Schema conversion is needed—pass the MCP session directly in `tools=[session]`.
 server_params = StdioServerParameters(
     command="npx",
     args=["-y", "@philschmid/weather-mcp"],
@@ -2507,7 +2507,7 @@ Ground Gemini responses in live Google Search results and inspect returned sourc
 ```python
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Ask a time-sensitive question and enable Google Search as a tool
@@ -2575,12 +2575,12 @@ Let Gemini fetch and read specific web pages directly, then inspect retrieval st
 ```python
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Enable the built-in url_context tool so Gemini can retrieve pages referenced in the prompt.
+# Enable the built-in `url_context` tool so Gemini can retrieve pages referenced in the prompt.
 # Limits: up to 20 public URLs per request (34 MB max per URL).
-# You can combine {"type": "url_context"} with {"type": "google_search"} in the same tools list.
+# You can combine `{"type": "url_context"}` with `{"type": "google_search"}` in the same `tools` list.
 interaction = client.interactions.create(
     model="gemini-helium",
     input=(
@@ -2599,7 +2599,7 @@ for step in interaction.steps or []:
         print("Requested URLs:", step.arguments.urls)
     elif step.type == "url_context_result":
         print("\nRetrieval results:")
-        # Status is one of: 'success', 'error', 'paywall', or 'unsafe'.
+        # Status is one of: `success`, `error`, `paywall`, or `unsafe`.
         for result in step.result or []:
             print(f"- {result.url} -> {result.status}")
     elif step.type == "model_output":
@@ -2644,10 +2644,10 @@ Ground location-aware responses in live Google Maps data using latitude/longitud
 ```python
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Pass flat latitude and longitude keys inside the google_maps tool definition.
+# Pass flat `latitude` and `longitude` keys inside the `google_maps` tool definition.
 # These coordinates center the search in Delft, Netherlands.
 interaction = client.interactions.create(
     model="gemini-helium",
@@ -2727,11 +2727,11 @@ class ReleaseSummary(BaseModel):
     key_changes: list[str]
 
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Pattern 1: Combine built-in Google Search and URL Context with structured output
-# on gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
+# on `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
 grounded = client.interactions.create(
     model="gemini-4-neon",
     input=(
@@ -2787,7 +2787,7 @@ mixed = client.interactions.create(
     tools=[{"type": "google_search"}, inventory_tool],
 )
 
-# Inspect returned steps for custom function_call requests and send results back.
+# Inspect returned steps for custom `function_call` requests and send results back.
 tool_results = []
 for step in mixed.steps or []:
     if step.type == "function_call":
@@ -2837,12 +2837,12 @@ For more information, see the official documentation:
 
 ### Decisions API: Zero-Token Routing & Scoring
 
-Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the v1beta Decisions API.
+Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the `v1beta` Decisions API.
 
 ```python
 from google import genai
 
-# The Decisions API requires the v1beta endpoint.
+# The Decisions API requires the `v1beta` endpoint.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 # Evaluate all three question types against one shared input prefix in a single call.
@@ -2850,7 +2850,7 @@ result = client.decisions.create(
     model="gemini-decision-2",
     input="Audio cuts out on the left earcup. Fix it today or I cancel.",
     questions={
-        # Binary (noul) decision: returns a calibrated probability in [0.0, 1.0].
+        # Binary (`noul`) decision: returns a calibrated probability in [0.0, 1.0].
         "is_defect": {
             "type": "noul",
             "instructions": "Determine whether the message reports a hardware or product defect.",
@@ -2859,7 +2859,7 @@ result = client.decisions.create(
                 "false_description": "The message is a billing, shipping, or general inquiry without a defect.",
             },
         },
-        # Multi-class (choice) decision: picks one label with calibrated class probabilities.
+        # Multi-class (`choice`) decision: picks one label with calibrated class probabilities.
         "department": {
             "type": "choice",
             "instructions": "Route the support ticket to the single best team.",
@@ -2870,7 +2870,7 @@ result = client.decisions.create(
                 "other": "Anything that does not fit billing, technical, or shipping.",
             },
         },
-        # Ordinal rubric (score) decision: scores from 0 to N-1 using ordered criteria.
+        # Ordinal rubric (`score`) decision: scores from 0 to N-1 using ordered criteria.
         "churn_risk": {
             "type": "score",
             "instructions": "Rate the customer's immediate cancellation risk.",
@@ -2884,16 +2884,16 @@ result = client.decisions.create(
     },
 )
 
-# Read the binary noul probability (0.0 = false, 1.0 = true) and confidence score.
+# Read the binary `noul` probability (0.0 = false, 1.0 = true) and confidence score.
 n = result.answers["is_defect"]
 print(f"is_defect: {n.noul:.3f} (confidence={n.confidence:.3f})")
 
-# Read the routed choice, confidence, and per-class probability distribution.
+# Read the routed `choice`, confidence, and per-class probability distribution.
 c = result.answers["department"]
 print(f"department: {c.choice} (confidence={c.confidence:.3f})")
 print(f"  probabilities: {c.probabilities}")
 
-# Read the expected rubric score (float), nearest legend bucket, and probabilities (keys are "0", "1", ...).
+# Read the expected rubric `score` (`float`), nearest `legend` bucket, and `probabilities` (keys are `"0"`, `"1"`, ...).
 s = result.answers["churn_risk"]
 nearest_bucket = str(round(s.score))
 print(
@@ -2923,21 +2923,21 @@ For more information, see the official documentation:
 
 ### Deep Research Agent
 
-Run an asynchronous multi-step web research workflow with collaborative planning using the v1beta Deep Research agent.
+Run an asynchronous multi-step web research workflow with collaborative planning using the `v1beta` Deep Research agent.
 
 ```python
 import time
 
 from google import genai
 
-# Deep Research runs on the v1beta Interactions API endpoint.
+# Deep Research runs on the `v1beta` Interactions API endpoint.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
-# Use deep-research-preview-04-2026 for standard runs, or swap in
-# deep-research-max-preview-04-2026 when you need maximum research depth.
+# Use `deep-research-preview-04-2026` for standard runs, or swap in
+# `deep-research-max-preview-04-2026` when you need maximum research depth.
 AGENT = "deep-research-preview-04-2026"
 
-# Turn 1: Ask the agent to draft a research plan first (collaborative_planning=True).
+# Turn 1: Ask the agent to draft a research plan first (`collaborative_planning=True`).
 plan = client.interactions.create(
     agent=AGENT,
     input="Research the evolution of Google TPUs and their impact on AI training.",
@@ -2961,7 +2961,7 @@ if plan_res.status == "failed":
 
 print("\nProposed research plan:\n", plan_res.output_text)
 
-# Turn 2: Approve the plan and run the full research job via previous_interaction_id.
+# Turn 2: Approve the plan and run the full research job via `previous_interaction_id`.
 run = client.interactions.create(
     agent=AGENT,
     input="Looks good, proceed with the research.",
@@ -3016,7 +3016,7 @@ Run an autonomous coding agent inside a remote Ubuntu Linux sandbox, continue wo
 ```python
 from google import genai
 
-# Managed agents and remote sandboxes require the v1beta endpoint.
+# Managed agents and remote sandboxes require the `v1beta` endpoint.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 AGENT = "antigravity-preview-09-2026"
@@ -3029,7 +3029,7 @@ AGENT_CONFIG = {
 env_id: str | None = None
 
 try:
-    # Turn 1: Passing environment="remote" provisions a fresh Ubuntu Linux sandbox
+    # Turn 1: Passing `environment="remote"` provisions a fresh Ubuntu Linux sandbox
     # with Python and Node pre-installed for the agent to execute code.
     interaction = client.interactions.create(
         agent=AGENT,
@@ -3046,7 +3046,7 @@ try:
     print(f"Environment ID: {env_id}")
     print(f"\nTurn 1 output:\n{interaction.output_text}")
 
-    # Turn 2: Continue in the same sandbox by passing both previous_interaction_id
+    # Turn 2: Continue in the same sandbox by passing both `previous_interaction_id`
     # and the existing environment ID so files and state stay intact.
     followup = client.interactions.create(
         agent=AGENT,
@@ -3131,7 +3131,7 @@ For more information, see the official documentation:
 
 ### Computer Use Agent
 
-Drive a real Chromium browser with Playwright by pairing screenshots with the built-in computer_use tool and a bounded action loop.
+Drive a real Chromium browser with Playwright by pairing screenshots with the built-in `computer_use` tool and a bounded action loop.
 
 ```python
 import base64
@@ -3144,12 +3144,12 @@ VIEWPORT_WIDTH = 1440
 VIEWPORT_HEIGHT = 900
 MAX_TURNS = 5
 
-# Computer Use works on the default v1 Interactions endpoint.
-# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+# Computer Use works on the default `v1` Interactions endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client()
 MODEL = "gemini-4-neon"
 
-# Declare the built-in browser computer_use tool with prompt injection detection enabled,
+# Declare the built-in browser `computer_use` tool with prompt injection detection enabled,
 # excluding low-level pointer/key-hold actions this demo does not wire up.
 tools = [
     {
@@ -3249,7 +3249,7 @@ with sync_playwright() as p:
     )
 
     for turn in range(1, MAX_TURNS + 1):
-        # Computer Use actions arrive as standard function_call steps.
+        # Computer Use actions arrive as standard `function_call` steps.
         function_calls = [
             step for step in (interaction.steps or []) if step.type == "function_call"
         ]
@@ -3288,7 +3288,7 @@ with sync_playwright() as p:
             else:
                 page.wait_for_timeout(500)
 
-            # Return the updated URL and fresh screenshot as a function_result.
+            # Return the updated URL and fresh screenshot as a `function_result`.
             tool_results.append(
                 {
                     "type": "function_result",
@@ -3305,7 +3305,7 @@ with sync_playwright() as p:
                 }
             )
 
-        # Pass previous_interaction_id and re-pass tools on every follow-up turn.
+        # Pass `previous_interaction_id` and re-pass `tools` on every follow-up turn.
         interaction = client.interactions.create(
             model=MODEL,
             previous_interaction_id=interaction.id,
@@ -3343,7 +3343,7 @@ Query the input and output token limits of Gemini models dynamically using the M
 ```python
 from google import genai
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 
 # Inspect live token limits for current Gemini models rather than hardcoding them,
@@ -3361,7 +3361,7 @@ for model_name in models:
     print(f"  Input token limit:  {model_info.input_token_limit:,}")
     print(f"  Output token limit: {model_info.output_token_limit:,}")
 
-# You can also discover every model available to your API key with client.models.list().
+# You can also discover every model available to your API key with `client.models.list()`.
 available_models = [model.name for model in client.models.list()]
 print(f"\nAvailable models ({len(available_models)} total), first 3:")
 for name in available_models[:3]:
@@ -3403,12 +3403,12 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 model = "gemini-helium"
 
-# Token counting uses client.models.count_tokens (there is no
-# client.interactions.count_tokens method).
+# Token counting uses `client.models.count_tokens` (there is no
+# `client.interactions.count_tokens` method).
 prompt = "Explain why cats purr in three concise bullet points."
 text_count = client.models.count_tokens(model=model, contents=prompt)
 print(f"Text prompt tokens: {text_count.total_tokens}")
@@ -3424,7 +3424,7 @@ multimodal_count = client.models.count_tokens(
 )
 print(f"Multimodal prompt tokens (text + image): {multimodal_count.total_tokens}")
 
-# Run the interaction and inspect the actual billed token counts in interaction.usage.
+# Run the interaction and inspect the actual billed token counts in `interaction.usage`.
 interaction = client.interactions.create(model=model, input=prompt)
 print(f"\nResponse:\n{interaction.output_text}")
 
@@ -3465,10 +3465,10 @@ Reduce latency and input token costs on repeated queries over large documents us
 ```python
 from google import genai
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 
-# Gemini 4 uses implicit context caching automatically — explicit client.caches.create()
+# Gemini 4 uses implicit context caching automatically — explicit `client.caches.create()`
 # is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens
 # is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours
 # of encrypted SSD durability.
@@ -3491,7 +3491,7 @@ questions = [
 
 try:
     for index, question in enumerate(questions, start=1):
-        # Uses gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
+        # Uses `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
         interaction = client.interactions.create(
             model="gemini-4-neon",
             system_instruction=system_instruction,
@@ -3505,7 +3505,7 @@ try:
             ],
         )
 
-        # Compare total_cached_tokens across requests to observe the implicit cache hit.
+        # Compare `total_cached_tokens` across requests to observe the implicit cache hit.
         usage = interaction.usage
         cached = usage.total_cached_tokens if usage else 0
         total_in = usage.total_input_tokens if usage else 0
@@ -3548,8 +3548,8 @@ from google.genai import types
 from google.genai._interactions import APIError, APIStatusError
 
 # Configure HTTP timeouts (in milliseconds) and exponential backoff retries directly on
-# the client. The SDK automatically retries matching transient status codes (like 429
-# rate limits and 5xx server errors) with jittered delays.
+# the client. The SDK automatically retries matching transient status codes (like `429`
+# rate limits and `5xx` server errors) with jittered delays.
 client = genai.Client(
     http_options=types.HttpOptions(
         timeout=30_000,
@@ -3564,9 +3564,9 @@ client = genai.Client(
     )
 )
 
-# Note on exception types: client.interactions.* raises google.genai._interactions.APIError
-# (and its subclass APIStatusError for HTTP status failures), whereas client.models.*
-# raises google.genai.errors.APIError.
+# Note on exception types: `client.interactions.*` raises `google.genai._interactions.APIError`
+# (and its subclass `APIStatusError` for HTTP status failures), whereas `client.models.*`
+# raises `google.genai.errors.APIError`.
 try:
     interaction = client.interactions.create(
         model="gemini-helium",
@@ -3591,7 +3591,7 @@ For more information, see the official documentation:
 
 ### Async concurrent requests
 
-Send multiple requests to the Gemini Interactions API concurrently using asyncio and the SDK's native async client.
+Send multiple requests to the Gemini Interactions API concurrently using `asyncio` and the SDK's native async client.
 
 ```python
 import asyncio
@@ -3651,10 +3651,10 @@ import time
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# 1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).
+# 1. Batch API (50% discount, asynchronous 24-hour SLA via `client.batches`).
 inline_requests = [
     {"contents": [{"parts": [{"text": "Tell me a one-sentence joke about Python."}], "role": "user"}]},
     {"contents": [{"parts": [{"text": "Why is the sky blue in one sentence?"}], "role": "user"}]},
@@ -3696,7 +3696,7 @@ flex_res = flex_client.interactions.create(
 print(f"\nFlex tier used: {flex_res.service_tier}")
 print(f"Flex output: {flex_res.output_text}")
 
-# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to "standard").
+# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to `standard`).
 prio_res = client.interactions.create(
     model="gemini-helium",
     input="Give one practical tip for cutting p99 API tail latency.",
@@ -3739,13 +3739,13 @@ import time
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 
 # Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.
-# Static webhooks sign payloads with HMAC-SHA256 ("v1,..."), whereas dynamic webhooks
-# sign payloads with Ed25519 keys published via JWKS ("v1a,...").
+# Static webhooks sign payloads with HMAC-SHA256 (`v1,...`), whereas dynamic webhooks
+# sign payloads with Ed25519 keys published via JWKS (`v1a,...`).
 def verify_static_webhook(
     raw_body: bytes,
     webhook_id: str,
@@ -3762,12 +3762,12 @@ def verify_static_webhook(
     if abs(time.time() - ts) > 300:
         return False
 
-    # Decode the signing secret after stripping the "whsec_" prefix.
+    # Decode the signing secret after stripping the `whsec_` prefix.
     key = base64.b64decode(secret.removeprefix("whsec_"))
     signed_content = f"{webhook_id}.{timestamp}.".encode() + raw_body
     expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()
 
-    # The webhook-signature header may hold space-separated versioned signatures during rotation.
+    # The `webhook-signature` header may hold space-separated versioned signatures during rotation.
     for entry in signature_header.split(" "):
         version, _, sig = entry.partition(",")
         if version == "v1" and hmac.compare_digest(sig, expected):
@@ -3787,11 +3787,11 @@ wh = client.webhooks.create(
 )
 
 try:
-    # Store new_signing_secret immediately — the API returns it ONLY ONCE at creation time.
+    # Store `new_signing_secret` immediately — the API returns it ONLY ONCE at creation time.
     signing_secret = wh.new_signing_secret
     print(f"Created static webhook: {wh.id} (secret received: {bool(signing_secret)})")
 
-    # List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).
+    # List registered webhooks via `.webhooks` (`client.webhooks.list()` returns a `WebhookListResponse`).
     for existing in client.webhooks.list().webhooks or []:
         print(f"Registered webhook: {existing.id} -> {existing.uri}")
 
@@ -3800,8 +3800,8 @@ try:
     print(f"Sent ping event to {wh.id}")
 
     # 2. Dynamic per-request webhook: attach a destination URL to a single background interaction.
-    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),
-    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).
+    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (`v1,...`),
+    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (`v1a,...`).
     interaction = client.interactions.create(
         model="gemini-helium",
         input="Write a concise release checklist for a Python package.",
@@ -3852,7 +3852,7 @@ For more information, see the official documentation:
 
 ### Multimodal and text embeddings
 
-Generate normalized text and multimodal embeddings in a shared vector space using gemini-embedding-2.
+Generate normalized text and multimodal embeddings in a shared vector space using `gemini-embedding-2`.
 
 ```python
 from pathlib import Path
@@ -3860,12 +3860,12 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 model = "gemini-embedding-2"
 
-# gemini-embedding-2 does not accept task_type in EmbedContentConfig. Instead, encode
-# the retrieval task directly in the prompt prefix. Setting output_dimensionality=768
+# `gemini-embedding-2` does not accept `task_type` in `EmbedContentConfig`. Instead, encode
+# the retrieval task directly in the prompt prefix. Setting `output_dimensionality=768`
 # returns compact, auto-normalized unit vectors.
 documents = [
     "title: Siamese cat | text: Sleek, vocal cats known for striking blue eyes.",
@@ -3873,7 +3873,7 @@ documents = [
     "title: Cat nutrition | text: Balanced wet and dry food for healthy felines.",
 ]
 
-# Wrap each document in its own types.Content so gemini-embedding-2 returns one vector
+# Wrap each document in its own `types.Content` so `gemini-embedding-2` returns one vector
 # per document (passing a flat list of strings aggregates them into a single embedding).
 text_result = client.models.embed_content(
     model=model,
@@ -3898,7 +3898,7 @@ multimodal_result = client.models.embed_content(
 query_vec = multimodal_result.embeddings[0].values
 print(f"\nMultimodal embedding ({len(query_vec)}d) generated.")
 
-# Because 768-d vectors from gemini-embedding-2 are auto-normalized, the dot product
+# Because 768-d vectors from `gemini-embedding-2` are auto-normalized, the dot product
 # equals cosine similarity directly.
 print("\nCosine similarity against text documents:")
 for doc, emb in zip(documents, text_result.embeddings):
@@ -3934,14 +3934,14 @@ Configure per-category safety thresholds on the Interactions API and inspect int
 ```python
 from google import genai
 
-# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+# Initialize the client (reads `GEMINI_API_KEY` from the environment automatically).
 client = genai.Client()
 
-# Gemini 2.5+ and Gemini 4 models default configurable safety filters to "off",
+# Gemini 2.5+ and Gemini 4 models default configurable safety filters to `off`,
 # relying on built-in model safety unless you tighten specific categories.
-# Supported categories include: hate_speech, dangerous_content, harassment,
-# sexually_explicit, and civic_integrity.
-# Thresholds: block_low_and_above, block_medium_and_above, block_only_high, block_none, off.
+# Supported categories include: `hate_speech`, `dangerous_content`, `harassment`,
+# `sexually_explicit`, and `civic_integrity`.
+# Thresholds: `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`, `off`.
 interaction = client.interactions.create(
     model="gemini-helium",
     input="Write a lighthearted reminder about keeping a community forum welcoming.",
@@ -3951,7 +3951,7 @@ interaction = client.interactions.create(
     ],
 )
 
-# Check interaction.status and output_text to handle blocked or incomplete responses cleanly.
+# Check `interaction.status` and `output_text` to handle blocked or incomplete responses cleanly.
 print(f"Status: {interaction.status}")
 if interaction.status == "completed" and interaction.output_text:
     print(interaction.output_text)
@@ -3985,9 +3985,9 @@ client = OpenAI(
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
 )
 
-# 1. Chat completions with reasoning_effort mapped to Gemini's thinking_level.
-# Supported values map to thinking levels ("low", "medium", "high");
-# "minimal" is only supported on "gemini-helium" (which also works on the free tier).
+# 1. Chat completions with `reasoning_effort` mapped to Gemini's `thinking_level`.
+# Supported values map to thinking levels (`low`, `medium`, `high`);
+# `minimal` is only supported on `gemini-helium` (which also works on the free tier).
 chat = client.chat.completions.create(
     model="gemini-4-neon",
     reasoning_effort="medium",
@@ -4002,7 +4002,7 @@ chat = client.chat.completions.create(
 print(chat.choices[0].message.content)
 
 
-# 2. Structured outputs with Pydantic using client.beta.chat.completions.parse.
+# 2. Structured outputs with Pydantic using `client.beta.chat.completions.parse`.
 class CalendarEvent(BaseModel):
     name: str
     date: str
@@ -4023,7 +4023,7 @@ completion = client.beta.chat.completions.parse(
 event = completion.choices[0].message.parsed
 print(f"\nParsed event: {event}")
 
-# 3. Embeddings through the same OpenAI client using gemini-embedding-2.
+# 3. Embeddings through the same OpenAI client using `gemini-embedding-2`.
 embedding = client.embeddings.create(
     model="gemini-embedding-2",
     input="Gemini works with the OpenAI Python SDK.",
@@ -4054,9 +4054,9 @@ Call Gemini models through LiteLLM's unified interface, including structured out
 import litellm
 from pydantic import BaseModel
 
-# LiteLLM reads GEMINI_API_KEY from the environment automatically.
-# Prefix Gemini model IDs with "gemini/" — e.g. "gemini/gemini-3.5-flash-lite" for fast,
-# low-cost tasks or "gemini/gemini-helium" for flagship reasoning.
+# LiteLLM reads `GEMINI_API_KEY` from the environment automatically.
+# Prefix Gemini model IDs with `gemini/` — e.g. `gemini/gemini-3.5-flash-lite` for fast,
+# low-cost tasks or `gemini/gemini-helium` for flagship reasoning.
 model = "gemini/gemini-3.5-flash-lite"
 
 # Make a standard text completion call through LiteLLM.
@@ -4074,7 +4074,7 @@ class Response(BaseModel):
     fun_fact: str
 
 
-# Pass the Pydantic model directly to response_format for structured output.
+# Pass the Pydantic model directly to `response_format` for structured output.
 structured = litellm.completion(
     model=model,
     messages=[{"role": "user", "content": "Tell me about Maine Coon cats."}],

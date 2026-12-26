@@ -4,9 +4,9 @@
 import litellm
 from pydantic import BaseModel
 
-# LiteLLM reads GEMINI_API_KEY from the environment automatically.
-# Prefix Gemini model IDs with "gemini/" — e.g. "gemini/gemini-3.5-flash-lite" for fast,
-# low-cost tasks or "gemini/gemini-helium" for flagship reasoning.
+# LiteLLM reads `GEMINI_API_KEY` from the environment automatically.
+# Prefix Gemini model IDs with `gemini/` — e.g. `gemini/gemini-3.5-flash-lite` for fast,
+# low-cost tasks or `gemini/gemini-helium` for flagship reasoning.
 model = "gemini/gemini-3.5-flash-lite"
 
 # Make a standard text completion call through LiteLLM.
@@ -24,7 +24,7 @@ class Response(BaseModel):
     fun_fact: str
 
 
-# Pass the Pydantic model directly to response_format for structured output.
+# Pass the Pydantic model directly to `response_format` for structured output.
 structured = litellm.completion(
     model=model,
     messages=[{"role": "user", "content": "Tell me about Maine Coon cats."}],

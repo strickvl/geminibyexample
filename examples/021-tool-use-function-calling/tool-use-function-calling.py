@@ -35,18 +35,18 @@ weather_tool = {
     },
 }
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Turn 1: Send the user prompt along with the available tool declarations.
-# Uses gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
+# Uses `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
 interaction = client.interactions.create(
     model="gemini-4-neon",
     input="What is the weather in Delft?",
     tools=[weather_tool],
 )
 
-# Inspect the returned steps for any function_call requests
+# Inspect the returned steps for any `function_call` requests
 function_calls = [
     step for step in (interaction.steps or []) if step.type == "function_call"
 ]
@@ -71,8 +71,8 @@ for fc in function_calls:
         }
     )
 
-# Turn 2: Return tool results using previous_interaction_id.
-# Passing previous_interaction_id preserves thought signatures automatically.
+# Turn 2: Return tool results using `previous_interaction_id`.
+# Passing `previous_interaction_id` preserves thought signatures automatically.
 if tool_results:
     final = client.interactions.create(
         model="gemini-4-neon",

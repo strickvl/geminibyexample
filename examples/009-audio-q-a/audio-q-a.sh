@@ -1,4 +1,4 @@
-# Install the Google GenAI SDK and httpx for downloading the sample clip
+# Install the Google GenAI SDK and `httpx` for downloading the sample clip
 $ uv pip install google-genai httpx
 
 # Run the script

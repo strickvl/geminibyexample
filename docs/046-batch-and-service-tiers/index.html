@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -228,10 +235,10 @@
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# 1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).
+# 1. Batch API (50% discount, asynchronous 24-hour SLA via `client.batches`).
 inline_requests = [
     {&quot;contents&quot;: [{&quot;parts&quot;: [{&quot;text&quot;: &quot;Tell me a one-sentence joke about Python.&quot;}], &quot;role&quot;: &quot;user&quot;}]},
     {&quot;contents&quot;: [{&quot;parts&quot;: [{&quot;text&quot;: &quot;Why is the sky blue in one sentence?&quot;}], &quot;role&quot;: &quot;user&quot;}]},
@@ -273,7 +280,7 @@ flex_res = flex_client.interactions.create(
 print(f&quot;\nFlex tier used: {flex_res.service_tier}&quot;)
 print(f&quot;Flex output: {flex_res.output_text}&quot;)
 
-# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to &quot;standard&quot;).
+# 3. Priority inference (low-latency non-sheddable compute, falls back gracefully to `standard`).
 prio_res = client.interactions.create(
     model=&quot;gemini-helium&quot;,
     input=&quot;Give one practical tip for cutting p99 API tail latency.&quot;,
@@ -299,7 +306,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the default v1 client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the default <code>v1</code> client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -308,7 +315,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">1. Batch API (50% discount, asynchronous 24-hour SLA via client.batches).</div>
+                    <div style="font-size: 0.9em; color: #555;">1. Batch API (50% discount, asynchronous 24-hour SLA via <code>client.batches</code>).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">inline_requests = [
@@ -367,7 +374,7 @@ print(f&quot;Flex output: {flex_res.output_text}&quot;)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">3. Priority inference (low-latency non-sheddable compute, falls back gracefully to &quot;standard&quot;).</div>
+                    <div style="font-size: 0.9em; color: #555;">3. Priority inference (low-latency non-sheddable compute, falls back gracefully to <code>standard</code>).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">prio_res = client.interactions.create(

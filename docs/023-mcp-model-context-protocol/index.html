@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -231,7 +238,7 @@ from google.genai import types
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Part 1: Remote MCP server in the Interactions API.
@@ -249,8 +256,8 @@ remote_interaction = client.interactions.create(
 )
 print(&quot;Remote MCP:\n&quot;, remote_interaction.output_text)
 
-# Part 2: Local stdio MCP server with native ClientSession support.
-# No manual JSON Schema conversion is needed—pass the MCP session directly in tools=[session].
+# Part 2: Local stdio MCP server with native `ClientSession` support.
+# No manual JSON Schema conversion is needed—pass the MCP session directly in `tools=[session]`.
 server_params = StdioServerParameters(
     command=&quot;npx&quot;,
     args=[&quot;-y&quot;, &quot;@philschmid/weather-mcp&quot;],
@@ -274,7 +281,7 @@ asyncio.run(run_local_mcp())</pre>
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native ClientSession support.
+                Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native <code>ClientSession</code> support.
             </p>
             <div class="row">
                 <div class="docs">
@@ -292,7 +299,7 @@ from mcp.client.stdio import stdio_client</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your <code>GEMINI_API_KEY</code> environment variable</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -321,7 +328,7 @@ print(&quot;Remote MCP:\n&quot;, remote_interaction.output_text)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Part 2: Local stdio MCP server with native ClientSession support.<br>No manual JSON Schema conversion is needed—pass the MCP session directly in tools=[session].</div>
+                    <div style="font-size: 0.9em; color: #555;">Part 2: Local stdio MCP server with native <code>ClientSession</code> support.<br>No manual JSON Schema conversion is needed—pass the MCP session directly in <code>tools=[session]</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">server_params = StdioServerParameters(
@@ -350,7 +357,7 @@ asyncio.run(run_local_mcp())</code></pre>
             <h2>Running the Example</h2>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Install the Google GenAI SDK and the MCP Python client<br>Note: Part 2 launches a local stdio MCP server via Node.js (npx must be on your PATH)
+                    Install the Google GenAI SDK and the MCP Python client<br>Note: Part 2 launches a local stdio MCP server via Node.js (<code>npx</code> must be on your <code>PATH</code>)
                 </div>
                 <div class="code">
                     <div class="buttons">

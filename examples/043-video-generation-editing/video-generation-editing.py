@@ -7,13 +7,13 @@ from pathlib import Path
 
 from google import genai
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Turn 1: generate a 10-second 720p video with synchronized native audio.
-# gemini-omni-1.2-flash replaces Veo on the Gemini Developer API and generates up to 15s clips.
-# For >720p (1080p or 4k) videos larger than 4 MB, pass "delivery": "uri" in response_format
-# and download the file via client.files.download.
+# `gemini-omni-1.2-flash` replaces Veo on the Gemini Developer API and generates up to 15s clips.
+# For >720p (1080p or 4k) videos larger than 4 MB, pass `"delivery": "uri"` in `response_format`
+# and download the file via `client.files.download`.
 res1 = client.interactions.create(
     model="gemini-omni-1.2-flash",
     input=(
@@ -33,7 +33,7 @@ clip1_bytes = base64.b64decode(res1.output_video.data)
 Path("violin.mp4").write_bytes(clip1_bytes)
 print(f"Saved violin.mp4 ({len(clip1_bytes):,} bytes)")
 
-# Turn 2: edit the generated video conversationally by passing previous_interaction_id.
+# Turn 2: edit the generated video conversationally by passing `previous_interaction_id`.
 res2 = client.interactions.create(
     model="gemini-omni-1.2-flash",
     previous_interaction_id=res1.id,

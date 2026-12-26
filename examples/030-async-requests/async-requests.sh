@@ -1,7 +1,7 @@
 # Install the Google Gen AI SDK
 $ uv pip install google-genai
 
-# Run the async script (requires GEMINI_API_KEY in your environment)
+# Run the async script (requires `GEMINI_API_KEY` in your environment)
 $ uv run async-requests.py
 Prompt: Tell me one surprising fact about cats in a single sentence.
 Answer: Cats cannot taste sweetness because they lack a functional receptor gene for sweet flavors.

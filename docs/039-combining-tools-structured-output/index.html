@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -237,11 +244,11 @@ class ReleaseSummary(BaseModel):
     key_changes: list[str]
 
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Pattern 1: Combine built-in Google Search and URL Context with structured output
-# on gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).
+# on `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
 grounded = client.interactions.create(
     model=&quot;gemini-4-neon&quot;,
     input=(
@@ -297,7 +304,7 @@ mixed = client.interactions.create(
     tools=[{&quot;type&quot;: &quot;google_search&quot;}, inventory_tool],
 )
 
-# Inspect returned steps for custom function_call requests and send results back.
+# Inspect returned steps for custom `function_call` requests and send results back.
 tool_results = []
 for step in mixed.steps or []:
     if step.type == &quot;function_call&quot;:
@@ -354,7 +361,7 @@ from pydantic import BaseModel</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the default v1 client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the default <code>v1</code> client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -363,7 +370,7 @@ from pydantic import BaseModel</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Pattern 1: Combine built-in Google Search and URL Context with structured output<br>on gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).</div>
+                    <div style="font-size: 0.9em; color: #555;">Pattern 1: Combine built-in Google Search and URL Context with structured output<br>on <code>gemini-4-neon</code> (paid tier; swap to <code>gemini-helium</code> on the free tier).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">grounded = client.interactions.create(
@@ -442,7 +449,7 @@ inventory_tool = {
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Inspect returned steps for custom function_call requests and send results back.</div>
+                    <div style="font-size: 0.9em; color: #555;">Inspect returned steps for custom <code>function_call</code> requests and send results back.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">tool_results = []

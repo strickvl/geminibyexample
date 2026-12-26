@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -258,18 +265,18 @@ weather_tool = {
     },
 }
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Turn 1: Send the user prompt along with the available tool declarations.
-# Uses gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).
+# Uses `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
 interaction = client.interactions.create(
     model=&quot;gemini-4-neon&quot;,
     input=&quot;What is the weather in Delft?&quot;,
     tools=[weather_tool],
 )
 
-# Inspect the returned steps for any function_call requests
+# Inspect the returned steps for any `function_call` requests
 function_calls = [
     step for step in (interaction.steps or []) if step.type == &quot;function_call&quot;
 ]
@@ -294,8 +301,8 @@ for fc in function_calls:
         }
     )
 
-# Turn 2: Return tool results using previous_interaction_id.
-# Passing previous_interaction_id preserves thought signatures automatically.
+# Turn 2: Return tool results using `previous_interaction_id`.
+# Passing `previous_interaction_id` preserves thought signatures automatically.
 if tool_results:
     final = client.interactions.create(
         model=&quot;gemini-4-neon&quot;,
@@ -364,7 +371,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your <code>GEMINI_API_KEY</code> environment variable</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -373,7 +380,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 1: Send the user prompt along with the available tool declarations.<br>Uses gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 1: Send the user prompt along with the available tool declarations.<br>Uses <code>gemini-4-neon</code> (paid tier; swap to <code>gemini-helium</code> on the free tier).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -386,7 +393,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Inspect the returned steps for any function_call requests</div>
+                    <div style="font-size: 0.9em; color: #555;">Inspect the returned steps for any <code>function_call</code> requests</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">function_calls = [
@@ -417,7 +424,7 @@ for fc in function_calls:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 2: Return tool results using previous_interaction_id.<br>Passing previous_interaction_id preserves thought signatures automatically.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 2: Return tool results using <code>previous_interaction_id</code>.<br>Passing <code>previous_interaction_id</code> preserves thought signatures automatically.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">if tool_results:

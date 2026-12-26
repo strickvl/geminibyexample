@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -228,7 +235,7 @@
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Create a multimodal File Search store backed by Gemini Embedding 2.
@@ -242,7 +249,7 @@ store = client.file_search_stores.create(
 print(&quot;Created store:&quot;, store.name)
 
 try:
-    # Upload a document with custom metadata for filtered retrieval (optional chunking_config is also supported).
+    # Upload a document with custom metadata for filtered retrieval (optional `chunking_config` is also supported).
     op = client.file_search_stores.upload_to_file_search_store(
         file=&quot;handbook.pdf&quot;,
         file_search_store_name=store.name,
@@ -273,7 +280,7 @@ try:
 
     print(&quot;\nAnswer:\n&quot;, interaction.output_text)
 
-    # Extract file_citation annotations attached to the model&#x27;s output text blocks.
+    # Extract `file_citation` annotations attached to the model&#x27;s output text blocks.
     citations: list[tuple[str | None, int | None, str | None]] = []
     for step in interaction.steps or []:
         if step.type == &quot;model_output&quot;:
@@ -309,7 +316,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -335,7 +342,7 @@ try:</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Upload a document with custom metadata for filtered retrieval (optional chunking_config is also supported).</div>
+                    <div style="font-size: 0.9em; color: #555;">Upload a document with custom metadata for filtered retrieval (optional <code>chunking_config</code> is also supported).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    op = client.file_search_stores.upload_to_file_search_store(
@@ -384,7 +391,7 @@ try:</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Extract file_citation annotations attached to the model&#x27;s output text blocks.</div>
+                    <div style="font-size: 0.9em; color: #555;">Extract <code>file_citation</code> annotations attached to the model&#x27;s output text blocks.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    citations: list[tuple[str | None, int | None, str | None]] = []
@@ -432,7 +439,7 @@ finally:</code></pre>
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the File Search RAG example (with handbook.pdf in the current directory)
+                    Run the File Search RAG example (with <code>handbook.pdf</code> in the current directory)
                 </div>
                 <div class="code">
                     <div class="buttons">

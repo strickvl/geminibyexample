@@ -1,9 +1,9 @@
 # Audio Transcription
-# Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated gemini-transcribe-1 model.
+# Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated `gemini-transcribe-1` model.
 
 from google import genai
 
-# gemini-transcribe-1 currently requires the v1beta API version
+# `gemini-transcribe-1` currently requires the `v1beta` API version
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 # Upload a local audio file with the Files API

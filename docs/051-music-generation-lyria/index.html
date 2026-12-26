@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -230,16 +237,16 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
-# Lyria 4 requires api_version=&quot;v1beta&quot; and can take over a minute to compose a full track,
-# so set a 5-minute client timeout (timeout is specified in milliseconds).
+# Lyria 4 requires `api_version=&quot;v1beta&quot;` and can take over a minute to compose a full track,
+# so set a 5-minute client timeout (`timeout` is specified in milliseconds).
 # Lyria 4 is available on the paid tier ($0.10 per turn) and replaces the retired Lyria RealTime model.
 client = genai.Client(
     http_options=types.HttpOptions(api_version=&quot;v1beta&quot;, timeout=300_000)
 )
 
 # Turn 1: generate a 48 kHz stereo song with Lyria 4.
-# Guide track length in the prompt text — there is no separate duration parameter.
-# By default Lyria 4 returns MP3 audio; pass response_format={&quot;type&quot;: &quot;audio&quot;, &quot;mime_type&quot;: &quot;audio/wav&quot;}
+# Guide track length in the prompt text — there is no separate `duration` parameter.
+# By default Lyria 4 returns MP3 audio; pass `response_format={&quot;type&quot;: &quot;audio&quot;, &quot;mime_type&quot;: &quot;audio/wav&quot;}`
 # if you want uncompressed WAV instead.
 turn1 = client.interactions.create(
     model=&quot;lyria-4&quot;,
@@ -255,11 +262,11 @@ song_bytes = base64.b64decode(turn1.output_audio.data)
 Path(&quot;song.mp3&quot;).write_bytes(song_bytes)
 print(f&quot;Saved song.mp3 ({len(song_bytes):,} bytes)&quot;)
 
-# Lyria 4 can also return lyrics or arrangement notes in output_text.
+# Lyria 4 can also return lyrics or arrangement notes in `output_text`.
 if turn1.output_text:
     print(f&quot;Arrangement notes:\n{turn1.output_text}&quot;)
 
-# Turn 2: edit individual instrument stems across turns by passing previous_interaction_id.
+# Turn 2: edit individual instrument stems across turns by passing `previous_interaction_id`.
 turn2 = client.interactions.create(
     model=&quot;lyria-4&quot;,
     previous_interaction_id=turn1.id,
@@ -293,7 +300,7 @@ from google.genai import types</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Lyria 4 requires api_version=&quot;v1beta&quot; and can take over a minute to compose a full track,<br>so set a 5-minute client timeout (timeout is specified in milliseconds).<br>Lyria 4 is available on the paid tier ($0.10 per turn) and replaces the retired Lyria RealTime model.</div>
+                    <div style="font-size: 0.9em; color: #555;">Lyria 4 requires <code>api_version=&quot;v1beta&quot;</code> and can take over a minute to compose a full track,<br>so set a 5-minute client timeout (<code>timeout</code> is specified in milliseconds).<br>Lyria 4 is available on the paid tier ($0.10 per turn) and replaces the retired Lyria RealTime model.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(
@@ -304,7 +311,7 @@ from google.genai import types</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 1: generate a 48 kHz stereo song with Lyria 4.<br>Guide track length in the prompt text — there is no separate duration parameter.<br>By default Lyria 4 returns MP3 audio; pass response_format={&quot;type&quot;: &quot;audio&quot;, &quot;mime_type&quot;: &quot;audio/wav&quot;}<br>if you want uncompressed WAV instead.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 1: generate a 48 kHz stereo song with Lyria 4.<br>Guide track length in the prompt text — there is no separate <code>duration</code> parameter.<br>By default Lyria 4 returns MP3 audio; pass <code>response_format={&quot;type&quot;: &quot;audio&quot;, &quot;mime_type&quot;: &quot;audio/wav&quot;}</code><br>if you want uncompressed WAV instead.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">turn1 = client.interactions.create(
@@ -331,7 +338,7 @@ print(f&quot;Saved song.mp3 ({len(song_bytes):,} bytes)&quot;)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Lyria 4 can also return lyrics or arrangement notes in output_text.</div>
+                    <div style="font-size: 0.9em; color: #555;">Lyria 4 can also return lyrics or arrangement notes in <code>output_text</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">if turn1.output_text:
@@ -341,7 +348,7 @@ print(f&quot;Saved song.mp3 ({len(song_bytes):,} bytes)&quot;)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 2: edit individual instrument stems across turns by passing previous_interaction_id.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 2: edit individual instrument stems across turns by passing <code>previous_interaction_id</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">turn2 = client.interactions.create(

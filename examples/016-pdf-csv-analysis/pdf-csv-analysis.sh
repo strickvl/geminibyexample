@@ -1,7 +1,7 @@
-# Install the Google GenAI SDK and httpx for downloading the sample PDF
+# Install the Google GenAI SDK and `httpx` for downloading the sample PDF
 $ uv pip install google-genai httpx
 
-# Run the script (requires a local budget.xlsx file for Part 2)
+# Run the script (requires a local `budget.xlsx` file for Part 2)
 $ uv run pdf-csv-analysis.py
 PDF Analysis:
  - **Vendor:** Sunny Farm

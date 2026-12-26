@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -229,7 +236,7 @@
 import httpx
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Part 1: PDF analysis with page slicing and explicit content layers.
@@ -263,7 +270,7 @@ pdf_interaction = client.interactions.create(
 )
 print(&quot;PDF Analysis:\n&quot;, pdf_interaction.output_text)
 
-# Part 2: Native Excel (.xlsx) analysis via the Files API.
+# Part 2: Native Excel (`.xlsx`) analysis via the Files API.
 # Inspect a specific sheet, cell range, and both evaluated values and underlying formulas.
 sheet_file = client.files.upload(file=&quot;budget.xlsx&quot;)
 
@@ -309,7 +316,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your <code>GEMINI_API_KEY</code> environment variable</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -354,7 +361,7 @@ print(&quot;PDF Analysis:\n&quot;, pdf_interaction.output_text)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Part 2: Native Excel (.xlsx) analysis via the Files API.<br>Inspect a specific sheet, cell range, and both evaluated values and underlying formulas.</div>
+                    <div style="font-size: 0.9em; color: #555;">Part 2: Native Excel (<code>.xlsx</code>) analysis via the Files API.<br>Inspect a specific sheet, cell range, and both evaluated values and underlying formulas.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">sheet_file = client.files.upload(file=&quot;budget.xlsx&quot;)
@@ -388,7 +395,7 @@ print(&quot;\nSpreadsheet Analysis:\n&quot;, sheet_interaction.output_text)</cod
             <h2>Running the Example</h2>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Install the Google GenAI SDK and httpx for downloading the sample PDF
+                    Install the Google GenAI SDK and <code>httpx</code> for downloading the sample PDF
                 </div>
                 <div class="code">
                     <div class="buttons">
@@ -403,7 +410,7 @@ print(&quot;\nSpreadsheet Analysis:\n&quot;, sheet_interaction.output_text)</cod
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires a local budget.xlsx file for Part 2)
+                    Run the script (requires a local <code>budget.xlsx</code> file for Part 2)
                 </div>
                 <div class="code">
                     <div class="buttons">

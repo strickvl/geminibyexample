@@ -1,5 +1,5 @@
 # Async concurrent requests
-# Send multiple requests to the Gemini Interactions API concurrently using asyncio and the SDK's native async client.
+# Send multiple requests to the Gemini Interactions API concurrently using `asyncio` and the SDK's native async client.
 
 import asyncio
 

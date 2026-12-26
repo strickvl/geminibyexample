@@ -1,7 +1,7 @@
 # Install the Google Gen AI SDK
 $ uv pip install google-genai
 
-# Run the script (requires GEMINI_API_KEY and a local cat.jpg file)
+# Run the script (requires `GEMINI_API_KEY` and a local `cat.jpg` file)
 $ uv run embeddings.py
 Text embedding (768d): title: Siamese cat | text: Sleek, voca...
   First 4 values: [-0.0312, 0.0184, -0.0095, 0.0421]

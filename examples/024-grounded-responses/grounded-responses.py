@@ -3,7 +3,7 @@
 
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
 # Ask a time-sensitive question and enable Google Search as a tool

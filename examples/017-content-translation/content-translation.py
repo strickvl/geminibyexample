@@ -4,7 +4,7 @@
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Prepare a multi-paragraph English snippet to translate.

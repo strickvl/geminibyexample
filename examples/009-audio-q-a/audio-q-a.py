@@ -7,10 +7,10 @@ from pathlib import Path
 import httpx
 from google import genai
 
-# Initialize the client using your GEMINI_API_KEY environment variable
+# Initialize the client using your `GEMINI_API_KEY` environment variable
 client = genai.Client()
 
-# Download a sample audio clip with a descriptive User-Agent (required by Wikimedia)
+# Download a sample audio clip with a descriptive `User-Agent` (required by Wikimedia)
 audio_url = (
     "https://upload.wikimedia.org/wikipedia/commons/1/1f/"
     "%22DayBreak%22_with_Jay_Young_on_the_USA_Radio_Network.ogg"

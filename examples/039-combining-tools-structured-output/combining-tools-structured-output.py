@@ -14,11 +14,11 @@ class ReleaseSummary(BaseModel):
     key_changes: list[str]
 
 
-# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+# Initialize the default `v1` client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Pattern 1: Combine built-in Google Search and URL Context with structured output
-# on gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
+# on `gemini-4-neon` (paid tier; swap to `gemini-helium` on the free tier).
 grounded = client.interactions.create(
     model="gemini-4-neon",
     input=(
@@ -74,7 +74,7 @@ mixed = client.interactions.create(
     tools=[{"type": "google_search"}, inventory_tool],
 )
 
-# Inspect returned steps for custom function_call requests and send results back.
+# Inspect returned steps for custom `function_call` requests and send results back.
 tool_results = []
 for step in mixed.steps or []:
     if step.type == "function_call":

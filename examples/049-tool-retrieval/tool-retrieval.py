@@ -1,12 +1,12 @@
 # Dynamic Tool Retrieval
-# Defer loading large tool catalogs with defer_loading and tool_search so the model pulls full JSON schemas only for the functions it needs.
+# Defer loading large tool catalogs with `defer_loading` and `tool_search` so the model pulls full JSON schemas only for the functions it needs.
 
 import json
 
 from google import genai
 
-# Dynamic tool retrieval requires the v1beta endpoint.
-# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+# Dynamic tool retrieval requires the `v1beta` endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client(http_options={"api_version": "v1beta"})
 MODEL = "gemini-4-neon"
 
@@ -25,8 +25,8 @@ def convert_currency(amount: float, from_currency: str, to_currency: str) -> dic
     }
 
 
-# Enable built-in tool_search alongside deferred function declarations.
-# Only name and short_description are shown up front; full schemas load on demand.
+# Enable built-in `tool_search` alongside deferred function declarations.
+# Only `name` and `short_description` are shown up front; full schemas load on demand.
 tools = [
     {"type": "tool_search"},
     {
@@ -92,7 +92,7 @@ tools = [
     },
 ]
 
-# Turn 1: The model searches the deferred catalog, loads convert_currency, and invokes it.
+# Turn 1: The model searches the deferred catalog, loads `convert_currency`, and invokes it.
 interaction = client.interactions.create(
     model=MODEL,
     input="Convert 100 USD to EUR.",
@@ -120,8 +120,8 @@ for step in interaction.steps or []:
                 }
             )
 
-# Turn 2: Send the function_result back with previous_interaction_id.
-# You must resend the full tools list on follow-up turns; omitting tools returns HTTP 400.
+# Turn 2: Send the `function_result` back with `previous_interaction_id`.
+# You must resend the full `tools` list on follow-up turns; omitting `tools` returns `HTTP 400`.
 if tool_results:
     final = client.interactions.create(
         model=MODEL,

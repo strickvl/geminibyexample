@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -230,7 +237,7 @@ import base64
 import httpx
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Download a sample cat image and base64-encode its bytes once.
@@ -255,7 +262,7 @@ interaction = client.interactions.create(
 
 print(&quot;Inline base64 image:\n&quot;, interaction.output_text)
 
-# You can also pass a remote image URL directly via uri without downloading it first.
+# You can also pass a remote image URL directly via `uri` without downloading it first.
 url_interaction = client.interactions.create(
     model=&quot;gemini-helium&quot;,
     input=[
@@ -289,7 +296,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -332,7 +339,7 @@ print(&quot;Inline base64 image:\n&quot;, interaction.output_text)</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">You can also pass a remote image URL directly via uri without downloading it first.</div>
+                    <div style="font-size: 0.9em; color: #555;">You can also pass a remote image URL directly via <code>uri</code> without downloading it first.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">url_interaction = client.interactions.create(
@@ -355,7 +362,7 @@ print(&quot;\nRemote URL image:\n&quot;, url_interaction.output_text)</code></pr
             <h2>Running the Example</h2>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Install the Google GenAI SDK and httpx
+                    Install the Google GenAI SDK and <code>httpx</code>
                 </div>
                 <div class="code">
                     <div class="buttons">

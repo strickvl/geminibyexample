@@ -1,5 +1,5 @@
 # Structured output
-# Constrain Gemini to return valid JSON matching a Pydantic schema using response_format.
+# Constrain Gemini to return valid JSON matching a Pydantic schema using `response_format`.
 
 # Import the Google GenAI SDK and Pydantic.
 from google import genai
@@ -17,10 +17,10 @@ class CatList(BaseModel):
     cats: list[Cat]
 
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Pass the JSON schema in response_format so the model outputs schema-valid JSON.
+# Pass the JSON schema in `response_format` so the model outputs schema-valid JSON.
 interaction = client.interactions.create(
     model="gemini-helium",
     input="Generate data for 3 fictional cats with a name, colour, and special ability.",

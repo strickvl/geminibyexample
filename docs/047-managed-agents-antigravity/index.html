@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,7 +233,7 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Managed agents and remote sandboxes require the v1beta endpoint.
+# Managed agents and remote sandboxes require the `v1beta` endpoint.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 
 AGENT = &quot;antigravity-preview-09-2026&quot;
@@ -239,7 +246,7 @@ AGENT_CONFIG = {
 env_id: str | None = None
 
 try:
-    # Turn 1: Passing environment=&quot;remote&quot; provisions a fresh Ubuntu Linux sandbox
+    # Turn 1: Passing `environment=&quot;remote&quot;` provisions a fresh Ubuntu Linux sandbox
     # with Python and Node pre-installed for the agent to execute code.
     interaction = client.interactions.create(
         agent=AGENT,
@@ -256,7 +263,7 @@ try:
     print(f&quot;Environment ID: {env_id}&quot;)
     print(f&quot;\nTurn 1 output:\n{interaction.output_text}&quot;)
 
-    # Turn 2: Continue in the same sandbox by passing both previous_interaction_id
+    # Turn 2: Continue in the same sandbox by passing both `previous_interaction_id`
     # and the existing environment ID so files and state stay intact.
     followup = client.interactions.create(
         agent=AGENT,
@@ -305,7 +312,7 @@ finally:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Managed agents and remote sandboxes require the v1beta endpoint.</div>
+                    <div style="font-size: 0.9em; color: #555;">Managed agents and remote sandboxes require the <code>v1beta</code> endpoint.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
@@ -325,7 +332,7 @@ try:</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 1: Passing environment=&quot;remote&quot; provisions a fresh Ubuntu Linux sandbox<br>with Python and Node pre-installed for the agent to execute code.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 1: Passing <code>environment=&quot;remote&quot;</code> provisions a fresh Ubuntu Linux sandbox<br>with Python and Node pre-installed for the agent to execute code.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    interaction = client.interactions.create(
@@ -347,7 +354,7 @@ try:</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 2: Continue in the same sandbox by passing both previous_interaction_id<br>and the existing environment ID so files and state stay intact.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 2: Continue in the same sandbox by passing both <code>previous_interaction_id</code><br>and the existing environment ID so files and state stay intact.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">    followup = client.interactions.create(

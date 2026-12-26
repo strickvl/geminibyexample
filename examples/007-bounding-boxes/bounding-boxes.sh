@@ -1,4 +1,4 @@
-# Install the Google GenAI SDK, httpx, Pillow, and Pydantic
+# Install the Google GenAI SDK, `httpx`, `Pillow`, and Pydantic
 $ uv pip install google-genai httpx pillow pydantic
 
 # Set your API key

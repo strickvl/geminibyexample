@@ -1,7 +1,7 @@
 # Install the Google Gen AI SDK
 $ uv pip install google-genai
 
-# Run the script (requires GEMINI_API_KEY and a local manual.pdf with 4,096+ tokens)
+# Run the script (requires `GEMINI_API_KEY` and a local `manual.pdf` with 4,096+ tokens)
 $ uv run context-caching.py
 Uploaded files/9k3x2m8q4p1a (application/pdf)
 

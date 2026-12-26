@@ -4,10 +4,10 @@
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Pass system_instruction alongside the user input to steer how the model replies.
+# Pass `system_instruction` alongside the user input to steer how the model replies.
 interaction = client.interactions.create(
     model="gemini-helium",
     system_instruction="You are a pirate. Answer every question in two short sentences like a pirate.",

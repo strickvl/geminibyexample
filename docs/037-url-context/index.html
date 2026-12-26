@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -226,12 +233,12 @@
                     </button>
                     <pre id="all-python-code" style="display: none;">from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Enable the built-in url_context tool so Gemini can retrieve pages referenced in the prompt.
+# Enable the built-in `url_context` tool so Gemini can retrieve pages referenced in the prompt.
 # Limits: up to 20 public URLs per request (34 MB max per URL).
-# You can combine {&quot;type&quot;: &quot;url_context&quot;} with {&quot;type&quot;: &quot;google_search&quot;} in the same tools list.
+# You can combine `{&quot;type&quot;: &quot;url_context&quot;}` with `{&quot;type&quot;: &quot;google_search&quot;}` in the same `tools` list.
 interaction = client.interactions.create(
     model=&quot;gemini-helium&quot;,
     input=(
@@ -250,7 +257,7 @@ for step in interaction.steps or []:
         print(&quot;Requested URLs:&quot;, step.arguments.urls)
     elif step.type == &quot;url_context_result&quot;:
         print(&quot;\nRetrieval results:&quot;)
-        # Status is one of: &#x27;success&#x27;, &#x27;error&#x27;, &#x27;paywall&#x27;, or &#x27;unsafe&#x27;.
+        # Status is one of: `success`, `error`, `paywall`, or `unsafe`.
         for result in step.result or []:
             print(f&quot;- {result.url} -&gt; {result.status}&quot;)
     elif step.type == &quot;model_output&quot;:
@@ -282,7 +289,7 @@ if citations:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -291,7 +298,7 @@ if citations:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Enable the built-in url_context tool so Gemini can retrieve pages referenced in the prompt.<br>Limits: up to 20 public URLs per request (34 MB max per URL).<br>You can combine {&quot;type&quot;: &quot;url_context&quot;} with {&quot;type&quot;: &quot;google_search&quot;} in the same tools list.</div>
+                    <div style="font-size: 0.9em; color: #555;">Enable the built-in <code>url_context</code> tool so Gemini can retrieve pages referenced in the prompt.<br>Limits: up to 20 public URLs per request (34 MB max per URL).<br>You can combine <code>{&quot;type&quot;: &quot;url_context&quot;}</code> with <code>{&quot;type&quot;: &quot;google_search&quot;}</code> in the same <code>tools</code> list.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -323,7 +330,7 @@ for step in interaction.steps or []:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Status is one of: &#x27;success&#x27;, &#x27;error&#x27;, &#x27;paywall&#x27;, or &#x27;unsafe&#x27;.</div>
+                    <div style="font-size: 0.9em; color: #555;">Status is one of: <code>success</code>, <code>error</code>, <code>paywall</code>, or <code>unsafe</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        for result in step.result or []:

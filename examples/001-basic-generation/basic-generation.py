@@ -4,7 +4,7 @@
 # Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client. It automatically reads GEMINI_API_KEY from your environment.
+# Initialize the client. It automatically reads `GEMINI_API_KEY` from your environment.
 client = genai.Client()
 
 # Create an interaction with Gemini Helium and cap the response length.

@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -228,8 +235,8 @@
 
 from google import genai
 
-# Dynamic tool retrieval requires the v1beta endpoint.
-# gemini-4-neon requires a paid tier; swap in &quot;gemini-helium&quot; on the free tier.
+# Dynamic tool retrieval requires the `v1beta` endpoint.
+# `gemini-4-neon` requires a paid tier; swap in `gemini-helium` on the free tier.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 MODEL = &quot;gemini-4-neon&quot;
 
@@ -248,8 +255,8 @@ def convert_currency(amount: float, from_currency: str, to_currency: str) -&gt; 
     }
 
 
-# Enable built-in tool_search alongside deferred function declarations.
-# Only name and short_description are shown up front; full schemas load on demand.
+# Enable built-in `tool_search` alongside deferred function declarations.
+# Only `name` and `short_description` are shown up front; full schemas load on demand.
 tools = [
     {&quot;type&quot;: &quot;tool_search&quot;},
     {
@@ -315,7 +322,7 @@ tools = [
     },
 ]
 
-# Turn 1: The model searches the deferred catalog, loads convert_currency, and invokes it.
+# Turn 1: The model searches the deferred catalog, loads `convert_currency`, and invokes it.
 interaction = client.interactions.create(
     model=MODEL,
     input=&quot;Convert 100 USD to EUR.&quot;,
@@ -343,8 +350,8 @@ for step in interaction.steps or []:
                 }
             )
 
-# Turn 2: Send the function_result back with previous_interaction_id.
-# You must resend the full tools list on follow-up turns; omitting tools returns HTTP 400.
+# Turn 2: Send the `function_result` back with `previous_interaction_id`.
+# You must resend the full `tools` list on follow-up turns; omitting `tools` returns `HTTP 400`.
 if tool_results:
     final = client.interactions.create(
         model=MODEL,
@@ -358,7 +365,7 @@ else:
                 </div>
             </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                Defer loading large tool catalogs with defer_loading and tool_search so the model pulls full JSON schemas only for the functions it needs.
+                Defer loading large tool catalogs with <code>defer_loading</code> and <code>tool_search</code> so the model pulls full JSON schemas only for the functions it needs.
             </p>
             <div class="row">
                 <div class="docs">
@@ -373,7 +380,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Dynamic tool retrieval requires the v1beta endpoint.<br>gemini-4-neon requires a paid tier; swap in &quot;gemini-helium&quot; on the free tier.</div>
+                    <div style="font-size: 0.9em; color: #555;">Dynamic tool retrieval requires the <code>v1beta</code> endpoint.<br><code>gemini-4-neon</code> requires a paid tier; swap in <code>gemini-helium</code> on the free tier.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
@@ -402,7 +409,7 @@ MODEL = &quot;gemini-4-neon&quot;</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Enable built-in tool_search alongside deferred function declarations.<br>Only name and short_description are shown up front; full schemas load on demand.</div>
+                    <div style="font-size: 0.9em; color: #555;">Enable built-in <code>tool_search</code> alongside deferred function declarations.<br>Only <code>name</code> and <code>short_description</code> are shown up front; full schemas load on demand.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">tools = [
@@ -474,7 +481,7 @@ MODEL = &quot;gemini-4-neon&quot;</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 1: The model searches the deferred catalog, loads convert_currency, and invokes it.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 1: The model searches the deferred catalog, loads <code>convert_currency</code>, and invokes it.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -508,7 +515,7 @@ for step in interaction.steps or []:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Turn 2: Send the function_result back with previous_interaction_id.<br>You must resend the full tools list on follow-up turns; omitting tools returns HTTP 400.</div>
+                    <div style="font-size: 0.9em; color: #555;">Turn 2: Send the <code>function_result</code> back with <code>previous_interaction_id</code>.<br>You must resend the full <code>tools</code> list on follow-up turns; omitting <code>tools</code> returns <code>HTTP 400</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">if tool_results:

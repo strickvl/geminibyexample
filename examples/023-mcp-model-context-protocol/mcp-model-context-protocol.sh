@@ -1,5 +1,5 @@
 # Install the Google GenAI SDK and the MCP Python client
-# Note: Part 2 launches a local stdio MCP server via Node.js (npx must be on your PATH)
+# Note: Part 2 launches a local stdio MCP server via Node.js (`npx` must be on your `PATH`)
 $ uv pip install google-genai mcp
 
 # Run the script

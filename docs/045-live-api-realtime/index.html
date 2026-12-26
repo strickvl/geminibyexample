@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -231,12 +238,12 @@ from datetime import datetime, timedelta, timezone
 
 from google import genai
 
-# Live API sessions and ephemeral token minting require api_version=&quot;v1beta&quot;.
-# Use &quot;gemini-live-1&quot; for WebSocket voice sessions, or &quot;gemini-live-duplex-1&quot; for full-duplex WebRTC.
+# Live API sessions and ephemeral token minting require `api_version=&quot;v1beta&quot;`.
+# Use `gemini-live-1` for WebSocket voice sessions, or `gemini-live-duplex-1` for full-duplex WebRTC.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
 
 # 1. Mint a short-lived ephemeral token on your backend so browser or mobile clients
-# can connect directly to the Live API without exposing your long-lived GEMINI_API_KEY.
+# can connect directly to the Live API without exposing your long-lived `GEMINI_API_KEY`.
 interaction = client.interactions.create(
     model=&quot;gemini-live-1&quot;,
     store=False,
@@ -265,12 +272,12 @@ async def run_live_session() -&gt; None:
         },
     ) as session:
         # Send text input in real time (to stream microphone audio instead, pass
-        # types.Blob(data=pcm_chunk, mime_type=&quot;audio/pcm;rate=16000&quot;) to send_realtime_input).
+        # `types.Blob(data=pcm_chunk, mime_type=&quot;audio/pcm;rate=16000&quot;)` to `send_realtime_input`).
         await session.send_realtime_input(
             text=&quot;In two short sentences, explain what makes a solar eclipse total.&quot;
         )
 
-        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until turn_complete.
+        # Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until `turn_complete`.
         pcm_chunks: list[bytes] = []
         transcript_parts: list[str] = []
 
@@ -321,7 +328,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Live API sessions and ephemeral token minting require api_version=&quot;v1beta&quot;.<br>Use &quot;gemini-live-1&quot; for WebSocket voice sessions, or &quot;gemini-live-duplex-1&quot; for full-duplex WebRTC.</div>
+                    <div style="font-size: 0.9em; color: #555;">Live API sessions and ephemeral token minting require <code>api_version=&quot;v1beta&quot;</code>.<br>Use <code>gemini-live-1</code> for WebSocket voice sessions, or <code>gemini-live-duplex-1</code> for full-duplex WebRTC.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})</code></pre>
@@ -330,7 +337,7 @@ from google import genai</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">1. Mint a short-lived ephemeral token on your backend so browser or mobile clients<br>can connect directly to the Live API without exposing your long-lived GEMINI_API_KEY.</div>
+                    <div style="font-size: 0.9em; color: #555;">1. Mint a short-lived ephemeral token on your backend so browser or mobile clients<br>can connect directly to the Live API without exposing your long-lived <code>GEMINI_API_KEY</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
@@ -370,7 +377,7 @@ print(f&quot;Ephemeral token prefix: {tok.auth_token[:16]} (expires {tok.expires
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Send text input in real time (to stream microphone audio instead, pass<br>types.Blob(data=pcm_chunk, mime_type=&quot;audio/pcm;rate=16000&quot;) to send_realtime_input).</div>
+                    <div style="font-size: 0.9em; color: #555;">Send text input in real time (to stream microphone audio instead, pass<br><code>types.Blob(data=pcm_chunk, mime_type=&quot;audio/pcm;rate=16000&quot;)</code> to <code>send_realtime_input</code>).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        await session.send_realtime_input(
@@ -381,7 +388,7 @@ print(f&quot;Ephemeral token prefix: {tok.auth_token[:16]} (expires {tok.expires
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until turn_complete.</div>
+                    <div style="font-size: 0.9em; color: #555;">Collect 24 kHz mono 16-bit PCM audio chunks and live transcript fragments until <code>turn_complete</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">        pcm_chunks: list[bytes] = []

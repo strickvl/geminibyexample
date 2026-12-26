@@ -1,7 +1,7 @@
 # Install the Google GenAI SDK
 $ uv pip install google-genai
 
-# Run the File Search RAG example (with handbook.pdf in the current directory)
+# Run the File Search RAG example (with `handbook.pdf` in the current directory)
 $ uv run file-search-rag.py
 Created store: fileSearchStores/product-docs-9f3a2c
 Indexing complete.

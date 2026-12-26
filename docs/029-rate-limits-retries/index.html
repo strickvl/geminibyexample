@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -229,8 +236,8 @@ from google.genai import types
 from google.genai._interactions import APIError, APIStatusError
 
 # Configure HTTP timeouts (in milliseconds) and exponential backoff retries directly on
-# the client. The SDK automatically retries matching transient status codes (like 429
-# rate limits and 5xx server errors) with jittered delays.
+# the client. The SDK automatically retries matching transient status codes (like `429`
+# rate limits and `5xx` server errors) with jittered delays.
 client = genai.Client(
     http_options=types.HttpOptions(
         timeout=30_000,
@@ -245,9 +252,9 @@ client = genai.Client(
     )
 )
 
-# Note on exception types: client.interactions.* raises google.genai._interactions.APIError
-# (and its subclass APIStatusError for HTTP status failures), whereas client.models.*
-# raises google.genai.errors.APIError.
+# Note on exception types: `client.interactions.*` raises `google.genai._interactions.APIError`
+# (and its subclass `APIStatusError` for HTTP status failures), whereas `client.models.*`
+# raises `google.genai.errors.APIError`.
 try:
     interaction = client.interactions.create(
         model=&quot;gemini-helium&quot;,
@@ -276,7 +283,7 @@ from google.genai._interactions import APIError, APIStatusError</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Configure HTTP timeouts (in milliseconds) and exponential backoff retries directly on<br>the client. The SDK automatically retries matching transient status codes (like 429<br>rate limits and 5xx server errors) with jittered delays.</div>
+                    <div style="font-size: 0.9em; color: #555;">Configure HTTP timeouts (in milliseconds) and exponential backoff retries directly on<br>the client. The SDK automatically retries matching transient status codes (like <code>429</code><br>rate limits and <code>5xx</code> server errors) with jittered delays.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(
@@ -297,7 +304,7 @@ from google.genai._interactions import APIError, APIStatusError</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Note on exception types: client.interactions.* raises google.genai._interactions.APIError<br>(and its subclass APIStatusError for HTTP status failures), whereas client.models.*<br>raises google.genai.errors.APIError.</div>
+                    <div style="font-size: 0.9em; color: #555;">Note on exception types: <code>client.interactions.*</code> raises <code>google.genai._interactions.APIError</code><br>(and its subclass <code>APIStatusError</code> for HTTP status failures), whereas <code>client.models.*</code><br>raises <code>google.genai.errors.APIError</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">try:
@@ -331,7 +338,7 @@ except APIError as e:
             </div>
             <div class="row">
                 <div class="docs" style="font-size: 0.9em; color: #555;">
-                    Run the script (requires GEMINI_API_KEY in your environment)
+                    Run the script (requires <code>GEMINI_API_KEY</code> in your environment)
                 </div>
                 <div class="code">
                     <div class="buttons">

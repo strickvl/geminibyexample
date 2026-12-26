@@ -1,14 +1,14 @@
 # Image segmentation
 # Extract a subject onto a transparent RGBA PNG cutout using Nano Banana 3 native background removal.
 
-# Import standard library helpers, httpx, and the Google GenAI SDK.
+# Import standard library helpers, `httpx`, and the Google GenAI SDK.
 import base64
 from pathlib import Path
 
 import httpx
 from google import genai
 
-# Transparent cutout segmentation uses the v1beta API version.
+# Transparent cutout segmentation uses the `v1beta` API version.
 client = genai.Client(http_options={"api_version": "v1beta"})
 
 # Download a sample cat image and base64-encode its bytes.

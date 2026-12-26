@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -227,11 +234,11 @@
                     <pre id="all-python-code" style="display: none;"># Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
-# Enable high thinking effort and automatic thought summaries on gemini-4-neon
-# (paid tier; swap to &quot;gemini-helium&quot; if using a free-tier API key).
+# Enable high thinking effort and automatic thought summaries on `gemini-4-neon`
+# (paid tier; swap to `gemini-helium` if using a free-tier API key).
 interaction = client.interactions.create(
     model=&quot;gemini-4-neon&quot;,
     input=&quot;If the universe is expanding, what is it expanding into? Answer concisely.&quot;,
@@ -273,7 +280,7 @@ if interaction.usage and interaction.usage.total_thought_tokens is not None:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using <code>GEMINI_API_KEY</code> from the environment.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client()</code></pre>
@@ -282,7 +289,7 @@ if interaction.usage and interaction.usage.total_thought_tokens is not None:
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Enable high thinking effort and automatic thought summaries on gemini-4-neon<br>(paid tier; swap to &quot;gemini-helium&quot; if using a free-tier API key).</div>
+                    <div style="font-size: 0.9em; color: #555;">Enable high thinking effort and automatic thought summaries on <code>gemini-4-neon</code><br>(paid tier; swap to <code>gemini-helium</code> if using a free-tier API key).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(

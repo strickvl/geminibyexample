@@ -14,8 +14,8 @@ from rich.syntax import Syntax
 console = Console()
 client = genai.Client()
 
-# Part 1: Sandboxed code execution for exact computation on gemini-4-neon
-# (paid tier; swap to "gemini-helium" on the free tier).
+# Part 1: Sandboxed code execution for exact computation on `gemini-4-neon`
+# (paid tier; swap to `gemini-helium` on the free tier).
 # Gemini writes Python, runs it in its sandbox, and incorporates the output.
 interaction = client.interactions.create(
     model="gemini-4-neon",
@@ -60,7 +60,7 @@ for step in interaction.steps or []:
                 out_path.write_bytes(base64.b64decode(block.data))
                 console.print(f"[green]Saved generated image to {out_path}[/green]")
 
-# Part 2: Agentic Vision — combine an image input with code_execution.
+# Part 2: Agentic Vision — combine an image input with `code_execution`.
 # Gemini writes Python to crop, zoom, and inspect fine details before answering.
 image_file = client.files.upload(file="circuit_board.jpg")
 

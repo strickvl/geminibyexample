@@ -7,11 +7,11 @@ from pathlib import Path
 
 from google import genai
 
-# Initialize the client using GEMINI_API_KEY from the environment.
+# Initialize the client using `GEMINI_API_KEY` from the environment.
 client = genai.Client()
 
 # Generate a 2K 16:9 PNG with Nano Banana 3 (the successor to Imagen).
-# Omit max_output_tokens when requesting image outputs.
+# Omit `max_output_tokens` when requesting image outputs.
 interaction = client.interactions.create(
     model="gemini-nano-banana-3",
     input=(

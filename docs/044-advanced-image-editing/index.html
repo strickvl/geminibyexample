@@ -123,6 +123,13 @@
             margin: 0;
             border: none;
         }
+        :not(pre) > code {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.12em 0.35em;
+            border-radius: 4px;
+            font-size: 0.88em;
+        }
         hr {
             border: none;
             border-top: 1px solid #eee;
@@ -232,8 +239,8 @@ from pathlib import Path
 from google import genai
 from PIL import Image, ImageDraw
 
-# SVG layering and mask annotations require v1beta; allow a 300s timeout for 2K generation.
-# Do not set max_output_tokens when requesting image outputs from gemini-nano-banana-3.
+# SVG layering and mask annotations require `v1beta`; allow a 300s timeout for 2K generation.
+# Do not set `max_output_tokens` when requesting image outputs from `gemini-nano-banana-3`.
 client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;, &quot;timeout&quot;: 300_000})
 
 # 1. Layered editable SVG generation: request both an editable vector SVG and a 2K raster preview.
@@ -251,7 +258,7 @@ svg_interaction = client.interactions.create(
     },
 )
 
-# Iterate model_output steps to save both the layered SVG file and the PNG preview.
+# Iterate `model_output` steps to save both the layered SVG file and the PNG preview.
 preview_path = Path(&quot;poster_preview.png&quot;)
 for step in svg_interaction.steps or []:
     if step.type != &quot;model_output&quot;:
@@ -286,7 +293,7 @@ mask_buf = io.BytesIO()
 mask_img.save(mask_buf, format=&quot;PNG&quot;)
 mask_bytes = mask_buf.getvalue()
 
-# Tag each input image with an image_metadata annotation identifying base_image and mask.
+# Tag each input image with an `image_metadata` annotation identifying `base_image` and `mask`.
 mask_interaction = client.interactions.create(
     model=&quot;gemini-nano-banana-3&quot;,
     input=[
@@ -339,7 +346,7 @@ from PIL import Image, ImageDraw</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">SVG layering and mask annotations require v1beta; allow a 300s timeout for 2K generation.<br>Do not set max_output_tokens when requesting image outputs from gemini-nano-banana-3.</div>
+                    <div style="font-size: 0.9em; color: #555;">SVG layering and mask annotations require <code>v1beta</code>; allow a 300s timeout for 2K generation.<br>Do not set <code>max_output_tokens</code> when requesting image outputs from <code>gemini-nano-banana-3</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;, &quot;timeout&quot;: 300_000})</code></pre>
@@ -369,7 +376,7 @@ from PIL import Image, ImageDraw</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Iterate model_output steps to save both the layered SVG file and the PNG preview.</div>
+                    <div style="font-size: 0.9em; color: #555;">Iterate <code>model_output</code> steps to save both the layered SVG file and the PNG preview.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">preview_path = Path(&quot;poster_preview.png&quot;)
@@ -415,7 +422,7 @@ mask_bytes = mask_buf.getvalue()</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Tag each input image with an image_metadata annotation identifying base_image and mask.</div>
+                    <div style="font-size: 0.9em; color: #555;">Tag each input image with an <code>image_metadata</code> annotation identifying <code>base_image</code> and <code>mask</code>.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">mask_interaction = client.interactions.create(

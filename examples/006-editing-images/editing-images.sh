@@ -1,4 +1,4 @@
-# Install the Google GenAI SDK and httpx
+# Install the Google GenAI SDK and `httpx`
 $ uv pip install google-genai httpx
 
 # Set your API key
