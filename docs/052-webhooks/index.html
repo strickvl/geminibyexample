@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event-driven webhooks - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
+    <script defer data-domain="geminibyexample.com"
+    src="https://plausible.io/js/script.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
+    <style>
+        code, pre code, .hljs {
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-feature-settings: "liga" 1;
+        }
+
+        @supports (font-variation-settings: normal) {
+            code, pre code, .hljs {
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            hljs.highlightAll();
+        });
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        header {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        .site-title {
+            text-decoration: none;
+            color: #375EAB;
+            font-weight: 500;
+            font-size: 20px;
+        }
+        main {
+            padding-bottom: 40px;
+        }
+        footer {
+            border-top: 1px solid #eee;
+            padding: 15px 0;
+            margin-top: 20px;
+            color: #595959;
+            font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 36px;
+            font-weight: 500;
+            margin: 0 0 25px 0;
+            color: #333;
+        }
+        p {
+            margin: 20px 0;
+            color: #444;
+            line-height: 1.6;
+        }
+        a {
+            color: #375EAB;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .example-link {
+            margin: 4px 0;
+            line-height: 1.3;
+        }
+        .row {
+            display: flex;
+            width: 100%;
+            margin-bottom: 30px;
+            gap: 40px;
+        }
+        .docs {
+            flex: 0.75;
+            min-width: 0;
+            color: #444;
+            line-height: 1.6;
+            font-size: 1em;
+        }
+        .code {
+            flex: 2.25;
+            min-width: 0;
+            position: relative;
+        }
+        pre {
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f8f8;
+            border-radius: 5px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        pre code.hljs, pre code {
+            background-color: transparent;
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+        .buttons {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 10;
+        }
+        .copy-btn {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
+            background-color: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
+        }
+        .copy-btn:hover, .copy-btn:focus-visible {
+            opacity: 1;
+            color: #375EAB;
+            border-color: #375EAB;
+        }
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            top: -28px;
+            right: 0;
+            white-space: nowrap;
+        }
+        .command-prompt {
+            color: #666;
+            user-select: none;
+        }
+        .command-text {
+            font-weight: bold;
+        }
+        .navigation {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .prev, .next {
+            margin: 5px 0;
+            font-weight: 500;
+        }
+        .prev {
+            margin-right: auto;
+        }
+        .next {
+            margin-left: auto;
+        }
+        .prev span, .next span {
+            color: #595959;
+            font-weight: normal;
+        }
+        @media (max-width: 900px) {
+            .row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .docs, .code {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../" class="site-title">Gemini by Example</a>
+        </header>
+        <main>
+            <div class="example-header">
+                <div>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Production &amp; Ecosystem</a>
+                    </div>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Event-driven webhooks</h1>
+                </div>
+                <div style="position: relative; margin-top: 10px;">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                        </svg>
+                        Copy All Python
+                    </button>
+                    <pre id="all-python-code" style="display: none;">import base64
+import hashlib
+import hmac
+import time
+
+from google import genai
+
+# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+
+# Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.
+# Static webhooks sign payloads with HMAC-SHA256 (&quot;v1,...&quot;), whereas dynamic webhooks
+# sign payloads with Ed25519 keys published via JWKS (&quot;v1a,...&quot;).
+def verify_static_webhook(
+    raw_body: bytes,
+    webhook_id: str,
+    timestamp: str,
+    signature_header: str,
+    secret: str,
+) -&gt; bool:
+    try:
+        ts = int(timestamp)
+    except ValueError:
+        return False
+
+    # Reject deliveries outside a 5-minute replay window.
+    if abs(time.time() - ts) &gt; 300:
+        return False
+
+    # Decode the signing secret after stripping the &quot;whsec_&quot; prefix.
+    key = base64.b64decode(secret.removeprefix(&quot;whsec_&quot;))
+    signed_content = f&quot;{webhook_id}.{timestamp}.&quot;.encode() + raw_body
+    expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()
+
+    # The webhook-signature header may hold space-separated versioned signatures during rotation.
+    for entry in signature_header.split(&quot; &quot;):
+        version, _, sig = entry.partition(&quot;,&quot;)
+        if version == &quot;v1&quot; and hmac.compare_digest(sig, expected):
+            return True
+    return False
+
+
+# 1. Static webhook lifecycle: register an endpoint for project-wide events.
+wh = client.webhooks.create(
+    name=&quot;nightly-jobs&quot;,
+    uri=&quot;https://my-api.example.com/gemini-webhook&quot;,
+    subscribed_events=[
+        &quot;interaction.completed&quot;,
+        &quot;interaction.failed&quot;,
+        &quot;batch.succeeded&quot;,
+    ],
+)
+
+try:
+    # Store new_signing_secret immediately — the API returns it ONLY ONCE at creation time.
+    signing_secret = wh.new_signing_secret
+    print(f&quot;Created static webhook: {wh.id} (secret received: {bool(signing_secret)})&quot;)
+
+    # List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).
+    for existing in client.webhooks.list().webhooks or []:
+        print(f&quot;Registered webhook: {existing.id} -&gt; {existing.uri}&quot;)
+
+    # Send a test delivery to confirm your endpoint accepts and verifies webhook requests.
+    client.webhooks.ping(id=wh.id)
+    print(f&quot;Sent ping event to {wh.id}&quot;)
+
+    # 2. Dynamic per-request webhook: attach a destination URL to a single background interaction.
+    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),
+    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).
+    interaction = client.interactions.create(
+        model=&quot;gemini-helium&quot;,
+        input=&quot;Write a concise release checklist for a Python package.&quot;,
+        background=True,
+        webhook_config={
+            &quot;uris&quot;: [&quot;https://my-api.example.com/gemini-dynamic&quot;],
+            &quot;user_metadata&quot;: {&quot;job_group&quot;: &quot;release-prep&quot;},
+        },
+    )
+    print(f&quot;Started background interaction: {interaction.id}&quot;)
+
+    # 3. Demonstrate static webhook HMAC-SHA256 verification locally with a sample payload.
+    if signing_secret:
+        sample_body = b&#x27;{&quot;type&quot;:&quot;interaction.completed&quot;,&quot;id&quot;:&quot;int_123&quot;}&#x27;
+        sample_id = &quot;msg_01HZY9W7EXAMPLE&quot;
+        sample_ts = str(int(time.time()))
+        key = base64.b64decode(signing_secret.removeprefix(&quot;whsec_&quot;))
+        digest = hmac.new(
+            key,
+            f&quot;{sample_id}.{sample_ts}.&quot;.encode() + sample_body,
+            hashlib.sha256,
+        ).digest()
+        sig_header = f&quot;v1,{base64.b64encode(digest).decode()}&quot;
+        is_valid = verify_static_webhook(
+            sample_body, sample_id, sample_ts, sig_header, signing_secret
+        )
+        print(f&quot;Sample static webhook signature valid: {is_valid}&quot;)
+finally:
+    # Clean up the demo static webhook so it does not linger on your project.
+    client.webhooks.delete(id=wh.id)
+    print(f&quot;Deleted static webhook: {wh.id}&quot;)</pre>
+                </div>
+            </div>
+            <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
+                Receive push notifications for background interactions and batch jobs with static webhooks, dynamic per-request webhooks, and HMAC-SHA256 verification.
+            </p>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;"></div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">import base64
+import hashlib
+import hmac
+import time
+
+from google import genai</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Initialize the default v1 client using GEMINI_API_KEY from the environment.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">client = genai.Client()</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.<br>Static webhooks sign payloads with HMAC-SHA256 (&quot;v1,...&quot;), whereas dynamic webhooks<br>sign payloads with Ed25519 keys published via JWKS (&quot;v1a,...&quot;).</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">def verify_static_webhook(
+    raw_body: bytes,
+    webhook_id: str,
+    timestamp: str,
+    signature_header: str,
+    secret: str,
+) -&gt; bool:
+    try:
+        ts = int(timestamp)
+    except ValueError:
+        return False</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Reject deliveries outside a 5-minute replay window.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    if abs(time.time() - ts) &gt; 300:
+        return False</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Decode the signing secret after stripping the &quot;whsec_&quot; prefix.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    key = base64.b64decode(secret.removeprefix(&quot;whsec_&quot;))
+    signed_content = f&quot;{webhook_id}.{timestamp}.&quot;.encode() + raw_body
+    expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">The webhook-signature header may hold space-separated versioned signatures during rotation.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    for entry in signature_header.split(&quot; &quot;):
+        version, _, sig = entry.partition(&quot;,&quot;)
+        if version == &quot;v1&quot; and hmac.compare_digest(sig, expected):
+            return True
+    return False</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">1. Static webhook lifecycle: register an endpoint for project-wide events.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">wh = client.webhooks.create(
+    name=&quot;nightly-jobs&quot;,
+    uri=&quot;https://my-api.example.com/gemini-webhook&quot;,
+    subscribed_events=[
+        &quot;interaction.completed&quot;,
+        &quot;interaction.failed&quot;,
+        &quot;batch.succeeded&quot;,
+    ],
+)
+
+try:</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Store new_signing_secret immediately — the API returns it ONLY ONCE at creation time.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    signing_secret = wh.new_signing_secret
+    print(f&quot;Created static webhook: {wh.id} (secret received: {bool(signing_secret)})&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    for existing in client.webhooks.list().webhooks or []:
+        print(f&quot;Registered webhook: {existing.id} -&gt; {existing.uri}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Send a test delivery to confirm your endpoint accepts and verifies webhook requests.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    client.webhooks.ping(id=wh.id)
+    print(f&quot;Sent ping event to {wh.id}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">2. Dynamic per-request webhook: attach a destination URL to a single background interaction.<br>Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),<br>whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    interaction = client.interactions.create(
+        model=&quot;gemini-helium&quot;,
+        input=&quot;Write a concise release checklist for a Python package.&quot;,
+        background=True,
+        webhook_config={
+            &quot;uris&quot;: [&quot;https://my-api.example.com/gemini-dynamic&quot;],
+            &quot;user_metadata&quot;: {&quot;job_group&quot;: &quot;release-prep&quot;},
+        },
+    )
+    print(f&quot;Started background interaction: {interaction.id}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">3. Demonstrate static webhook HMAC-SHA256 verification locally with a sample payload.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    if signing_secret:
+        sample_body = b&#x27;{&quot;type&quot;:&quot;interaction.completed&quot;,&quot;id&quot;:&quot;int_123&quot;}&#x27;
+        sample_id = &quot;msg_01HZY9W7EXAMPLE&quot;
+        sample_ts = str(int(time.time()))
+        key = base64.b64decode(signing_secret.removeprefix(&quot;whsec_&quot;))
+        digest = hmac.new(
+            key,
+            f&quot;{sample_id}.{sample_ts}.&quot;.encode() + sample_body,
+            hashlib.sha256,
+        ).digest()
+        sig_header = f&quot;v1,{base64.b64encode(digest).decode()}&quot;
+        is_valid = verify_static_webhook(
+            sample_body, sample_id, sample_ts, sig_header, signing_secret
+        )
+        print(f&quot;Sample static webhook signature valid: {is_valid}&quot;)
+finally:</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Clean up the demo static webhook so it does not linger on your project.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    client.webhooks.delete(id=wh.id)
+    print(f&quot;Deleted static webhook: {wh.id}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h2>Running the Example</h2>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Set your API key
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">export GEMINI_API_KEY=&quot;your-api-key&quot;</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the webhooks example
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run webhooks.py</span></span>
+Created static webhook: webhooks/wh_01J9EXAMPLE8A2B (secret received: True)
+Registered webhook: webhooks/wh_01J9EXAMPLE8A2B -&gt; https://my-api.example.com/gemini-webhook
+Sent ping event to webhooks/wh_01J9EXAMPLE8A2B
+Started background interaction: interactions/int_01J9EXAMPLE4C5D
+Sample static webhook signature valid: True
+Deleted static webhook: webhooks/wh_01J9EXAMPLE8A2B</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h4>Further Information</h4>
+            <ul style="font-size: 0.9em;">
+                <li><a href="https://aistudio.google.com/docs/webhooks" target="_blank" rel="noopener noreferrer">Gemini API Docs: Webhooks</a></li>
+            </ul>
+            <div class="navigation">
+                <p class="prev">
+                    <span>← Previous:</span> <a href="../046-batch-and-service-tiers/">Batch API &amp; Service Tiers (Flex / Priority)</a>
+                </p>
+                <p class="next">
+                    <span>Next:</span> <a href="../031-embeddings/">Multimodal and text embeddings</a> →
+                </p>
+            </div>
+        </main>
+        <footer>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
+        </footer>
+    </div>
+    <script>
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const copyAllButton = document.getElementById('copy-all-python');
+            if (copyAllButton) {
+                copyAllButton.addEventListener('click', function() {
+                    const allCodeElement = document.getElementById('all-python-code');
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
+                });
+            }
+        });
+
+        function copyToClipboard(text, element) {
+            if (!navigator.clipboard) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showTooltip(element, 'Copied!');
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    showTooltip(element, 'Error!');
+                }
+                document.body.removeChild(textArea);
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                showTooltip(element, 'Copied!');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                showTooltip(element, 'Error!');
+            });
+        }
+
+        function showTooltip(element, message) {
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
+            if (tooltip) {
+                tooltip.textContent = message;
+            } else {
+                tooltip = document.createElement('span');
+                tooltip.textContent = message;
+                tooltip.className = 'tooltip';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
+                }
+                parent.appendChild(tooltip);
+            }
+            setTimeout(() => tooltip.remove(), 1500);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
+                return;
+            }
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
+            if (e.key === 'ArrowRight') {
+                const nextLink = document.querySelector('.next a');
+                if (nextLink) {
+                    window.location.href = nextLink.getAttribute('href');
+                }
+            }
+
+            if (e.key === 'ArrowLeft') {
+                const prevLink = document.querySelector('.prev a');
+                if (prevLink) {
+                    window.location.href = prevLink.getAttribute('href');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

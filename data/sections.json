@@ -1,15 +1,25 @@
 {
   "sections": [
     {
+      "id": "000-getting-started",
+      "title": "Getting Started",
+      "description": "API key types, environment variable precedence, v1 vs v1beta endpoints, and choosing a model.",
+      "order": 0,
+      "examples": [
+        "000-api-keys-and-setup"
+      ]
+    },
+    {
       "id": "001-basic-text",
       "title": "Text & Reasoning",
-      "description": "Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.",
+      "description": "Core text generation, streaming, stateful conversations, mid-conversation instructions, thinking levels, structured outputs, and long-running background tasks.",
       "order": 1,
       "examples": [
         "001-basic-generation",
         "002-streaming-text",
         "003-system-prompt",
         "034-multi-turn-conversations",
+        "050-mid-conversation-instructions",
         "017-content-translation",
         "019-reasoning-models",
         "020-structured-output",
@@ -32,14 +42,15 @@
     },
     {
       "id": "003-basic-audio",
-      "title": "Audio & Speech",
-      "description": "Audio understanding, dedicated transcription with diarization, native text-to-speech, and real-time voice with the Live API.",
+      "title": "Audio, Speech & Music",
+      "description": "Audio understanding, dedicated transcription with diarization, native text-to-speech, real-time Live API voice, and Lyria 4 music generation.",
       "order": 3,
       "examples": [
         "009-audio-q-a",
         "010-audio-transcription",
         "042-text-to-speech",
-        "045-live-api-realtime"
+        "045-live-api-realtime",
+        "051-music-generation-lyria"
       ]
     },
     {
@@ -68,10 +79,11 @@
     {
       "id": "006-agentic",
       "title": "Tools, Grounding & Agents",
-      "description": "Function calling, code execution, MCP, Google Search, URL Context, Google Maps, tool combinations, Decisions API, and Deep Research.",
+      "description": "Function calling, dynamic tool retrieval, code execution, MCP, Google Search, URL Context, Google Maps, Decisions API, Deep Research, Managed Agents, and Computer Use.",
       "order": 6,
       "examples": [
         "021-tool-use-function-calling",
+        "049-tool-retrieval",
         "022-code-execution",
         "023-mcp-model-context-protocol",
         "024-grounded-responses",
@@ -79,7 +91,9 @@
         "038-google-maps-grounding",
         "039-combining-tools-structured-output",
         "040-decisions-api",
-        "041-deep-research-agent"
+        "041-deep-research-agent",
+        "047-managed-agents-antigravity",
+        "048-computer-use"
       ]
     },
     {
@@ -96,14 +110,16 @@
     {
       "id": "008-misc",
       "title": "Production & Ecosystem",
-      "description": "Retries and error handling, async requests, Batch API and Flex/Priority tiers, multimodal embeddings, safety settings, and LiteLLM.",
+      "description": "Retries and error handling, async requests, Batch API and Flex/Priority tiers, webhooks, multimodal embeddings, safety settings, OpenAI compatibility, and LiteLLM.",
       "order": 8,
       "examples": [
         "029-rate-limits-retries",
         "030-async-requests",
         "046-batch-and-service-tiers",
+        "052-webhooks",
         "031-embeddings",
         "032-safety-filters",
+        "053-openai-compatibility",
         "033-litellm"
       ]
     }

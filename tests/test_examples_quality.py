@@ -46,6 +46,8 @@ IMPORT_TO_PIP_PACKAGE = {
     "mcp": "mcp",
     "litellm": "litellm",
     "tenacity": "tenacity",
+    "openai": "openai",
+    "playwright": "playwright",
 }
 
 

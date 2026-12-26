@@ -1,0 +1,3 @@
+https://aistudio.google.com/docs/api-key
+https://aistudio.google.com/docs/choosing-a-model
+https://aistudio.google.com/docs/interactions-overview
