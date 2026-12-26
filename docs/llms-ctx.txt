@@ -3149,12 +3149,25 @@ MAX_TURNS = 5
 client = genai.Client()
 MODEL = "gemini-4-neon"
 
-# Declare the built-in browser computer_use tool with prompt injection detection enabled.
+# Declare the built-in browser computer_use tool with prompt injection detection enabled,
+# excluding low-level pointer/key-hold actions this demo does not wire up.
 tools = [
     {
         "type": "computer_use",
         "environment": "browser",
         "enable_prompt_injection_detection": True,
+        "excluded_predefined_functions": [
+            "double_click",
+            "triple_click",
+            "middle_click",
+            "right_click",
+            "mouse_down",
+            "mouse_up",
+            "move",
+            "drag_and_drop",
+            "key_down",
+            "key_up",
+        ],
     }
 ]
 
@@ -3164,8 +3177,8 @@ def denormalize(x: int, y: int) -> tuple[int, int]:
     return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)
 
 
-def execute_browser_action(page: Page, name: str, args: dict[str, object]) -> None:
-    """Execute a single Computer Use function_call against the Playwright page."""
+def execute_browser_action(page: Page, name: str, args: dict[str, object]) -> str | None:
+    """Execute a Computer Use function_call; return an error message if unsupported."""
     if name == "navigate":
         page.goto(str(args["url"]), wait_until="domcontentloaded")
     elif name == "click":
@@ -3189,9 +3202,22 @@ def execute_browser_action(page: Page, name: str, args: dict[str, object]) -> No
         page.mouse.wheel(dx, dy)
     elif name == "go_back":
         page.go_back(wait_until="domcontentloaded")
+    elif name == "go_forward":
+        page.go_forward(wait_until="domcontentloaded")
+    elif name == "press_key":
+        page.keyboard.press(str(args["key"]))
+    elif name == "hotkey":
+        keys = [str(k) for k in args.get("keys", [])]
+        if keys:
+            page.keyboard.press("+".join(keys))
     elif name == "wait":
         seconds = float(args.get("seconds", 1))
         page.wait_for_timeout(int(seconds * 1000))
+    elif name == "take_screenshot":
+        return None
+    else:
+        return f"Unsupported browser action: {name}"
+    return None
 
 
 def capture_screenshot_b64(page: Page) -> str:
@@ -3256,8 +3282,11 @@ with sync_playwright() as p:
                     continue
                 extra["safety_acknowledgement"] = True
 
-            execute_browser_action(page, step.name, args)
-            page.wait_for_timeout(500)
+            action_error = execute_browser_action(page, step.name, args)
+            if action_error:
+                extra["error"] = action_error
+            else:
+                page.wait_for_timeout(500)
 
             # Return the updated URL and fresh screenshot as a function_result.
             tool_results.append(

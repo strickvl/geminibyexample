@@ -6847,7 +6847,7 @@
       "description": "Drive a real Chromium browser with Playwright by pairing screenshots with the built-in computer_use tool and a bounded action loop.",
       "order": 48,
       "python_filename": "computer-use.py",
-      "raw_python_code": "import base64\nimport json\n\nfrom google import genai\nfrom playwright.sync_api import Page, sync_playwright\n\nVIEWPORT_WIDTH = 1440\nVIEWPORT_HEIGHT = 900\nMAX_TURNS = 5\n\n# Computer Use works on the default v1 Interactions endpoint.\n# gemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.\nclient = genai.Client()\nMODEL = \"gemini-4-neon\"\n\n# Declare the built-in browser computer_use tool with prompt injection detection enabled.\ntools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> None:\n    \"\"\"Execute a single Computer Use function_call against the Playwright page.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n# Launch a headless Chromium browser and run a bounded agent loop.\nwith sync_playwright() as p:\n    browser = p.chromium.launch(headless=True)\n    page = browser.new_page(viewport={\"width\": VIEWPORT_WIDTH, \"height\": VIEWPORT_HEIGHT})\n    page.goto(\"https://example.com\", wait_until=\"domcontentloaded\")\n\n    # Send the initial screenshot alongside the user's goal.\n    interaction = client.interactions.create(\n        model=MODEL,\n        tools=tools,\n        input=[\n            {\n                \"type\": \"text\",\n                \"text\": \"Open the 'More information...' link on this page and summarize the destination.\",\n            },\n            {\n                \"type\": \"image\",\n                \"data\": capture_screenshot_b64(page),\n                \"mime_type\": \"image/png\",\n            },\n        ],\n    )\n\n    for turn in range(1, MAX_TURNS + 1):\n        # Computer Use actions arrive as standard function_call steps.\n        function_calls = [\n            step for step in (interaction.steps or []) if step.type == \"function_call\"\n        ]\n        if not function_calls:\n            print(f\"\\nFinal answer (turn {turn}):\\n{interaction.output_text}\")\n            break\n\n        tool_results = []\n        for step in function_calls:\n            args = step.arguments or {}\n            intent = args.get(\"intent\", \"\")\n            print(f\"Turn {turn} action: {step.name}({args}) {f'- {intent}' if intent else ''}\")\n\n            # Handle safety confirmations before executing sensitive browser actions.\n            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            execute_browser_action(page, step.name, args)\n            page.wait_for_timeout(500)\n\n            # Return the updated URL and fresh screenshot as a function_result.\n            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [\n                        {\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})},\n                        {\n                            \"type\": \"image\",\n                            \"data\": capture_screenshot_b64(page),\n                            \"mime_type\": \"image/png\",\n                        },\n                    ],\n                }\n            )\n\n        # Pass previous_interaction_id and re-pass tools on every follow-up turn.\n        interaction = client.interactions.create(\n            model=MODEL,\n            previous_interaction_id=interaction.id,\n            tools=tools,\n            input=tool_results,\n        )\n    else:\n        print(f\"\\nReached max turns ({MAX_TURNS}). Last output:\\n{interaction.output_text}\")\n\n    browser.close()\n",
+      "raw_python_code": "import base64\nimport json\n\nfrom google import genai\nfrom playwright.sync_api import Page, sync_playwright\n\nVIEWPORT_WIDTH = 1440\nVIEWPORT_HEIGHT = 900\nMAX_TURNS = 5\n\n# Computer Use works on the default v1 Interactions endpoint.\n# gemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.\nclient = genai.Client()\nMODEL = \"gemini-4-neon\"\n\n# Declare the built-in browser computer_use tool with prompt injection detection enabled,\n# excluding low-level pointer/key-hold actions this demo does not wire up.\ntools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n        \"excluded_predefined_functions\": [\n            \"double_click\",\n            \"triple_click\",\n            \"middle_click\",\n            \"right_click\",\n            \"mouse_down\",\n            \"mouse_up\",\n            \"move\",\n            \"drag_and_drop\",\n            \"key_down\",\n            \"key_up\",\n        ],\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> str | None:\n    \"\"\"Execute a Computer Use function_call; return an error message if unsupported.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"go_forward\":\n        page.go_forward(wait_until=\"domcontentloaded\")\n    elif name == \"press_key\":\n        page.keyboard.press(str(args[\"key\"]))\n    elif name == \"hotkey\":\n        keys = [str(k) for k in args.get(\"keys\", [])]\n        if keys:\n            page.keyboard.press(\"+\".join(keys))\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n    elif name == \"take_screenshot\":\n        return None\n    else:\n        return f\"Unsupported browser action: {name}\"\n    return None\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n# Launch a headless Chromium browser and run a bounded agent loop.\nwith sync_playwright() as p:\n    browser = p.chromium.launch(headless=True)\n    page = browser.new_page(viewport={\"width\": VIEWPORT_WIDTH, \"height\": VIEWPORT_HEIGHT})\n    page.goto(\"https://example.com\", wait_until=\"domcontentloaded\")\n\n    # Send the initial screenshot alongside the user's goal.\n    interaction = client.interactions.create(\n        model=MODEL,\n        tools=tools,\n        input=[\n            {\n                \"type\": \"text\",\n                \"text\": \"Open the 'More information...' link on this page and summarize the destination.\",\n            },\n            {\n                \"type\": \"image\",\n                \"data\": capture_screenshot_b64(page),\n                \"mime_type\": \"image/png\",\n            },\n        ],\n    )\n\n    for turn in range(1, MAX_TURNS + 1):\n        # Computer Use actions arrive as standard function_call steps.\n        function_calls = [\n            step for step in (interaction.steps or []) if step.type == \"function_call\"\n        ]\n        if not function_calls:\n            print(f\"\\nFinal answer (turn {turn}):\\n{interaction.output_text}\")\n            break\n\n        tool_results = []\n        for step in function_calls:\n            args = step.arguments or {}\n            intent = args.get(\"intent\", \"\")\n            print(f\"Turn {turn} action: {step.name}({args}) {f'- {intent}' if intent else ''}\")\n\n            # Handle safety confirmations before executing sensitive browser actions.\n            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            action_error = execute_browser_action(page, step.name, args)\n            if action_error:\n                extra[\"error\"] = action_error\n            else:\n                page.wait_for_timeout(500)\n\n            # Return the updated URL and fresh screenshot as a function_result.\n            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [\n                        {\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})},\n                        {\n                            \"type\": \"image\",\n                            \"data\": capture_screenshot_b64(page),\n                            \"mime_type\": \"image/png\",\n                        },\n                    ],\n                }\n            )\n\n        # Pass previous_interaction_id and re-pass tools on every follow-up turn.\n        interaction = client.interactions.create(\n            model=MODEL,\n            previous_interaction_id=interaction.id,\n            tools=tools,\n            input=tool_results,\n        )\n    else:\n        print(f\"\\nReached max turns ({MAX_TURNS}). Last output:\\n{interaction.output_text}\")\n\n    browser.close()\n",
       "code_segments": [
         {
           "code": "\nimport base64\nimport json\n\nfrom google import genai\nfrom playwright.sync_api import Page, sync_playwright\n\nVIEWPORT_WIDTH = 1440\nVIEWPORT_HEIGHT = 900\nMAX_TURNS = 5\n\n",
@@ -6887,29 +6887,29 @@
           ]
         },
         {
-          "code": "# Declare the built-in browser computer_use tool with prompt injection detection enabled.\n",
+          "code": "# Declare the built-in browser computer_use tool with prompt injection detection enabled,\n# excluding low-level pointer/key-hold actions this demo does not wire up.\n",
           "display_code": "",
-          "annotation": "Declare the built-in browser computer_use tool with prompt injection detection enabled.",
+          "annotation": "Declare the built-in browser computer_use tool with prompt injection detection enabled,\nexcluding low-level pointer/key-hold actions this demo does not wire up.",
           "is_comment": true,
           "start_line": 19,
           "line_range": [
             19,
-            19
+            20
           ],
           "target_line_range": [
-            20,
-            68
+            21,
+            94
           ]
         },
         {
-          "code": "tools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> None:\n    \"\"\"Execute a single Computer Use function_call against the Playwright page.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n",
-          "display_code": "tools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> None:\n    \"\"\"Execute a single Computer Use function_call against the Playwright page.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n",
+          "code": "tools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n        \"excluded_predefined_functions\": [\n            \"double_click\",\n            \"triple_click\",\n            \"middle_click\",\n            \"right_click\",\n            \"mouse_down\",\n            \"mouse_up\",\n            \"move\",\n            \"drag_and_drop\",\n            \"key_down\",\n            \"key_up\",\n        ],\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> str | None:\n    \"\"\"Execute a Computer Use function_call; return an error message if unsupported.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"go_forward\":\n        page.go_forward(wait_until=\"domcontentloaded\")\n    elif name == \"press_key\":\n        page.keyboard.press(str(args[\"key\"]))\n    elif name == \"hotkey\":\n        keys = [str(k) for k in args.get(\"keys\", [])]\n        if keys:\n            page.keyboard.press(\"+\".join(keys))\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n    elif name == \"take_screenshot\":\n        return None\n    else:\n        return f\"Unsupported browser action: {name}\"\n    return None\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n",
+          "display_code": "tools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n        \"excluded_predefined_functions\": [\n            \"double_click\",\n            \"triple_click\",\n            \"middle_click\",\n            \"right_click\",\n            \"mouse_down\",\n            \"mouse_up\",\n            \"move\",\n            \"drag_and_drop\",\n            \"key_down\",\n            \"key_up\",\n        ],\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> str | None:\n    \"\"\"Execute a Computer Use function_call; return an error message if unsupported.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"go_forward\":\n        page.go_forward(wait_until=\"domcontentloaded\")\n    elif name == \"press_key\":\n        page.keyboard.press(str(args[\"key\"]))\n    elif name == \"hotkey\":\n        keys = [str(k) for k in args.get(\"keys\", [])]\n        if keys:\n            page.keyboard.press(\"+\".join(keys))\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n    elif name == \"take_screenshot\":\n        return None\n    else:\n        return f\"Unsupported browser action: {name}\"\n    return None\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 20,
+          "start_line": 21,
           "line_range": [
-            20,
-            68
+            21,
+            94
           ]
         },
         {
@@ -6917,14 +6917,14 @@
           "display_code": "",
           "annotation": "Launch a headless Chromium browser and run a bounded agent loop.",
           "is_comment": true,
-          "start_line": 69,
+          "start_line": 95,
           "line_range": [
-            69,
-            69
+            95,
+            95
           ],
           "target_line_range": [
-            70,
-            74
+            96,
+            100
           ]
         },
         {
@@ -6932,10 +6932,10 @@
           "display_code": "with sync_playwright() as p:\n    browser = p.chromium.launch(headless=True)\n    page = browser.new_page(viewport={\"width\": VIEWPORT_WIDTH, \"height\": VIEWPORT_HEIGHT})\n    page.goto(\"https://example.com\", wait_until=\"domcontentloaded\")\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 70,
+          "start_line": 96,
           "line_range": [
-            70,
-            74
+            96,
+            100
           ]
         },
         {
@@ -6943,14 +6943,14 @@
           "display_code": "",
           "annotation": "Send the initial screenshot alongside the user's goal.",
           "is_comment": true,
-          "start_line": 75,
+          "start_line": 101,
           "line_range": [
-            75,
-            75
+            101,
+            101
           ],
           "target_line_range": [
-            76,
-            92
+            102,
+            118
           ]
         },
         {
@@ -6958,10 +6958,10 @@
           "display_code": "    interaction = client.interactions.create(\n        model=MODEL,\n        tools=tools,\n        input=[\n            {\n                \"type\": \"text\",\n                \"text\": \"Open the 'More information...' link on this page and summarize the destination.\",\n            },\n            {\n                \"type\": \"image\",\n                \"data\": capture_screenshot_b64(page),\n                \"mime_type\": \"image/png\",\n            },\n        ],\n    )\n\n    for turn in range(1, MAX_TURNS + 1):\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 76,
+          "start_line": 102,
           "line_range": [
-            76,
-            92
+            102,
+            118
           ]
         },
         {
@@ -6969,14 +6969,14 @@
           "display_code": "",
           "annotation": "Computer Use actions arrive as standard function_call steps.",
           "is_comment": true,
-          "start_line": 93,
+          "start_line": 119,
           "line_range": [
-            93,
-            93
+            119,
+            119
           ],
           "target_line_range": [
-            94,
-            106
+            120,
+            132
           ]
         },
         {
@@ -6984,10 +6984,10 @@
           "display_code": "        function_calls = [\n            step for step in (interaction.steps or []) if step.type == \"function_call\"\n        ]\n        if not function_calls:\n            print(f\"\\nFinal answer (turn {turn}):\\n{interaction.output_text}\")\n            break\n\n        tool_results = []\n        for step in function_calls:\n            args = step.arguments or {}\n            intent = args.get(\"intent\", \"\")\n            print(f\"Turn {turn} action: {step.name}({args}) {f'- {intent}' if intent else ''}\")\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 94,
+          "start_line": 120,
           "line_range": [
-            94,
-            106
+            120,
+            132
           ]
         },
         {
@@ -6995,25 +6995,25 @@
           "display_code": "",
           "annotation": "Handle safety confirmations before executing sensitive browser actions.",
           "is_comment": true,
-          "start_line": 107,
+          "start_line": 133,
           "line_range": [
-            107,
-            107
+            133,
+            133
           ],
           "target_line_range": [
-            108,
-            128
+            134,
+            157
           ]
         },
         {
-          "code": "            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            execute_browser_action(page, step.name, args)\n            page.wait_for_timeout(500)\n\n",
-          "display_code": "            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            execute_browser_action(page, step.name, args)\n            page.wait_for_timeout(500)\n\n",
+          "code": "            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            action_error = execute_browser_action(page, step.name, args)\n            if action_error:\n                extra[\"error\"] = action_error\n            else:\n                page.wait_for_timeout(500)\n\n",
+          "display_code": "            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            action_error = execute_browser_action(page, step.name, args)\n            if action_error:\n                extra[\"error\"] = action_error\n            else:\n                page.wait_for_timeout(500)\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 108,
+          "start_line": 134,
           "line_range": [
-            108,
-            128
+            134,
+            157
           ]
         },
         {
@@ -7021,14 +7021,14 @@
           "display_code": "",
           "annotation": "Return the updated URL and fresh screenshot as a function_result.",
           "is_comment": true,
-          "start_line": 129,
+          "start_line": 158,
           "line_range": [
-            129,
-            129
+            158,
+            158
           ],
           "target_line_range": [
-            130,
-            145
+            159,
+            174
           ]
         },
         {
@@ -7036,10 +7036,10 @@
           "display_code": "            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [\n                        {\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})},\n                        {\n                            \"type\": \"image\",\n                            \"data\": capture_screenshot_b64(page),\n                            \"mime_type\": \"image/png\",\n                        },\n                    ],\n                }\n            )\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 130,
+          "start_line": 159,
           "line_range": [
-            130,
-            145
+            159,
+            174
           ]
         },
         {
@@ -7047,14 +7047,14 @@
           "display_code": "",
           "annotation": "Pass previous_interaction_id and re-pass tools on every follow-up turn.",
           "is_comment": true,
-          "start_line": 146,
+          "start_line": 175,
           "line_range": [
-            146,
-            146
+            175,
+            175
           ],
           "target_line_range": [
-            147,
-            156
+            176,
+            185
           ]
         },
         {
@@ -7062,10 +7062,10 @@
           "display_code": "        interaction = client.interactions.create(\n            model=MODEL,\n            previous_interaction_id=interaction.id,\n            tools=tools,\n            input=tool_results,\n        )\n    else:\n        print(f\"\\nReached max turns ({MAX_TURNS}). Last output:\\n{interaction.output_text}\")\n\n    browser.close()\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 147,
+          "start_line": 176,
           "line_range": [
-            147,
-            156
+            176,
+            185
           ]
         }
       ],
