@@ -7,9 +7,10 @@ from google import genai
 # Initialize the client using GEMINI_API_KEY from the environment.
 client = genai.Client()
 
-# Enable high thinking effort and automatic thought summaries in generation_config.
+# Enable high thinking effort and automatic thought summaries on gemini-4-neon
+# (paid tier; swap to "gemini-helium" if using a free-tier API key).
 interaction = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input="If the universe is expanding, what is it expanding into? Answer concisely.",
     generation_config={
         "thinking_level": "high",

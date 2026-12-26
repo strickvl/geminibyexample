@@ -240,9 +240,10 @@ class ReleaseSummary(BaseModel):
 # Initialize the default v1 client using GEMINI_API_KEY from the environment.
 client = genai.Client()
 
-# Pattern 1: Combine built-in Google Search and URL Context with structured output.
+# Pattern 1: Combine built-in Google Search and URL Context with structured output
+# on gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).
 grounded = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=(
         &quot;Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ &quot;
         &quot;and confirm the release date with Google Search.&quot;
@@ -288,7 +289,7 @@ inventory_tool = {
 
 # Pattern 2: Mix built-in Google Search with a custom function declaration.
 mixed = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=(
         &quot;Look up current market reviews for noise-cancelling studio headsets &quot;
         &quot;and check our local warehouse stock for SKU HEADSET-PRO-2.&quot;
@@ -314,7 +315,7 @@ for step in mixed.steps or []:
 
 if tool_results:
     final = client.interactions.create(
-        model=&quot;gemini-helium&quot;,
+        model=&quot;gemini-4-neon&quot;,
         previous_interaction_id=mixed.id,
         input=tool_results,
         tools=[{&quot;type&quot;: &quot;google_search&quot;}, inventory_tool],
@@ -362,11 +363,11 @@ from pydantic import BaseModel</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Pattern 1: Combine built-in Google Search and URL Context with structured output.</div>
+                    <div style="font-size: 0.9em; color: #555;">Pattern 1: Combine built-in Google Search and URL Context with structured output<br>on gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">grounded = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=(
         &quot;Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ &quot;
         &quot;and confirm the release date with Google Search.&quot;
@@ -429,7 +430,7 @@ inventory_tool = {
                 </div>
                 <div class="code">
                     <pre><code class="language-python">mixed = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=(
         &quot;Look up current market reviews for noise-cancelling studio headsets &quot;
         &quot;and check our local warehouse stock for SKU HEADSET-PRO-2.&quot;
@@ -461,7 +462,7 @@ for step in mixed.steps or []:
 
 if tool_results:
     final = client.interactions.create(
-        model=&quot;gemini-helium&quot;,
+        model=&quot;gemini-4-neon&quot;,
         previous_interaction_id=mixed.id,
         input=tool_results,
         tools=[{&quot;type&quot;: &quot;google_search&quot;}, inventory_tool],

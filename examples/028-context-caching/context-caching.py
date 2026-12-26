@@ -29,8 +29,9 @@ questions = [
 
 try:
     for index, question in enumerate(questions, start=1):
+        # Uses gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
         interaction = client.interactions.create(
-            model="gemini-helium",
+            model="gemini-4-neon",
             system_instruction=system_instruction,
             input=[
                 {

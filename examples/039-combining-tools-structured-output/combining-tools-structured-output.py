@@ -17,9 +17,10 @@ class ReleaseSummary(BaseModel):
 # Initialize the default v1 client using GEMINI_API_KEY from the environment.
 client = genai.Client()
 
-# Pattern 1: Combine built-in Google Search and URL Context with structured output.
+# Pattern 1: Combine built-in Google Search and URL Context with structured output
+# on gemini-4-neon (paid tier; swap to "gemini-helium" on the free tier).
 grounded = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input=(
         "Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ "
         "and confirm the release date with Google Search."
@@ -65,7 +66,7 @@ inventory_tool = {
 
 # Pattern 2: Mix built-in Google Search with a custom function declaration.
 mixed = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input=(
         "Look up current market reviews for noise-cancelling studio headsets "
         "and check our local warehouse stock for SKU HEADSET-PRO-2."
@@ -91,7 +92,7 @@ for step in mixed.steps or []:
 
 if tool_results:
     final = client.interactions.create(
-        model="gemini-helium",
+        model="gemini-4-neon",
         previous_interaction_id=mixed.id,
         input=tool_results,
         tools=[{"type": "google_search"}, inventory_tool],

@@ -237,10 +237,11 @@ from rich.syntax import Syntax
 console = Console()
 client = genai.Client()
 
-# Part 1: Sandboxed code execution for exact computation.
+# Part 1: Sandboxed code execution for exact computation on gemini-4-neon
+# (paid tier; swap to &quot;gemini-helium&quot; on the free tier).
 # Gemini writes Python, runs it in its sandbox, and incorporates the output.
 interaction = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=(
         &quot;What is the sum of the first 50 prime numbers? &quot;
         &quot;Write and run Python code to verify the answer.&quot;
@@ -287,7 +288,7 @@ for step in interaction.steps or []:
 image_file = client.files.upload(file=&quot;circuit_board.jpg&quot;)
 
 vision_interaction = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=[
         {&quot;type&quot;: &quot;image&quot;, &quot;uri&quot;: image_file.uri, &quot;mime_type&quot;: image_file.mime_type},
         {
@@ -331,11 +332,11 @@ client = genai.Client()</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Part 1: Sandboxed code execution for exact computation.<br>Gemini writes Python, runs it in its sandbox, and incorporates the output.</div>
+                    <div style="font-size: 0.9em; color: #555;">Part 1: Sandboxed code execution for exact computation on gemini-4-neon<br>(paid tier; swap to &quot;gemini-helium&quot; on the free tier).<br>Gemini writes Python, runs it in its sandbox, and incorporates the output.</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">interaction = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=(
         &quot;What is the sum of the first 50 prime numbers? &quot;
         &quot;Write and run Python code to verify the answer.&quot;
@@ -393,7 +394,7 @@ for step in interaction.steps or []:
                     <pre><code class="language-python">image_file = client.files.upload(file=&quot;circuit_board.jpg&quot;)
 
 vision_interaction = client.interactions.create(
-    model=&quot;gemini-helium&quot;,
+    model=&quot;gemini-4-neon&quot;,
     input=[
         {&quot;type&quot;: &quot;image&quot;, &quot;uri&quot;: image_file.uri, &quot;mime_type&quot;: image_file.mime_type},
         {

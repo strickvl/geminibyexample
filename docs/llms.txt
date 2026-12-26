@@ -4,7 +4,7 @@
 
 Gemini by Example is a hands-on introduction to the Google Gemini API in Python using annotated code examples, inspired by [gobyexample.com](https://gobyexample.com).
 
-Examples assume Python `>=3.11`, the latest [`google-genai`](https://pypi.org/project/google-genai/) SDK (`>=3.12.0`), and a `GEMINI_API_KEY` environment variable.
+Examples assume Python `>=3.11`, the latest [`google-genai`](https://pypi.org/project/google-genai/) SDK (`>=3.12.0`), and a `GEMINI_API_KEY` environment variable. Introductory examples use `gemini-helium` (free and paid tiers), flagship reasoning/tool/caching examples use `gemini-4-neon` (paid tier), and budget high-throughput examples use `gemini-3.5-flash-lite`.
 
 For full code context suitable for coding agents and IDEs, see [https://geminibyexample.com/llms-ctx.txt](https://geminibyexample.com/llms-ctx.txt).
 

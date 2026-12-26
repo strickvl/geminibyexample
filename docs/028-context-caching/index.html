@@ -252,8 +252,9 @@ questions = [
 
 try:
     for index, question in enumerate(questions, start=1):
+        # Uses gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).
         interaction = client.interactions.create(
-            model=&quot;gemini-helium&quot;,
+            model=&quot;gemini-4-neon&quot;,
             system_instruction=system_instruction,
             input=[
                 {
@@ -324,9 +325,17 @@ questions = [
 ]
 
 try:
-    for index, question in enumerate(questions, start=1):
-        interaction = client.interactions.create(
-            model=&quot;gemini-helium&quot;,
+    for index, question in enumerate(questions, start=1):</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Uses gemini-4-neon (paid tier; swap to &quot;gemini-helium&quot; on the free tier).</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">        interaction = client.interactions.create(
+            model=&quot;gemini-4-neon&quot;,
             system_instruction=system_instruction,
             input=[
                 {

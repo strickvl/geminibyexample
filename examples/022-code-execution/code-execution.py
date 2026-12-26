@@ -14,10 +14,11 @@ from rich.syntax import Syntax
 console = Console()
 client = genai.Client()
 
-# Part 1: Sandboxed code execution for exact computation.
+# Part 1: Sandboxed code execution for exact computation on gemini-4-neon
+# (paid tier; swap to "gemini-helium" on the free tier).
 # Gemini writes Python, runs it in its sandbox, and incorporates the output.
 interaction = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input=(
         "What is the sum of the first 50 prime numbers? "
         "Write and run Python code to verify the answer."
@@ -64,7 +65,7 @@ for step in interaction.steps or []:
 image_file = client.files.upload(file="circuit_board.jpg")
 
 vision_interaction = client.interactions.create(
-    model="gemini-helium",
+    model="gemini-4-neon",
     input=[
         {"type": "image", "uri": image_file.uri, "mime_type": image_file.mime_type},
         {

@@ -481,6 +481,9 @@ def generate_index_html(
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
                 Examples assume Python <code>&gt;=3.11</code>, the latest <a href="https://pypi.org/project/google-genai/" target="_blank" rel="noopener noreferrer"><code>google-genai</code></a> SDK (<code>&gt;=3.12.0</code>), and a <code>GEMINI_API_KEY</code> environment variable. New workflows default to the <strong>Interactions API</strong> (<code>client.interactions.create</code>), with <code>client.models.*</code> used where appropriate.
             </p>
+            <p style="margin: 20px 0; color: #444; line-height: 1.6;">
+                <strong>Model choices:</strong> Introductory examples use <code>gemini-helium</code> so they work out of the box on both free and paid API keys. Heavier reasoning, tool-use, code-execution, and context-caching examples use <code>gemini-4-neon</code> (paid tier — swap to <code>gemini-helium</code> on a free key), while high-volume demos use <code>gemini-3.5-flash-lite</code>.
+            </p>
             <div style="margin-top: 20px;">
 """)
 
@@ -875,7 +878,8 @@ def generate_llms_txt(
         )
         f.write(
             "Examples assume Python `>=3.11`, the latest [`google-genai`](https://pypi.org/project/google-genai/) SDK (`>=3.12.0`), "
-            "and a `GEMINI_API_KEY` environment variable.\n\n"
+            "and a `GEMINI_API_KEY` environment variable. Introductory examples use `gemini-helium` (free and paid tiers), "
+            "flagship reasoning/tool/caching examples use `gemini-4-neon` (paid tier), and budget high-throughput examples use `gemini-3.5-flash-lite`.\n\n"
         )
         f.write(
             "For full code context suitable for coding agents and IDEs, see "

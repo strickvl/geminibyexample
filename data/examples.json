@@ -822,7 +822,7 @@
       "description": "Configure Gemini's thinking depth and inspect both thought summaries and the final answer.",
       "order": 19,
       "python_filename": "reasoning-models.py",
-      "raw_python_code": "# Import the Google GenAI SDK.\nfrom google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Enable high thinking effort and automatic thought summaries in generation_config.\ninteraction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"If the universe is expanding, what is it expanding into? Answer concisely.\",\n    generation_config={\n        \"thinking_level\": \"high\",\n        \"thinking_summaries\": \"auto\",\n    },\n)\n\n# Walk through the interaction steps to separate thought summaries from the final model output.\nfor step in interaction.steps:\n    if step.type == \"thought\" and step.summary:\n        print(\"--- Thought summary ---\")\n        for block in step.summary:\n            if block.type == \"text\":\n                print(block.text)\n    elif step.type == \"model_output\" and step.content:\n        print(\"\\n--- Final answer ---\")\n        for block in step.content:\n            if block.type == \"text\":\n                print(block.text)\n\n# Report how many tokens were spent on internal reasoning.\nif interaction.usage and interaction.usage.total_thought_tokens is not None:\n    print(f\"\\nThought tokens used: {interaction.usage.total_thought_tokens}\")\n",
+      "raw_python_code": "# Import the Google GenAI SDK.\nfrom google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Enable high thinking effort and automatic thought summaries on gemini-4-neon\n# (paid tier; swap to \"gemini-helium\" if using a free-tier API key).\ninteraction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=\"If the universe is expanding, what is it expanding into? Answer concisely.\",\n    generation_config={\n        \"thinking_level\": \"high\",\n        \"thinking_summaries\": \"auto\",\n    },\n)\n\n# Walk through the interaction steps to separate thought summaries from the final model output.\nfor step in interaction.steps:\n    if step.type == \"thought\" and step.summary:\n        print(\"--- Thought summary ---\")\n        for block in step.summary:\n            if block.type == \"text\":\n                print(block.text)\n    elif step.type == \"model_output\" and step.content:\n        print(\"\\n--- Final answer ---\")\n        for block in step.content:\n            if block.type == \"text\":\n                print(block.text)\n\n# Report how many tokens were spent on internal reasoning.\nif interaction.usage and interaction.usage.total_thought_tokens is not None:\n    print(f\"\\nThought tokens used: {interaction.usage.total_thought_tokens}\")\n",
       "code_segments": [
         {
           "code": "\n",
@@ -888,29 +888,29 @@
           ]
         },
         {
-          "code": "# Enable high thinking effort and automatic thought summaries in generation_config.\n",
+          "code": "# Enable high thinking effort and automatic thought summaries on gemini-4-neon\n# (paid tier; swap to \"gemini-helium\" if using a free-tier API key).\n",
           "display_code": "",
-          "annotation": "Enable high thinking effort and automatic thought summaries in generation_config.",
+          "annotation": "Enable high thinking effort and automatic thought summaries on gemini-4-neon\n(paid tier; swap to \"gemini-helium\" if using a free-tier API key).",
           "is_comment": true,
           "start_line": 10,
           "line_range": [
             10,
-            10
+            11
           ],
           "target_line_range": [
-            11,
-            19
+            12,
+            20
           ]
         },
         {
-          "code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"If the universe is expanding, what is it expanding into? Answer concisely.\",\n    generation_config={\n        \"thinking_level\": \"high\",\n        \"thinking_summaries\": \"auto\",\n    },\n)\n\n",
-          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"If the universe is expanding, what is it expanding into? Answer concisely.\",\n    generation_config={\n        \"thinking_level\": \"high\",\n        \"thinking_summaries\": \"auto\",\n    },\n)\n\n",
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=\"If the universe is expanding, what is it expanding into? Answer concisely.\",\n    generation_config={\n        \"thinking_level\": \"high\",\n        \"thinking_summaries\": \"auto\",\n    },\n)\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=\"If the universe is expanding, what is it expanding into? Answer concisely.\",\n    generation_config={\n        \"thinking_level\": \"high\",\n        \"thinking_summaries\": \"auto\",\n    },\n)\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 11,
+          "start_line": 12,
           "line_range": [
-            11,
-            19
+            12,
+            20
           ]
         },
         {
@@ -918,14 +918,14 @@
           "display_code": "",
           "annotation": "Walk through the interaction steps to separate thought summaries from the final model output.",
           "is_comment": true,
-          "start_line": 20,
+          "start_line": 21,
           "line_range": [
-            20,
-            20
+            21,
+            21
           ],
           "target_line_range": [
-            21,
-            32
+            22,
+            33
           ]
         },
         {
@@ -933,10 +933,10 @@
           "display_code": "for step in interaction.steps:\n    if step.type == \"thought\" and step.summary:\n        print(\"--- Thought summary ---\")\n        for block in step.summary:\n            if block.type == \"text\":\n                print(block.text)\n    elif step.type == \"model_output\" and step.content:\n        print(\"\\n--- Final answer ---\")\n        for block in step.content:\n            if block.type == \"text\":\n                print(block.text)\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 21,
+          "start_line": 22,
           "line_range": [
-            21,
-            32
+            22,
+            33
           ]
         },
         {
@@ -944,14 +944,14 @@
           "display_code": "",
           "annotation": "Report how many tokens were spent on internal reasoning.",
           "is_comment": true,
-          "start_line": 33,
+          "start_line": 34,
           "line_range": [
-            33,
-            33
+            34,
+            34
           ],
           "target_line_range": [
-            34,
-            35
+            35,
+            36
           ]
         },
         {
@@ -959,10 +959,10 @@
           "display_code": "if interaction.usage and interaction.usage.total_thought_tokens is not None:\n    print(f\"\\nThought tokens used: {interaction.usage.total_thought_tokens}\")\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 34,
+          "start_line": 35,
           "line_range": [
-            34,
-            35
+            35,
+            36
           ]
         }
       ],
@@ -1170,7 +1170,7 @@
       "description": "Run long-output generation asynchronously with background=True and poll until multi-hop Long Decode completes.",
       "order": 35,
       "python_filename": "background-execution-long-decode.py",
-      "raw_python_code": "import time\n\nfrom google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# The default output cap is 64K (65,536) tokens.\n# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\n# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\n# so you can poll without holding an open HTTP connection.\ninteraction = client.interactions.create(\n    model=\"gemini-4-carbon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n# Poll until the interaction finishes, cancelling if it exceeds a local timeout budget.\ndeadline = time.monotonic() + 600\nwhile interaction.status in (\"in_progress\", \"queued\"):\n    if time.monotonic() > deadline:\n        client.interactions.cancel(id=interaction.id)\n        print(f\"Cancelled timed-out interaction: {interaction.id}\")\n        break\n    time.sleep(5)\n    interaction = client.interactions.get(id=interaction.id)\n    print(f\"Status: {interaction.status}\")\n\n# Each Long Decode hop appends its own model_output step, so join text across all of them.\nif interaction.status == \"completed\":\n    text_blocks = [\n        block.text\n        for step in interaction.steps or []\n        if step.type == \"model_output\"\n        for block in step.content or []\n        if block.type == \"text\" and block.text\n    ]\n    full_document = \"\".join(text_blocks)\n    print(f\"\\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.\")\n    print(full_document[:400] + \"...\")\nelif interaction.status == \"failed\":\n    # Failed interactions report structured details in the .errors list.\n    print(\"Interaction failed:\", interaction.errors)\n",
+      "raw_python_code": "import time\n\nfrom google import genai\n\n# Initialize the client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# The default output cap is 64K (65,536) tokens.\n# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\n# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\n# so you can poll without holding an open HTTP connection.\n# Uses gemini-4-neon (paid tier; use \"gemini-4-carbon\" for the hardest math/science\n# proofs, or \"gemini-helium\" on the free tier).\ninteraction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n# Poll until the interaction finishes, cancelling if it exceeds a local timeout budget.\ndeadline = time.monotonic() + 600\nwhile interaction.status in (\"in_progress\", \"queued\"):\n    if time.monotonic() > deadline:\n        client.interactions.cancel(id=interaction.id)\n        print(f\"Cancelled timed-out interaction: {interaction.id}\")\n        break\n    time.sleep(5)\n    interaction = client.interactions.get(id=interaction.id)\n    print(f\"Status: {interaction.status}\")\n\n# Each Long Decode hop appends its own model_output step, so join text across all of them.\nif interaction.status == \"completed\":\n    text_blocks = [\n        block.text\n        for step in interaction.steps or []\n        if step.type == \"model_output\"\n        for block in step.content or []\n        if block.type == \"text\" and block.text\n    ]\n    full_document = \"\".join(text_blocks)\n    print(f\"\\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.\")\n    print(full_document[:400] + \"...\")\nelif interaction.status == \"failed\":\n    # Failed interactions report structured details in the .errors list.\n    print(\"Interaction failed:\", interaction.errors)\n",
       "code_segments": [
         {
           "code": "\nimport time\n\nfrom google import genai\n\n",
@@ -1210,29 +1210,29 @@
           ]
         },
         {
-          "code": "# The default output cap is 64K (65,536) tokens.\n# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\n# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\n# so you can poll without holding an open HTTP connection.\n",
+          "code": "# The default output cap is 64K (65,536) tokens.\n# Setting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\n# Foreground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\n# so you can poll without holding an open HTTP connection.\n# Uses gemini-4-neon (paid tier; use \"gemini-4-carbon\" for the hardest math/science\n# proofs, or \"gemini-helium\" on the free tier).\n",
           "display_code": "",
-          "annotation": "The default output cap is 64K (65,536) tokens.\nSetting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\nForeground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\nso you can poll without holding an open HTTP connection.",
+          "annotation": "The default output cap is 64K (65,536) tokens.\nSetting max_output_tokens above 64K triggers multi-hop Long Decode (up to the 1M unified context window).\nForeground calls use automatic_continuation=True by default in the SDK; background=True returns immediately\nso you can poll without holding an open HTTP connection.\nUses gemini-4-neon (paid tier; use \"gemini-4-carbon\" for the hardest math/science\nproofs, or \"gemini-helium\" on the free tier).",
           "is_comment": true,
           "start_line": 11,
           "line_range": [
             11,
-            14
+            16
           ],
           "target_line_range": [
-            15,
-            29
+            17,
+            31
           ]
         },
         {
-          "code": "interaction = client.interactions.create(\n    model=\"gemini-4-carbon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n",
-          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-4-carbon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n",
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Write a comprehensive architectural design document for a multi-region \"\n        \"event-driven order fulfillment system, including data models, failure modes, \"\n        \"idempotency guarantees, and operational runbooks.\"\n    ),\n    background=True,\n    generation_config={\n        \"max_output_tokens\": 131072,\n        \"thinking_level\": \"high\",\n    },\n)\nprint(f\"Started background interaction: {interaction.id} (status: {interaction.status})\")\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 15,
+          "start_line": 17,
           "line_range": [
-            15,
-            29
+            17,
+            31
           ]
         },
         {
@@ -1240,14 +1240,14 @@
           "display_code": "",
           "annotation": "Poll until the interaction finishes, cancelling if it exceeds a local timeout budget.",
           "is_comment": true,
-          "start_line": 30,
+          "start_line": 32,
           "line_range": [
-            30,
-            30
+            32,
+            32
           ],
           "target_line_range": [
-            31,
-            40
+            33,
+            42
           ]
         },
         {
@@ -1255,10 +1255,10 @@
           "display_code": "deadline = time.monotonic() + 600\nwhile interaction.status in (\"in_progress\", \"queued\"):\n    if time.monotonic() > deadline:\n        client.interactions.cancel(id=interaction.id)\n        print(f\"Cancelled timed-out interaction: {interaction.id}\")\n        break\n    time.sleep(5)\n    interaction = client.interactions.get(id=interaction.id)\n    print(f\"Status: {interaction.status}\")\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 31,
+          "start_line": 33,
           "line_range": [
-            31,
-            40
+            33,
+            42
           ]
         },
         {
@@ -1266,14 +1266,14 @@
           "display_code": "",
           "annotation": "Each Long Decode hop appends its own model_output step, so join text across all of them.",
           "is_comment": true,
-          "start_line": 41,
+          "start_line": 43,
           "line_range": [
-            41,
-            41
+            43,
+            43
           ],
           "target_line_range": [
-            42,
-            53
+            44,
+            55
           ]
         },
         {
@@ -1281,10 +1281,10 @@
           "display_code": "if interaction.status == \"completed\":\n    text_blocks = [\n        block.text\n        for step in interaction.steps or []\n        if step.type == \"model_output\"\n        for block in step.content or []\n        if block.type == \"text\" and block.text\n    ]\n    full_document = \"\".join(text_blocks)\n    print(f\"\\nCompleted: {len(full_document):,} characters across {len(text_blocks)} output blocks.\")\n    print(full_document[:400] + \"...\")\nelif interaction.status == \"failed\":\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 42,
+          "start_line": 44,
           "line_range": [
-            42,
-            53
+            44,
+            55
           ]
         },
         {
@@ -1292,14 +1292,14 @@
           "display_code": "",
           "annotation": "Failed interactions report structured details in the .errors list.",
           "is_comment": true,
-          "start_line": 54,
+          "start_line": 56,
           "line_range": [
-            54,
-            54
+            56,
+            56
           ],
           "target_line_range": [
-            55,
-            55
+            57,
+            57
           ]
         },
         {
@@ -1307,10 +1307,10 @@
           "display_code": "    print(\"Interaction failed:\", interaction.errors)\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 55,
+          "start_line": 57,
           "line_range": [
-            55,
-            55
+            57,
+            57
           ]
         }
       ],
@@ -4304,7 +4304,7 @@
       "description": "Declare a Python function as a tool, execute the model's function call, and return the result in a stateful Interactions API loop.",
       "order": 21,
       "python_filename": "tool-use-function-calling.py",
-      "raw_python_code": "import json\n\nfrom google import genai\n\n\n# Define the Python function Gemini can request to call\ndef get_current_weather(location: str) -> dict[str, object]:\n    \"\"\"Return sample weather data for a city.\"\"\"\n    sample_weather = {\n        \"Delft\": {\"temperature_c\": 14, \"condition\": \"Partly cloudy\"},\n        \"London\": {\"temperature_c\": 16, \"condition\": \"Light rain\"},\n        \"Tokyo\": {\"temperature_c\": 22, \"condition\": \"Clear\"},\n    }\n    weather = sample_weather.get(location, {\"temperature_c\": 19, \"condition\": \"Sunny\"})\n    return {\"location\": location, **weather}\n\n\n# Declare the function schema for the Interactions API\nweather_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_current_weather\",\n    \"description\": \"Get the current temperature and weather condition for a city.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"location\": {\n                \"type\": \"string\",\n                \"description\": \"The city name, for example 'Delft'.\",\n            }\n        },\n        \"required\": [\"location\"],\n    },\n}\n\n# Initialize the client using your GEMINI_API_KEY environment variable\nclient = genai.Client()\n\n# Turn 1: Send the user prompt along with the available tool declarations\ninteraction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What is the weather in Delft?\",\n    tools=[weather_tool],\n)\n\n# Inspect the returned steps for any function_call requests\nfunction_calls = [\n    step for step in (interaction.steps or []) if step.type == \"function_call\"\n]\n\ntool_results = []\nfor fc in function_calls:\n    args = fc.arguments or {}\n    print(f\"Tool call: {fc.name}({args})\")\n\n    if fc.name == \"get_current_weather\":\n        result = get_current_weather(**args)\n    else:\n        result = {\"error\": f\"Unknown function: {fc.name}\"}\n\n    print(f\"Tool result: {result}\")\n    tool_results.append(\n        {\n            \"type\": \"function_result\",\n            \"name\": fc.name,\n            \"call_id\": fc.id,\n            \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n        }\n    )\n\n# Turn 2: Return tool results using previous_interaction_id.\n# Passing previous_interaction_id preserves thought signatures automatically.\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=[weather_tool],\n    )\n    print(\"\\nFinal response:\", final.output_text)\nelse:\n    print(interaction.output_text)\n",
+      "raw_python_code": "import json\n\nfrom google import genai\n\n\n# Define the Python function Gemini can request to call\ndef get_current_weather(location: str) -> dict[str, object]:\n    \"\"\"Return sample weather data for a city.\"\"\"\n    sample_weather = {\n        \"Delft\": {\"temperature_c\": 14, \"condition\": \"Partly cloudy\"},\n        \"London\": {\"temperature_c\": 16, \"condition\": \"Light rain\"},\n        \"Tokyo\": {\"temperature_c\": 22, \"condition\": \"Clear\"},\n    }\n    weather = sample_weather.get(location, {\"temperature_c\": 19, \"condition\": \"Sunny\"})\n    return {\"location\": location, **weather}\n\n\n# Declare the function schema for the Interactions API\nweather_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_current_weather\",\n    \"description\": \"Get the current temperature and weather condition for a city.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"location\": {\n                \"type\": \"string\",\n                \"description\": \"The city name, for example 'Delft'.\",\n            }\n        },\n        \"required\": [\"location\"],\n    },\n}\n\n# Initialize the client using your GEMINI_API_KEY environment variable\nclient = genai.Client()\n\n# Turn 1: Send the user prompt along with the available tool declarations.\n# Uses gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).\ninteraction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=\"What is the weather in Delft?\",\n    tools=[weather_tool],\n)\n\n# Inspect the returned steps for any function_call requests\nfunction_calls = [\n    step for step in (interaction.steps or []) if step.type == \"function_call\"\n]\n\ntool_results = []\nfor fc in function_calls:\n    args = fc.arguments or {}\n    print(f\"Tool call: {fc.name}({args})\")\n\n    if fc.name == \"get_current_weather\":\n        result = get_current_weather(**args)\n    else:\n        result = {\"error\": f\"Unknown function: {fc.name}\"}\n\n    print(f\"Tool result: {result}\")\n    tool_results.append(\n        {\n            \"type\": \"function_result\",\n            \"name\": fc.name,\n            \"call_id\": fc.id,\n            \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n        }\n    )\n\n# Turn 2: Return tool results using previous_interaction_id.\n# Passing previous_interaction_id preserves thought signatures automatically.\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-4-neon\",\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=[weather_tool],\n    )\n    print(\"\\nFinal response:\", final.output_text)\nelse:\n    print(interaction.output_text)\n",
       "code_segments": [
         {
           "code": "\nimport json\n\nfrom google import genai\n\n\n",
@@ -4396,29 +4396,29 @@
           ]
         },
         {
-          "code": "# Turn 1: Send the user prompt along with the available tool declarations\n",
+          "code": "# Turn 1: Send the user prompt along with the available tool declarations.\n# Uses gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).\n",
           "display_code": "",
-          "annotation": "Turn 1: Send the user prompt along with the available tool declarations",
+          "annotation": "Turn 1: Send the user prompt along with the available tool declarations.\nUses gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).",
           "is_comment": true,
           "start_line": 41,
           "line_range": [
             41,
-            41
+            42
           ],
           "target_line_range": [
-            42,
-            47
+            43,
+            48
           ]
         },
         {
-          "code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What is the weather in Delft?\",\n    tools=[weather_tool],\n)\n\n",
-          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"What is the weather in Delft?\",\n    tools=[weather_tool],\n)\n\n",
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=\"What is the weather in Delft?\",\n    tools=[weather_tool],\n)\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=\"What is the weather in Delft?\",\n    tools=[weather_tool],\n)\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 42,
+          "start_line": 43,
           "line_range": [
-            42,
-            47
+            43,
+            48
           ]
         },
         {
@@ -4426,14 +4426,14 @@
           "display_code": "",
           "annotation": "Inspect the returned steps for any function_call requests",
           "is_comment": true,
-          "start_line": 48,
+          "start_line": 49,
           "line_range": [
-            48,
-            48
+            49,
+            49
           ],
           "target_line_range": [
-            49,
-            72
+            50,
+            73
           ]
         },
         {
@@ -4441,10 +4441,10 @@
           "display_code": "function_calls = [\n    step for step in (interaction.steps or []) if step.type == \"function_call\"\n]\n\ntool_results = []\nfor fc in function_calls:\n    args = fc.arguments or {}\n    print(f\"Tool call: {fc.name}({args})\")\n\n    if fc.name == \"get_current_weather\":\n        result = get_current_weather(**args)\n    else:\n        result = {\"error\": f\"Unknown function: {fc.name}\"}\n\n    print(f\"Tool result: {result}\")\n    tool_results.append(\n        {\n            \"type\": \"function_result\",\n            \"name\": fc.name,\n            \"call_id\": fc.id,\n            \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n        }\n    )\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 49,
+          "start_line": 50,
           "line_range": [
-            49,
-            72
+            50,
+            73
           ]
         },
         {
@@ -4452,25 +4452,25 @@
           "display_code": "",
           "annotation": "Turn 2: Return tool results using previous_interaction_id.\nPassing previous_interaction_id preserves thought signatures automatically.",
           "is_comment": true,
-          "start_line": 73,
+          "start_line": 74,
           "line_range": [
-            73,
-            74
+            74,
+            75
           ],
           "target_line_range": [
-            75,
-            84
+            76,
+            85
           ]
         },
         {
-          "code": "if tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=[weather_tool],\n    )\n    print(\"\\nFinal response:\", final.output_text)\nelse:\n    print(interaction.output_text)\n",
-          "display_code": "if tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=[weather_tool],\n    )\n    print(\"\\nFinal response:\", final.output_text)\nelse:\n    print(interaction.output_text)\n",
+          "code": "if tool_results:\n    final = client.interactions.create(\n        model=\"gemini-4-neon\",\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=[weather_tool],\n    )\n    print(\"\\nFinal response:\", final.output_text)\nelse:\n    print(interaction.output_text)\n",
+          "display_code": "if tool_results:\n    final = client.interactions.create(\n        model=\"gemini-4-neon\",\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=[weather_tool],\n    )\n    print(\"\\nFinal response:\", final.output_text)\nelse:\n    print(interaction.output_text)\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 75,
+          "start_line": 76,
           "line_range": [
-            75,
-            84
+            76,
+            85
           ]
         }
       ],
@@ -4499,7 +4499,7 @@
       "description": "Run sandboxed Python inside Gemini to compute exact results, save generated charts, and zoom into image details.",
       "order": 22,
       "python_filename": "code-execution.py",
-      "raw_python_code": "import base64\nfrom pathlib import Path\n\nfrom google import genai\nfrom rich.console import Console\nfrom rich.markdown import Markdown\nfrom rich.panel import Panel\nfrom rich.syntax import Syntax\n\n# Initialize Rich for formatted terminal output and the GenAI client\nconsole = Console()\nclient = genai.Client()\n\n# Part 1: Sandboxed code execution for exact computation.\n# Gemini writes Python, runs it in its sandbox, and incorporates the output.\ninteraction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"What is the sum of the first 50 prime numbers? \"\n        \"Write and run Python code to verify the answer.\"\n    ),\n    tools=[{\"type\": \"code_execution\"}],\n)\n\n# Inspect each execution step: generated code, sandbox output, and final answer\nimage_index = 0\nfor step in interaction.steps or []:\n    if step.type == \"code_execution_call\":\n        code = (step.arguments.code or \"\").strip() if step.arguments else \"\"\n        console.print(\n            Panel(\n                Syntax(code, \"python\", theme=\"monokai\", line_numbers=True),\n                title=\"Code\",\n                border_style=\"blue\",\n            )\n        )\n    elif step.type == \"code_execution_result\":\n        if isinstance(step.result, str):\n            console.print(Panel(step.result.strip(), title=\"Output\", border_style=\"green\"))\n        else:\n            for item in step.result or []:\n                if item.type == \"text\" and item.text:\n                    console.print(Panel(item.text.strip(), title=\"Output\", border_style=\"green\"))\n                elif item.type == \"image\" and item.data:\n                    image_index += 1\n                    out_path = Path(f\"execution_output_{image_index}.png\")\n                    out_path.write_bytes(base64.b64decode(item.data))\n                    console.print(f\"[green]Saved generated image to {out_path}[/green]\")\n    elif step.type == \"model_output\":\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                console.print(Markdown(block.text))\n            elif block.type == \"image\" and block.data:\n                image_index += 1\n                out_path = Path(f\"model_output_{image_index}.png\")\n                out_path.write_bytes(base64.b64decode(block.data))\n                console.print(f\"[green]Saved generated image to {out_path}[/green]\")\n\n# Part 2: Agentic Vision \u2014 combine an image input with code_execution.\n# Gemini writes Python to crop, zoom, and inspect fine details before answering.\nimage_file = client.files.upload(file=\"circuit_board.jpg\")\n\nvision_interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=[\n        {\"type\": \"image\", \"uri\": image_file.uri, \"mime_type\": image_file.mime_type},\n        {\n            \"type\": \"text\",\n            \"text\": \"Zoom in on the small serial number label and transcribe it accurately.\",\n        },\n    ],\n    tools=[{\"type\": \"code_execution\"}],\n)\nconsole.print(Panel(Markdown(vision_interaction.output_text or \"\"), title=\"Agentic Vision\"))\n",
+      "raw_python_code": "import base64\nfrom pathlib import Path\n\nfrom google import genai\nfrom rich.console import Console\nfrom rich.markdown import Markdown\nfrom rich.panel import Panel\nfrom rich.syntax import Syntax\n\n# Initialize Rich for formatted terminal output and the GenAI client\nconsole = Console()\nclient = genai.Client()\n\n# Part 1: Sandboxed code execution for exact computation on gemini-4-neon\n# (paid tier; swap to \"gemini-helium\" on the free tier).\n# Gemini writes Python, runs it in its sandbox, and incorporates the output.\ninteraction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"What is the sum of the first 50 prime numbers? \"\n        \"Write and run Python code to verify the answer.\"\n    ),\n    tools=[{\"type\": \"code_execution\"}],\n)\n\n# Inspect each execution step: generated code, sandbox output, and final answer\nimage_index = 0\nfor step in interaction.steps or []:\n    if step.type == \"code_execution_call\":\n        code = (step.arguments.code or \"\").strip() if step.arguments else \"\"\n        console.print(\n            Panel(\n                Syntax(code, \"python\", theme=\"monokai\", line_numbers=True),\n                title=\"Code\",\n                border_style=\"blue\",\n            )\n        )\n    elif step.type == \"code_execution_result\":\n        if isinstance(step.result, str):\n            console.print(Panel(step.result.strip(), title=\"Output\", border_style=\"green\"))\n        else:\n            for item in step.result or []:\n                if item.type == \"text\" and item.text:\n                    console.print(Panel(item.text.strip(), title=\"Output\", border_style=\"green\"))\n                elif item.type == \"image\" and item.data:\n                    image_index += 1\n                    out_path = Path(f\"execution_output_{image_index}.png\")\n                    out_path.write_bytes(base64.b64decode(item.data))\n                    console.print(f\"[green]Saved generated image to {out_path}[/green]\")\n    elif step.type == \"model_output\":\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                console.print(Markdown(block.text))\n            elif block.type == \"image\" and block.data:\n                image_index += 1\n                out_path = Path(f\"model_output_{image_index}.png\")\n                out_path.write_bytes(base64.b64decode(block.data))\n                console.print(f\"[green]Saved generated image to {out_path}[/green]\")\n\n# Part 2: Agentic Vision \u2014 combine an image input with code_execution.\n# Gemini writes Python to crop, zoom, and inspect fine details before answering.\nimage_file = client.files.upload(file=\"circuit_board.jpg\")\n\nvision_interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=[\n        {\"type\": \"image\", \"uri\": image_file.uri, \"mime_type\": image_file.mime_type},\n        {\n            \"type\": \"text\",\n            \"text\": \"Zoom in on the small serial number label and transcribe it accurately.\",\n        },\n    ],\n    tools=[{\"type\": \"code_execution\"}],\n)\nconsole.print(Panel(Markdown(vision_interaction.output_text or \"\"), title=\"Agentic Vision\"))\n",
       "code_segments": [
         {
           "code": "\nimport base64\nfrom pathlib import Path\n\nfrom google import genai\nfrom rich.console import Console\nfrom rich.markdown import Markdown\nfrom rich.panel import Panel\nfrom rich.syntax import Syntax\n\n",
@@ -4539,29 +4539,29 @@
           ]
         },
         {
-          "code": "# Part 1: Sandboxed code execution for exact computation.\n# Gemini writes Python, runs it in its sandbox, and incorporates the output.\n",
+          "code": "# Part 1: Sandboxed code execution for exact computation on gemini-4-neon\n# (paid tier; swap to \"gemini-helium\" on the free tier).\n# Gemini writes Python, runs it in its sandbox, and incorporates the output.\n",
           "display_code": "",
-          "annotation": "Part 1: Sandboxed code execution for exact computation.\nGemini writes Python, runs it in its sandbox, and incorporates the output.",
+          "annotation": "Part 1: Sandboxed code execution for exact computation on gemini-4-neon\n(paid tier; swap to \"gemini-helium\" on the free tier).\nGemini writes Python, runs it in its sandbox, and incorporates the output.",
           "is_comment": true,
           "start_line": 17,
           "line_range": [
             17,
-            18
+            19
           ],
           "target_line_range": [
-            19,
-            27
+            20,
+            28
           ]
         },
         {
-          "code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"What is the sum of the first 50 prime numbers? \"\n        \"Write and run Python code to verify the answer.\"\n    ),\n    tools=[{\"type\": \"code_execution\"}],\n)\n\n",
-          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"What is the sum of the first 50 prime numbers? \"\n        \"Write and run Python code to verify the answer.\"\n    ),\n    tools=[{\"type\": \"code_execution\"}],\n)\n\n",
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"What is the sum of the first 50 prime numbers? \"\n        \"Write and run Python code to verify the answer.\"\n    ),\n    tools=[{\"type\": \"code_execution\"}],\n)\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"What is the sum of the first 50 prime numbers? \"\n        \"Write and run Python code to verify the answer.\"\n    ),\n    tools=[{\"type\": \"code_execution\"}],\n)\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 19,
+          "start_line": 20,
           "line_range": [
-            19,
-            27
+            20,
+            28
           ]
         },
         {
@@ -4569,14 +4569,14 @@
           "display_code": "",
           "annotation": "Inspect each execution step: generated code, sandbox output, and final answer",
           "is_comment": true,
-          "start_line": 28,
+          "start_line": 29,
           "line_range": [
-            28,
-            28
+            29,
+            29
           ],
           "target_line_range": [
-            29,
-            61
+            30,
+            62
           ]
         },
         {
@@ -4584,10 +4584,10 @@
           "display_code": "image_index = 0\nfor step in interaction.steps or []:\n    if step.type == \"code_execution_call\":\n        code = (step.arguments.code or \"\").strip() if step.arguments else \"\"\n        console.print(\n            Panel(\n                Syntax(code, \"python\", theme=\"monokai\", line_numbers=True),\n                title=\"Code\",\n                border_style=\"blue\",\n            )\n        )\n    elif step.type == \"code_execution_result\":\n        if isinstance(step.result, str):\n            console.print(Panel(step.result.strip(), title=\"Output\", border_style=\"green\"))\n        else:\n            for item in step.result or []:\n                if item.type == \"text\" and item.text:\n                    console.print(Panel(item.text.strip(), title=\"Output\", border_style=\"green\"))\n                elif item.type == \"image\" and item.data:\n                    image_index += 1\n                    out_path = Path(f\"execution_output_{image_index}.png\")\n                    out_path.write_bytes(base64.b64decode(item.data))\n                    console.print(f\"[green]Saved generated image to {out_path}[/green]\")\n    elif step.type == \"model_output\":\n        for block in step.content or []:\n            if block.type == \"text\" and block.text:\n                console.print(Markdown(block.text))\n            elif block.type == \"image\" and block.data:\n                image_index += 1\n                out_path = Path(f\"model_output_{image_index}.png\")\n                out_path.write_bytes(base64.b64decode(block.data))\n                console.print(f\"[green]Saved generated image to {out_path}[/green]\")\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 29,
+          "start_line": 30,
           "line_range": [
-            29,
-            61
+            30,
+            62
           ]
         },
         {
@@ -4595,25 +4595,25 @@
           "display_code": "",
           "annotation": "Part 2: Agentic Vision \u2014 combine an image input with code_execution.\nGemini writes Python to crop, zoom, and inspect fine details before answering.",
           "is_comment": true,
-          "start_line": 62,
+          "start_line": 63,
           "line_range": [
-            62,
-            63
+            63,
+            64
           ],
           "target_line_range": [
-            64,
-            77
+            65,
+            78
           ]
         },
         {
-          "code": "image_file = client.files.upload(file=\"circuit_board.jpg\")\n\nvision_interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=[\n        {\"type\": \"image\", \"uri\": image_file.uri, \"mime_type\": image_file.mime_type},\n        {\n            \"type\": \"text\",\n            \"text\": \"Zoom in on the small serial number label and transcribe it accurately.\",\n        },\n    ],\n    tools=[{\"type\": \"code_execution\"}],\n)\nconsole.print(Panel(Markdown(vision_interaction.output_text or \"\"), title=\"Agentic Vision\"))\n",
-          "display_code": "image_file = client.files.upload(file=\"circuit_board.jpg\")\n\nvision_interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=[\n        {\"type\": \"image\", \"uri\": image_file.uri, \"mime_type\": image_file.mime_type},\n        {\n            \"type\": \"text\",\n            \"text\": \"Zoom in on the small serial number label and transcribe it accurately.\",\n        },\n    ],\n    tools=[{\"type\": \"code_execution\"}],\n)\nconsole.print(Panel(Markdown(vision_interaction.output_text or \"\"), title=\"Agentic Vision\"))\n",
+          "code": "image_file = client.files.upload(file=\"circuit_board.jpg\")\n\nvision_interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=[\n        {\"type\": \"image\", \"uri\": image_file.uri, \"mime_type\": image_file.mime_type},\n        {\n            \"type\": \"text\",\n            \"text\": \"Zoom in on the small serial number label and transcribe it accurately.\",\n        },\n    ],\n    tools=[{\"type\": \"code_execution\"}],\n)\nconsole.print(Panel(Markdown(vision_interaction.output_text or \"\"), title=\"Agentic Vision\"))\n",
+          "display_code": "image_file = client.files.upload(file=\"circuit_board.jpg\")\n\nvision_interaction = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=[\n        {\"type\": \"image\", \"uri\": image_file.uri, \"mime_type\": image_file.mime_type},\n        {\n            \"type\": \"text\",\n            \"text\": \"Zoom in on the small serial number label and transcribe it accurately.\",\n        },\n    ],\n    tools=[{\"type\": \"code_execution\"}],\n)\nconsole.print(Panel(Markdown(vision_interaction.output_text or \"\"), title=\"Agentic Vision\"))\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 64,
+          "start_line": 65,
           "line_range": [
-            64,
-            77
+            65,
+            78
           ]
         }
       ],
@@ -5174,7 +5174,7 @@
       "description": "Combine built-in tools like Google Search and URL Context with Pydantic structured output, or mix Google Search with custom function calls.",
       "order": 39,
       "python_filename": "combining-tools-structured-output.py",
-      "raw_python_code": "import json\n\nfrom google import genai\nfrom pydantic import BaseModel\n\n\n# Define the Pydantic schema the model must follow after gathering web context.\nclass ReleaseSummary(BaseModel):\n    product: str\n    headline: str\n    key_changes: list[str]\n\n\n# Initialize the default v1 client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Pattern 1: Combine built-in Google Search and URL Context with structured output.\ngrounded = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n# Parse and validate the grounded JSON response into a typed Pydantic object.\nsummary = ReleaseSummary.model_validate_json(grounded.output_text)\nprint(f\"Product: {summary.product}\")\nprint(f\"Headline: {summary.headline}\")\nfor change in summary.key_changes:\n    print(f\"- {change}\")\n\n\n# Define a local function to mix with Google Search in Pattern 2.\ndef get_local_inventory(sku: str) -> dict[str, object]:\n    \"\"\"Return local warehouse stock for a product SKU.\"\"\"\n    stock = {\n        \"GPU-RTX-5090\": {\"in_stock\": True, \"units\": 4, \"warehouse\": \"Rotterdam\"},\n        \"HEADSET-PRO-2\": {\"in_stock\": True, \"units\": 19, \"warehouse\": \"Delft\"},\n    }\n    return stock.get(sku, {\"in_stock\": False, \"units\": 0, \"warehouse\": \"Rotterdam\"})\n\n\ninventory_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_local_inventory\",\n    \"description\": \"Check local warehouse stock for a product SKU.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"The product SKU, e.g. 'HEADSET-PRO-2'.\"}\n        },\n        \"required\": [\"sku\"],\n    },\n}\n\n# Pattern 2: Mix built-in Google Search with a custom function declaration.\nmixed = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n# Inspect returned steps for custom function_call requests and send results back.\ntool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
+      "raw_python_code": "import json\n\nfrom google import genai\nfrom pydantic import BaseModel\n\n\n# Define the Pydantic schema the model must follow after gathering web context.\nclass ReleaseSummary(BaseModel):\n    product: str\n    headline: str\n    key_changes: list[str]\n\n\n# Initialize the default v1 client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n# Pattern 1: Combine built-in Google Search and URL Context with structured output\n# on gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).\ngrounded = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n# Parse and validate the grounded JSON response into a typed Pydantic object.\nsummary = ReleaseSummary.model_validate_json(grounded.output_text)\nprint(f\"Product: {summary.product}\")\nprint(f\"Headline: {summary.headline}\")\nfor change in summary.key_changes:\n    print(f\"- {change}\")\n\n\n# Define a local function to mix with Google Search in Pattern 2.\ndef get_local_inventory(sku: str) -> dict[str, object]:\n    \"\"\"Return local warehouse stock for a product SKU.\"\"\"\n    stock = {\n        \"GPU-RTX-5090\": {\"in_stock\": True, \"units\": 4, \"warehouse\": \"Rotterdam\"},\n        \"HEADSET-PRO-2\": {\"in_stock\": True, \"units\": 19, \"warehouse\": \"Delft\"},\n    }\n    return stock.get(sku, {\"in_stock\": False, \"units\": 0, \"warehouse\": \"Rotterdam\"})\n\n\ninventory_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_local_inventory\",\n    \"description\": \"Check local warehouse stock for a product SKU.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"The product SKU, e.g. 'HEADSET-PRO-2'.\"}\n        },\n        \"required\": [\"sku\"],\n    },\n}\n\n# Pattern 2: Mix built-in Google Search with a custom function declaration.\nmixed = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n# Inspect returned steps for custom function_call requests and send results back.\ntool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-4-neon\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
       "code_segments": [
         {
           "code": "\nimport json\n\nfrom google import genai\nfrom pydantic import BaseModel\n\n\n",
@@ -5240,29 +5240,29 @@
           ]
         },
         {
-          "code": "# Pattern 1: Combine built-in Google Search and URL Context with structured output.\n",
+          "code": "# Pattern 1: Combine built-in Google Search and URL Context with structured output\n# on gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).\n",
           "display_code": "",
-          "annotation": "Pattern 1: Combine built-in Google Search and URL Context with structured output.",
+          "annotation": "Pattern 1: Combine built-in Google Search and URL Context with structured output\non gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).",
           "is_comment": true,
           "start_line": 20,
           "line_range": [
             20,
-            20
+            21
           ],
           "target_line_range": [
-            21,
-            34
+            22,
+            35
           ]
         },
         {
-          "code": "grounded = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n",
-          "display_code": "grounded = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n",
+          "code": "grounded = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n",
+          "display_code": "grounded = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Summarize the latest Python release notes from https://docs.python.org/3/whatsnew/ \"\n        \"and confirm the release date with Google Search.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, {\"type\": \"url_context\"}],\n    response_format={\n        \"type\": \"text\",\n        \"mime_type\": \"application/json\",\n        \"schema\": ReleaseSummary.model_json_schema(),\n    },\n)\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 21,
+          "start_line": 22,
           "line_range": [
-            21,
-            34
+            22,
+            35
           ]
         },
         {
@@ -5270,14 +5270,14 @@
           "display_code": "",
           "annotation": "Parse and validate the grounded JSON response into a typed Pydantic object.",
           "is_comment": true,
-          "start_line": 35,
+          "start_line": 36,
           "line_range": [
-            35,
-            35
+            36,
+            36
           ],
           "target_line_range": [
-            36,
-            42
+            37,
+            43
           ]
         },
         {
@@ -5285,10 +5285,10 @@
           "display_code": "summary = ReleaseSummary.model_validate_json(grounded.output_text)\nprint(f\"Product: {summary.product}\")\nprint(f\"Headline: {summary.headline}\")\nfor change in summary.key_changes:\n    print(f\"- {change}\")\n\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 36,
+          "start_line": 37,
           "line_range": [
-            36,
-            42
+            37,
+            43
           ]
         },
         {
@@ -5296,14 +5296,14 @@
           "display_code": "",
           "annotation": "Define a local function to mix with Google Search in Pattern 2.",
           "is_comment": true,
-          "start_line": 43,
+          "start_line": 44,
           "line_range": [
-            43,
-            43
+            44,
+            44
           ],
           "target_line_range": [
-            44,
-            65
+            45,
+            66
           ]
         },
         {
@@ -5311,10 +5311,10 @@
           "display_code": "def get_local_inventory(sku: str) -> dict[str, object]:\n    \"\"\"Return local warehouse stock for a product SKU.\"\"\"\n    stock = {\n        \"GPU-RTX-5090\": {\"in_stock\": True, \"units\": 4, \"warehouse\": \"Rotterdam\"},\n        \"HEADSET-PRO-2\": {\"in_stock\": True, \"units\": 19, \"warehouse\": \"Delft\"},\n    }\n    return stock.get(sku, {\"in_stock\": False, \"units\": 0, \"warehouse\": \"Rotterdam\"})\n\n\ninventory_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_local_inventory\",\n    \"description\": \"Check local warehouse stock for a product SKU.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"The product SKU, e.g. 'HEADSET-PRO-2'.\"}\n        },\n        \"required\": [\"sku\"],\n    },\n}\n\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 44,
+          "start_line": 45,
           "line_range": [
-            44,
-            65
+            45,
+            66
           ]
         },
         {
@@ -5322,25 +5322,25 @@
           "display_code": "",
           "annotation": "Pattern 2: Mix built-in Google Search with a custom function declaration.",
           "is_comment": true,
-          "start_line": 66,
-          "line_range": [
-            66,
-            66
-          ],
-          "target_line_range": [
-            67,
-            75
-          ]
-        },
-        {
-          "code": "mixed = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n",
-          "display_code": "mixed = client.interactions.create(\n    model=\"gemini-helium\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n",
-          "annotation": "",
-          "is_comment": false,
           "start_line": 67,
           "line_range": [
             67,
-            75
+            67
+          ],
+          "target_line_range": [
+            68,
+            76
+          ]
+        },
+        {
+          "code": "mixed = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n",
+          "display_code": "mixed = client.interactions.create(\n    model=\"gemini-4-neon\",\n    input=(\n        \"Look up current market reviews for noise-cancelling studio headsets \"\n        \"and check our local warehouse stock for SKU HEADSET-PRO-2.\"\n    ),\n    tools=[{\"type\": \"google_search\"}, inventory_tool],\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 68,
+          "line_range": [
+            68,
+            76
           ]
         },
         {
@@ -5348,25 +5348,25 @@
           "display_code": "",
           "annotation": "Inspect returned steps for custom function_call requests and send results back.",
           "is_comment": true,
-          "start_line": 76,
-          "line_range": [
-            76,
-            76
-          ],
-          "target_line_range": [
-            77,
-            101
-          ]
-        },
-        {
-          "code": "tool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
-          "display_code": "tool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-helium\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
-          "annotation": "",
-          "is_comment": false,
           "start_line": 77,
           "line_range": [
             77,
-            101
+            77
+          ],
+          "target_line_range": [
+            78,
+            102
+          ]
+        },
+        {
+          "code": "tool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-4-neon\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
+          "display_code": "tool_results = []\nfor step in mixed.steps or []:\n    if step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"\\nFunction call: {step.name}({args})\")\n        result = get_local_inventory(**args)\n        tool_results.append(\n            {\n                \"type\": \"function_result\",\n                \"name\": step.name,\n                \"call_id\": step.id,\n                \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n            }\n        )\n\nif tool_results:\n    final = client.interactions.create(\n        model=\"gemini-4-neon\",\n        previous_interaction_id=mixed.id,\n        input=tool_results,\n        tools=[{\"type\": \"google_search\"}, inventory_tool],\n    )\n    print(\"\\nCombined answer:\\n\", final.output_text)\nelse:\n    print(\"\\nCombined answer:\\n\", mixed.output_text)\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 78,
+          "line_range": [
+            78,
+            102
           ]
         }
       ],
@@ -5879,7 +5879,7 @@
       "description": "Query the input and output token limits of Gemini models dynamically using the Models API.",
       "order": 25,
       "python_filename": "model-context-windows.py",
-      "raw_python_code": "from google import genai\n\n# Initialize the client (reads GEMINI_API_KEY from the environment automatically).\nclient = genai.Client()\n\n# Inspect live token limits for current Gemini models rather than hardcoding them,\n# since context windows and output limits can change across model generations.\nmodels = [\n    \"gemini-helium\",\n    \"gemini-4-carbon\",\n    \"gemini-3.5-flash-lite\",\n]\n\nfor model_name in models:\n    model_info = client.models.get(model=model_name)\n    print(f\"{model_name}:\")\n    print(f\"  Input token limit:  {model_info.input_token_limit:,}\")\n    print(f\"  Output token limit: {model_info.output_token_limit:,}\")\n\n# You can also discover every model available to your API key with client.models.list().\navailable_models = [model.name for model in client.models.list()]\nprint(f\"\\nAvailable models ({len(available_models)} total), first 3:\")\nfor name in available_models[:3]:\n    print(f\"  {name}\")\n",
+      "raw_python_code": "from google import genai\n\n# Initialize the client (reads GEMINI_API_KEY from the environment automatically).\nclient = genai.Client()\n\n# Inspect live token limits for current Gemini models rather than hardcoding them,\n# since context windows and output limits can change across model generations.\nmodels = [\n    \"gemini-4-neon\",\n    \"gemini-helium\",\n    \"gemini-4-carbon\",\n    \"gemini-3.5-flash-lite\",\n]\n\nfor model_name in models:\n    model_info = client.models.get(model=model_name)\n    print(f\"{model_name}:\")\n    print(f\"  Input token limit:  {model_info.input_token_limit:,}\")\n    print(f\"  Output token limit: {model_info.output_token_limit:,}\")\n\n# You can also discover every model available to your API key with client.models.list().\navailable_models = [model.name for model in client.models.list()]\nprint(f\"\\nAvailable models ({len(available_models)} total), first 3:\")\nfor name in available_models[:3]:\n    print(f\"  {name}\")\n",
       "code_segments": [
         {
           "code": "\nfrom google import genai\n\n",
@@ -5930,18 +5930,18 @@
           ],
           "target_line_range": [
             11,
-            22
+            23
           ]
         },
         {
-          "code": "models = [\n    \"gemini-helium\",\n    \"gemini-4-carbon\",\n    \"gemini-3.5-flash-lite\",\n]\n\nfor model_name in models:\n    model_info = client.models.get(model=model_name)\n    print(f\"{model_name}:\")\n    print(f\"  Input token limit:  {model_info.input_token_limit:,}\")\n    print(f\"  Output token limit: {model_info.output_token_limit:,}\")\n\n",
-          "display_code": "models = [\n    \"gemini-helium\",\n    \"gemini-4-carbon\",\n    \"gemini-3.5-flash-lite\",\n]\n\nfor model_name in models:\n    model_info = client.models.get(model=model_name)\n    print(f\"{model_name}:\")\n    print(f\"  Input token limit:  {model_info.input_token_limit:,}\")\n    print(f\"  Output token limit: {model_info.output_token_limit:,}\")\n\n",
+          "code": "models = [\n    \"gemini-4-neon\",\n    \"gemini-helium\",\n    \"gemini-4-carbon\",\n    \"gemini-3.5-flash-lite\",\n]\n\nfor model_name in models:\n    model_info = client.models.get(model=model_name)\n    print(f\"{model_name}:\")\n    print(f\"  Input token limit:  {model_info.input_token_limit:,}\")\n    print(f\"  Output token limit: {model_info.output_token_limit:,}\")\n\n",
+          "display_code": "models = [\n    \"gemini-4-neon\",\n    \"gemini-helium\",\n    \"gemini-4-carbon\",\n    \"gemini-3.5-flash-lite\",\n]\n\nfor model_name in models:\n    model_info = client.models.get(model=model_name)\n    print(f\"{model_name}:\")\n    print(f\"  Input token limit:  {model_info.input_token_limit:,}\")\n    print(f\"  Output token limit: {model_info.output_token_limit:,}\")\n\n",
           "annotation": "",
           "is_comment": false,
           "start_line": 11,
           "line_range": [
             11,
-            22
+            23
           ]
         },
         {
@@ -5949,14 +5949,14 @@
           "display_code": "",
           "annotation": "You can also discover every model available to your API key with client.models.list().",
           "is_comment": true,
-          "start_line": 23,
+          "start_line": 24,
           "line_range": [
-            23,
-            23
+            24,
+            24
           ],
           "target_line_range": [
-            24,
-            27
+            25,
+            28
           ]
         },
         {
@@ -5964,10 +5964,10 @@
           "display_code": "available_models = [model.name for model in client.models.list()]\nprint(f\"\\nAvailable models ({len(available_models)} total), first 3:\")\nfor name in available_models[:3]:\n    print(f\"  {name}\")\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 24,
+          "start_line": 25,
           "line_range": [
-            24,
-            27
+            25,
+            28
           ]
         }
       ],
@@ -5980,7 +5980,7 @@
         {
           "explanation": "Run the script (requires GEMINI_API_KEY in your environment)",
           "command": "uv run model-context-windows.py",
-          "output": "gemini-helium:\n  Input token limit:  1,048,576\n  Output token limit: 65,536\ngemini-4-carbon:\n  Input token limit:  1,048,576\n  Output token limit: 65,536\ngemini-3.5-flash-lite:\n  Input token limit:  1,048,576\n  Output token limit: 65,536\n\nAvailable models (18 total), first 3:\n  models/gemini-helium\n  models/gemini-4-carbon\n  models/gemini-3.5-flash-lite"
+          "output": "gemini-4-neon:\n  Input token limit:  1,048,576\n  Output token limit: 65,536\ngemini-helium:\n  Input token limit:  1,048,576\n  Output token limit: 65,536\ngemini-4-carbon:\n  Input token limit:  1,048,576\n  Output token limit: 65,536\ngemini-3.5-flash-lite:\n  Input token limit:  1,048,576\n  Output token limit: 65,536\n\nAvailable models (18 total), first 3:\n  models/gemini-4-neon\n  models/gemini-helium\n  models/gemini-4-carbon"
         }
       ],
       "image_data": [],
@@ -6139,7 +6139,7 @@
       "description": "Reduce latency and input token costs on repeated queries over large documents using Gemini 4 implicit context caching.",
       "order": 28,
       "python_filename": "context-caching.py",
-      "raw_python_code": "from google import genai\n\n# Initialize the client (reads GEMINI_API_KEY from the environment automatically).\nclient = genai.Client()\n\n# Gemini 4 uses implicit context caching automatically \u2014 explicit client.caches.create()\n# is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens\n# is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours\n# of encrypted SSD durability.\n\n# Upload a large document once via the Files API so we can reuse its URI across queries.\nmanual = client.files.upload(file=\"manual.pdf\")\nprint(f\"Uploaded {manual.name} ({manual.mime_type})\")\n\n# Keep the static system instruction and uploaded document identical and FIRST in every\n# request, placing each varying question LAST so the prefix stays cacheable.\nsystem_instruction = (\n    \"You are a technical documentation assistant. Answer questions concisely \"\n    \"using only the provided product manual.\"\n)\n\nquestions = [\n    \"What are the safety precautions before first startup?\",\n    \"How do I reset the device to factory defaults?\",\n]\n\ntry:\n    for index, question in enumerate(questions, start=1):\n        interaction = client.interactions.create(\n            model=\"gemini-helium\",\n            system_instruction=system_instruction,\n            input=[\n                {\n                    \"type\": \"document\",\n                    \"uri\": manual.uri,\n                    \"mime_type\": \"application/pdf\",\n                },\n                {\"type\": \"text\", \"text\": question},\n            ],\n        )\n\n        # Compare total_cached_tokens across requests to observe the implicit cache hit.\n        usage = interaction.usage\n        cached = usage.total_cached_tokens if usage else 0\n        total_in = usage.total_input_tokens if usage else 0\n        print(f\"\\nQuery {index}: {question}\")\n        print(f\"  Input tokens:  {total_in:,} (cached: {cached:,})\")\n        print(f\"  Answer: {interaction.output_text}\")\nfinally:\n    # Delete the uploaded file when you are finished querying it.\n    client.files.delete(name=manual.name)\n",
+      "raw_python_code": "from google import genai\n\n# Initialize the client (reads GEMINI_API_KEY from the environment automatically).\nclient = genai.Client()\n\n# Gemini 4 uses implicit context caching automatically \u2014 explicit client.caches.create()\n# is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens\n# is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours\n# of encrypted SSD durability.\n\n# Upload a large document once via the Files API so we can reuse its URI across queries.\nmanual = client.files.upload(file=\"manual.pdf\")\nprint(f\"Uploaded {manual.name} ({manual.mime_type})\")\n\n# Keep the static system instruction and uploaded document identical and FIRST in every\n# request, placing each varying question LAST so the prefix stays cacheable.\nsystem_instruction = (\n    \"You are a technical documentation assistant. Answer questions concisely \"\n    \"using only the provided product manual.\"\n)\n\nquestions = [\n    \"What are the safety precautions before first startup?\",\n    \"How do I reset the device to factory defaults?\",\n]\n\ntry:\n    for index, question in enumerate(questions, start=1):\n        # Uses gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).\n        interaction = client.interactions.create(\n            model=\"gemini-4-neon\",\n            system_instruction=system_instruction,\n            input=[\n                {\n                    \"type\": \"document\",\n                    \"uri\": manual.uri,\n                    \"mime_type\": \"application/pdf\",\n                },\n                {\"type\": \"text\", \"text\": question},\n            ],\n        )\n\n        # Compare total_cached_tokens across requests to observe the implicit cache hit.\n        usage = interaction.usage\n        cached = usage.total_cached_tokens if usage else 0\n        total_in = usage.total_input_tokens if usage else 0\n        print(f\"\\nQuery {index}: {question}\")\n        print(f\"  Input tokens:  {total_in:,} (cached: {cached:,})\")\n        print(f\"  Answer: {interaction.output_text}\")\nfinally:\n    # Delete the uploaded file when you are finished querying it.\n    client.files.delete(name=manual.name)\n",
       "code_segments": [
         {
           "code": "\nfrom google import genai\n\n",
@@ -6242,18 +6242,44 @@
           ],
           "target_line_range": [
             20,
-            44
+            31
           ]
         },
         {
-          "code": "system_instruction = (\n    \"You are a technical documentation assistant. Answer questions concisely \"\n    \"using only the provided product manual.\"\n)\n\nquestions = [\n    \"What are the safety precautions before first startup?\",\n    \"How do I reset the device to factory defaults?\",\n]\n\ntry:\n    for index, question in enumerate(questions, start=1):\n        interaction = client.interactions.create(\n            model=\"gemini-helium\",\n            system_instruction=system_instruction,\n            input=[\n                {\n                    \"type\": \"document\",\n                    \"uri\": manual.uri,\n                    \"mime_type\": \"application/pdf\",\n                },\n                {\"type\": \"text\", \"text\": question},\n            ],\n        )\n\n",
-          "display_code": "system_instruction = (\n    \"You are a technical documentation assistant. Answer questions concisely \"\n    \"using only the provided product manual.\"\n)\n\nquestions = [\n    \"What are the safety precautions before first startup?\",\n    \"How do I reset the device to factory defaults?\",\n]\n\ntry:\n    for index, question in enumerate(questions, start=1):\n        interaction = client.interactions.create(\n            model=\"gemini-helium\",\n            system_instruction=system_instruction,\n            input=[\n                {\n                    \"type\": \"document\",\n                    \"uri\": manual.uri,\n                    \"mime_type\": \"application/pdf\",\n                },\n                {\"type\": \"text\", \"text\": question},\n            ],\n        )\n\n",
+          "code": "system_instruction = (\n    \"You are a technical documentation assistant. Answer questions concisely \"\n    \"using only the provided product manual.\"\n)\n\nquestions = [\n    \"What are the safety precautions before first startup?\",\n    \"How do I reset the device to factory defaults?\",\n]\n\ntry:\n    for index, question in enumerate(questions, start=1):\n",
+          "display_code": "system_instruction = (\n    \"You are a technical documentation assistant. Answer questions concisely \"\n    \"using only the provided product manual.\"\n)\n\nquestions = [\n    \"What are the safety precautions before first startup?\",\n    \"How do I reset the device to factory defaults?\",\n]\n\ntry:\n    for index, question in enumerate(questions, start=1):\n",
           "annotation": "",
           "is_comment": false,
           "start_line": 20,
           "line_range": [
             20,
-            44
+            31
+          ]
+        },
+        {
+          "code": "        # Uses gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).\n",
+          "display_code": "",
+          "annotation": "Uses gemini-4-neon (paid tier; swap to \"gemini-helium\" on the free tier).",
+          "is_comment": true,
+          "start_line": 32,
+          "line_range": [
+            32,
+            32
+          ],
+          "target_line_range": [
+            33,
+            45
+          ]
+        },
+        {
+          "code": "        interaction = client.interactions.create(\n            model=\"gemini-4-neon\",\n            system_instruction=system_instruction,\n            input=[\n                {\n                    \"type\": \"document\",\n                    \"uri\": manual.uri,\n                    \"mime_type\": \"application/pdf\",\n                },\n                {\"type\": \"text\", \"text\": question},\n            ],\n        )\n\n",
+          "display_code": "        interaction = client.interactions.create(\n            model=\"gemini-4-neon\",\n            system_instruction=system_instruction,\n            input=[\n                {\n                    \"type\": \"document\",\n                    \"uri\": manual.uri,\n                    \"mime_type\": \"application/pdf\",\n                },\n                {\"type\": \"text\", \"text\": question},\n            ],\n        )\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 33,
+          "line_range": [
+            33,
+            45
           ]
         },
         {
@@ -6261,14 +6287,14 @@
           "display_code": "",
           "annotation": "Compare total_cached_tokens across requests to observe the implicit cache hit.",
           "is_comment": true,
-          "start_line": 45,
+          "start_line": 46,
           "line_range": [
-            45,
-            45
+            46,
+            46
           ],
           "target_line_range": [
-            46,
-            52
+            47,
+            53
           ]
         },
         {
@@ -6276,10 +6302,10 @@
           "display_code": "        usage = interaction.usage\n        cached = usage.total_cached_tokens if usage else 0\n        total_in = usage.total_input_tokens if usage else 0\n        print(f\"\\nQuery {index}: {question}\")\n        print(f\"  Input tokens:  {total_in:,} (cached: {cached:,})\")\n        print(f\"  Answer: {interaction.output_text}\")\nfinally:\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 46,
+          "start_line": 47,
           "line_range": [
-            46,
-            52
+            47,
+            53
           ]
         },
         {
@@ -6287,14 +6313,14 @@
           "display_code": "",
           "annotation": "Delete the uploaded file when you are finished querying it.",
           "is_comment": true,
-          "start_line": 53,
+          "start_line": 54,
           "line_range": [
-            53,
-            53
-          ],
-          "target_line_range": [
             54,
             54
+          ],
+          "target_line_range": [
+            55,
+            55
           ]
         },
         {
@@ -6302,10 +6328,10 @@
           "display_code": "    client.files.delete(name=manual.name)\n",
           "annotation": "",
           "is_comment": false,
-          "start_line": 54,
+          "start_line": 55,
           "line_range": [
-            54,
-            54
+            55,
+            55
           ]
         }
       ],
