@@ -1,76 +1,79 @@
 # Gemini by Example
 
-This file contains all examples from the Gemini by Example site (geminibyexample.com).
+This file contains all examples from the Gemini by Example site (https://geminibyexample.com/).
 It is organized by sections, with each example's complete Python code and terminal commands included.
+For a lightweight directory with per-page `.md` links, see https://geminibyexample.com/llms.txt.
 
 ## Table of Contents
 
 * Getting Started
-  * API keys, setup & model choices
+  * [API keys, setup & model choices](https://geminibyexample.com/000-api-keys-and-setup.md)
 * Text & Reasoning
-  * Basic text generation
-  * Streaming text
-  * System prompt
-  * Multi-turn conversations
-  * Mid-Conversation Instructions & Dynamic Tools
-  * Content translation
-  * Reasoning models
-  * Structured output
-  * Background execution & long decode
+  * [Basic text generation](https://geminibyexample.com/001-basic-generation.md)
+  * [Streaming text](https://geminibyexample.com/002-streaming-text.md)
+  * [System prompt](https://geminibyexample.com/003-system-prompt.md)
+  * [Multi-turn conversations](https://geminibyexample.com/034-multi-turn-conversations.md)
+  * [Mid-Conversation Instructions & Dynamic Tools](https://geminibyexample.com/050-mid-conversation-instructions.md)
+  * [Content translation](https://geminibyexample.com/017-content-translation.md)
+  * [Reasoning models](https://geminibyexample.com/019-reasoning-models.md)
+  * [Structured output](https://geminibyexample.com/020-structured-output.md)
+  * [Background execution & long decode](https://geminibyexample.com/035-background-execution-long-decode.md)
 * Images
-  * Image question answering
-  * Image generation
-  * Editing images
-  * Advanced image editing with Nano Banana 3
-  * Bounding boxes
-  * Image segmentation
+  * [Image question answering](https://geminibyexample.com/004-image-q-a.md)
+  * [Image generation](https://geminibyexample.com/005-image-generation.md)
+  * [Editing images](https://geminibyexample.com/006-editing-images.md)
+  * [Advanced image editing with Nano Banana 3](https://geminibyexample.com/044-advanced-image-editing.md)
+  * [Bounding boxes](https://geminibyexample.com/007-bounding-boxes.md)
+  * [Image segmentation](https://geminibyexample.com/008-image-segmentation.md)
 * Audio, Speech & Music
-  * Audio Understanding (Q&A & Summarization)
-  * Audio Transcription
-  * Native text-to-speech
-  * Real-time voice and ephemeral tokens (Live API)
-  * Music generation and stem editing with Lyria 4
+  * [Audio Understanding (Q&A & Summarization)](https://geminibyexample.com/009-audio-q-a.md)
+  * [Audio Transcription](https://geminibyexample.com/010-audio-transcription.md)
+  * [Native text-to-speech](https://geminibyexample.com/042-text-to-speech.md)
+  * [Real-time voice and ephemeral tokens (Live API)](https://geminibyexample.com/045-live-api-realtime.md)
+  * [Music generation and stem editing with Lyria 4](https://geminibyexample.com/051-music-generation-lyria.md)
 * Video
-  * Video Understanding (Q&A & Summarization)
-  * Video Transcription & Timestamps
-  * YouTube Video Summarization
-  * Video generation and editing
+  * [Video Understanding (Q&A & Summarization)](https://geminibyexample.com/012-video-q-a.md)
+  * [Video Transcription & Timestamps](https://geminibyexample.com/014-video-transcription.md)
+  * [YouTube Video Summarization](https://geminibyexample.com/015-youtube-video-summarization.md)
+  * [Video generation and editing](https://geminibyexample.com/043-video-generation-editing.md)
 * Documents & Managed RAG
-  * PDF & Office Document Analysis
-  * Structured Data Extraction from PDFs
-  * Managed RAG with File Search
+  * [PDF & Office Document Analysis](https://geminibyexample.com/016-pdf-csv-analysis.md)
+  * [Structured Data Extraction from PDFs](https://geminibyexample.com/018-structured-data-extraction.md)
+  * [Managed RAG with File Search](https://geminibyexample.com/036-file-search-rag.md)
 * Tools, Grounding & Agents
-  * Tool Use & Function Calling
-  * Dynamic Tool Retrieval
-  * Code Execution & Agentic Vision
-  * Model Context Protocol (MCP)
-  * Grounding with Google Search
-  * URL context tool
-  * Grounding with Google Maps
-  * Combining Tools & Structured Output
-  * Decisions API: Zero-Token Routing & Scoring
-  * Deep Research Agent
-  * Managed Agents & Antigravity Agent
-  * Computer Use Agent
+  * [Tool Use & Function Calling](https://geminibyexample.com/021-tool-use-function-calling.md)
+  * [Dynamic Tool Retrieval](https://geminibyexample.com/049-tool-retrieval.md)
+  * [Code Execution & Agentic Vision](https://geminibyexample.com/022-code-execution.md)
+  * [Model Context Protocol (MCP)](https://geminibyexample.com/023-mcp-model-context-protocol.md)
+  * [Grounding with Google Search](https://geminibyexample.com/024-grounded-responses.md)
+  * [URL context tool](https://geminibyexample.com/037-url-context.md)
+  * [Grounding with Google Maps](https://geminibyexample.com/038-google-maps-grounding.md)
+  * [Combining Tools & Structured Output](https://geminibyexample.com/039-combining-tools-structured-output.md)
+  * [Decisions API: Zero-Token Routing & Scoring](https://geminibyexample.com/040-decisions-api.md)
+  * [Deep Research Agent](https://geminibyexample.com/041-deep-research-agent.md)
+  * [Managed Agents & Antigravity Agent](https://geminibyexample.com/047-managed-agents-antigravity.md)
+  * [Computer Use Agent](https://geminibyexample.com/048-computer-use.md)
 * Tokens, Models & Caching
-  * Model context windows
-  * Token counting
-  * Context caching
+  * [Model context windows](https://geminibyexample.com/025-model-context-windows.md)
+  * [Token counting](https://geminibyexample.com/026-token-counting.md)
+  * [Context caching](https://geminibyexample.com/028-context-caching.md)
 * Production & Ecosystem
-  * Rate limits and retries
-  * Async concurrent requests
-  * Batch API & Service Tiers (Flex / Priority)
-  * Event-driven webhooks
-  * Multimodal and text embeddings
-  * Safety settings and filters
-  * OpenAI SDK compatibility
-  * Using Gemini with LiteLLM
+  * [Rate limits and retries](https://geminibyexample.com/029-rate-limits-retries.md)
+  * [Async concurrent requests](https://geminibyexample.com/030-async-requests.md)
+  * [Batch API & Service Tiers (Flex / Priority)](https://geminibyexample.com/046-batch-and-service-tiers.md)
+  * [Event-driven webhooks](https://geminibyexample.com/052-webhooks.md)
+  * [Multimodal and text embeddings](https://geminibyexample.com/031-embeddings.md)
+  * [Safety settings and filters](https://geminibyexample.com/032-safety-filters.md)
+  * [OpenAI SDK compatibility](https://geminibyexample.com/053-openai-compatibility.md)
+  * [Using Gemini with LiteLLM](https://geminibyexample.com/033-litellm.md)
 
 ## Getting Started
 
 API key types, environment variable precedence, `v1` vs `v1beta` endpoints, and choosing a model.
 
 ### API keys, setup & model choices
+
+Source page: https://geminibyexample.com/000-api-keys-and-setup.md
 
 Understand Gemini API key types, environment variable precedence, `v1` vs `v1beta` endpoints, and which model to pick across free and paid tiers.
 
@@ -140,8 +143,14 @@ print("v1beta client configured for beta/preview endpoints.")
 ```
 
 ```shell
+# Install the Google GenAI SDK (requires Python `>=3.11`)
 $ uv pip install google-genai
+
+# Create an Authorization key in Google AI Studio (https://aistudio.google.com/apikey)
+# and export `GEMINI_API_KEY` (unset `GOOGLE_API_KEY` to avoid precedence surprises)
 $ export GEMINI_API_KEY="your-api-key"
+
+# Verify your key, env-var precedence, and SDK setup
 $ uv run api-keys-and-setup.py
 Auth source: GEMINI_API_KEY
 v1 Interactions check: OK
@@ -158,6 +167,8 @@ For more information, see the official documentation:
 Core text generation, streaming, stateful conversations, mid-conversation instructions, thinking levels, structured outputs, and long-running background tasks.
 
 ### Basic text generation
+
+Source page: https://geminibyexample.com/001-basic-generation.md
 
 Send a simple prompt to Gemini using the Interactions API and print the response.
 
@@ -180,8 +191,13 @@ print(interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run basic-generation.py
 Quantum computing uses quantum bits (qubits) that can exist in superpositions of 0 and 1, allowing a quantum processor to explore many possibilities at once. By leveraging interference and entanglement, quantum computers can solve specialized problems like molecular simulation and factoring much faster than classical machines.
 ```
@@ -191,6 +207,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/text-generation
 
 ### Streaming text
+
+Source page: https://geminibyexample.com/002-streaming-text.md
 
 Stream text from Gemini as tokens arrive using the Interactions API.
 
@@ -217,8 +235,13 @@ print()
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run streaming-text.py
 Neural networks learn by passing training examples through layers of weighted connections to make a prediction, then measuring how far that prediction is from the target answer using a loss function. During backpropagation, the network calculates how each weight contributed to the error and nudges those weights slightly in the direction that lowers the loss, repeating the process thousands of times until it generalizes well to new inputs.
 ```
@@ -227,6 +250,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/streaming
 
 ### System prompt
+
+Source page: https://geminibyexample.com/003-system-prompt.md
 
 Guide Gemini's persona, tone, and constraints with a system instruction.
 
@@ -250,8 +275,13 @@ print(interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run system-prompt.py
 Ahoy, matey! An API be a trusty messenger ship that lets two software vessels trade requests and treasure without knowin' how the other's hull be built. Send the right signal flag across the wire, and it'll haul back just the data ye asked for!
 ```
@@ -260,6 +290,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/text-generation
 
 ### Multi-turn conversations
+
+Source page: https://geminibyexample.com/034-multi-turn-conversations.md
 
 Maintain conversation history across turns either server-side with `previous_interaction_id` or client-side with `store=False`.
 
@@ -326,7 +358,10 @@ print("Stateless turn 2:", r2.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the multi-turn example
 $ uv run multi-turn-conversations.py
 Stateful turn 1: Hi Phil! Nice to meet you. How can I help you today?
 Stateful turn 2: Your name is Phil.
@@ -340,6 +375,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/text-generation
 
 ### Mid-Conversation Instructions & Dynamic Tools
+
+Source page: https://geminibyexample.com/050-mid-conversation-instructions.md
 
 Inject updated developer instructions and add or remove tools mid-conversation with `system_input` without invalidating the prompt cache.
 
@@ -449,8 +486,13 @@ else:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run mid-conversation-instructions.py
 Turn 1: Yes! If an item arrives damaged, share your order ID and I can look up your order or process a refund for you.
 
@@ -461,6 +503,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/mid-conversation-instructions
 
 ### Content translation
+
+Source page: https://geminibyexample.com/017-content-translation.md
 
 Translate multi-paragraph text into another language with Gemini 3.5 Flash-Lite for fast, high-throughput localization.
 
@@ -498,8 +542,13 @@ print(interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run content-translation.py
 Gemini 模型可以通过单一 API 处理文本、图像、音频和视频。由于 Interactions API 统一管理状态和响应格式，您可以在不重写应用程序代码的情况下切换模型。
 
@@ -511,6 +560,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/models
 
 ### Reasoning models
+
+Source page: https://geminibyexample.com/019-reasoning-models.md
 
 Configure Gemini's thinking depth and inspect both thought summaries and the final answer.
 
@@ -551,8 +602,13 @@ if interaction.usage and interaction.usage.total_thought_tokens is not None:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run reasoning-models.py
 --- Thought summary ---
 Clarifying the common misconception that cosmic expansion happens inside an external void. Under general relativity, spacetime itself is stretching rather than expanding into a pre-existing container. Keep the explanation concise and clear.
@@ -567,6 +623,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/thinking
 
 ### Structured output
+
+Source page: https://geminibyexample.com/020-structured-output.md
 
 Constrain Gemini to return valid JSON matching a Pydantic schema using `response_format`.
 
@@ -609,8 +667,13 @@ for cat in result.cats:
 ```
 
 ```shell
+# Install the Google GenAI SDK and Pydantic
 $ uv pip install google-genai pydantic
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run structured-output.py
 Name: Aria, Colour: tortoiseshell, Special Ability: Can teleport short distances
 Name: Blupus, Colour: ginger, Special Ability: Understands human speech
@@ -621,6 +684,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/structured-output
 
 ### Background execution & long decode
+
+Source page: https://geminibyexample.com/035-background-execution-long-decode.md
 
 Run long-output generation asynchronously with `background=True` and poll until multi-hop Long Decode completes.
 
@@ -682,7 +747,10 @@ elif interaction.status == "failed":
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the background long-decode job
 $ uv run background-execution-long-decode.py
 Started background interaction: int_01j9x7k2p4m8q6r3 (status: in_progress)
 Status: in_progress
@@ -705,6 +773,8 @@ For more information, see the official documentation:
 Image understanding, Nano Banana 3 generation, multi-turn editing, layers, masks, SVG output, bounding boxes, and segmentation.
 
 ### Image question answering
+
+Source page: https://geminibyexample.com/004-image-q-a.md
 
 Analyze images with Gemini by sending inline base64 data or a remote image URL with media resolution control.
 
@@ -758,8 +828,13 @@ print("\nRemote URL image:\n", url_interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK and `httpx`
 $ uv pip install google-genai httpx
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run image-q-a.py
 Inline base64 image:
  A close-up photograph of a fluffy British Shorthair cat sitting near a sunlit window and looking directly at the camera.
@@ -773,6 +848,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/media-resolution
 
 ### Image generation
+
+Source page: https://geminibyexample.com/005-image-generation.md
 
 Generate high-resolution images with Nano Banana 3, Gemini's native image model that replaces Imagen.
 
@@ -810,18 +887,25 @@ print(f"Saved {output_path} ({len(image_bytes):,} bytes)")
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run image-generation.py
 Saved cat-wizard.png (1,482,910 bytes)
 ```
 
-*This example includes images which can be viewed on the website.*
+*This example includes images which can be viewed at https://geminibyexample.com/005-image-generation/.*
 
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/image-generation
 
 ### Editing images
+
+Source page: https://geminibyexample.com/006-editing-images.md
 
 Edit an existing image and apply multi-turn follow-up refinements with Nano Banana 3.
 
@@ -872,19 +956,26 @@ print(f"Saved follow-up edit to {final_edit}")
 ```
 
 ```shell
+# Install the Google GenAI SDK and `httpx`
 $ uv pip install google-genai httpx
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run editing-images.py
 Saved first edit to cat_with_hat.png
 Saved follow-up edit to cat_with_hat_night.png
 ```
 
-*This example includes images which can be viewed on the website.*
+*This example includes images which can be viewed at https://geminibyexample.com/006-editing-images/.*
 
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/image-generation
 
 ### Advanced image editing with Nano Banana 3
+
+Source page: https://geminibyexample.com/044-advanced-image-editing.md
 
 Generate layered editable SVGs and apply hard mask-based image edits using Nano Banana 3.
 
@@ -986,8 +1077,13 @@ print(f"Saved edited.png ({len(edited_bytes):,} bytes)")
 ```
 
 ```shell
+# Install the Google GenAI SDK and Pillow
 $ uv pip install google-genai pillow
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the layered SVG and hard-mask editing example
 $ uv run advanced-image-editing.py
 Saved poster.svg (48,912 bytes)
 Saved poster_preview.png (1,426,804 bytes)
@@ -998,6 +1094,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/image-generation
 
 ### Bounding boxes
+
+Source page: https://geminibyexample.com/007-bounding-boxes.md
 
 Detect objects in an image with structured JSON output and convert normalized coordinates to pixel coordinates.
 
@@ -1073,8 +1171,13 @@ for item in detections.objects:
 ```
 
 ```shell
+# Install the Google GenAI SDK, `httpx`, `Pillow`, and Pydantic
 $ uv pip install google-genai httpx pillow pydantic
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run bounding-boxes.py
 cat: normalized=[124, 185, 912, 810] -> pixels=(148, 74, 648, 547)
 cushion: normalized=[640, 42, 988, 955] -> pixels=(34, 384, 764, 593)
@@ -1085,6 +1188,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/structured-output
 
 ### Image segmentation
+
+Source page: https://geminibyexample.com/008-image-segmentation.md
 
 Extract a subject onto a transparent RGBA PNG cutout using Nano Banana 3 native background removal.
 
@@ -1131,8 +1236,13 @@ print(f"Saved transparent cutout to {output_path} ({len(cutout_bytes):,} bytes)"
 ```
 
 ```shell
+# Install the Google GenAI SDK and `httpx`
 $ uv pip install google-genai httpx
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run image-segmentation.py
 Saved transparent cutout to cat-cutout.png (842,190 bytes)
 ```
@@ -1146,6 +1256,8 @@ For more information, see the official documentation:
 Audio understanding, dedicated transcription with diarization, native text-to-speech, real-time Live API voice, and Lyria 4 music generation.
 
 ### Audio Understanding (Q&A & Summarization)
+
+Source page: https://geminibyexample.com/009-audio-q-a.md
 
 Ask questions about inline audio clips and summarize larger recordings with the Files API and segment slicing.
 
@@ -1204,7 +1316,10 @@ print("\n30s Summary:", summary_interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK and `httpx` for downloading the sample clip
 $ uv pip install google-genai httpx
+
+# Run the script
 $ uv run audio-q-a.py
 Q&A: This radio broadcast covers vacation safety and what travelers should do if a disaster or civil unrest breaks out abroad. The guest is travel expert and author Pete Trabucco.
 
@@ -1215,6 +1330,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/audio
 
 ### Audio Transcription
+
+Source page: https://geminibyexample.com/010-audio-transcription.md
 
 Transcribe speech with speaker diarization, word-level timestamps, and custom vocabulary using the dedicated `gemini-transcribe-1` model.
 
@@ -1259,7 +1376,10 @@ for step in response.steps or []:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the script (requires a local `meeting.mp3` audio file)
 $ uv run audio-transcription.py
 Transcript:
  Welcome everyone. Today we are migrating our pipeline to the Gemini Interactions API. Sounds good, let's start with the audio transcription endpoint.
@@ -1282,6 +1402,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/audio
 
 ### Native text-to-speech
+
+Source page: https://geminibyexample.com/042-text-to-speech.md
 
 Synthesize expressive single-speaker and multi-speaker audio with Gemini native TTS models.
 
@@ -1378,8 +1500,13 @@ print(f"Saved dialogue.wav ({len(dialogue_bytes):,} bytes)")
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the text-to-speech example
 $ uv run text-to-speech.py
 Saved single.wav (158,444 bytes)
 Saved dialogue.wav (273,644 bytes)
@@ -1390,6 +1517,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/voice-design
 
 ### Real-time voice and ephemeral tokens (Live API)
+
+Source page: https://geminibyexample.com/045-live-api-realtime.md
 
 Mint a short-lived ephemeral token for client apps and stream live audio with transcripts over WebSockets.
 
@@ -1474,8 +1603,13 @@ if __name__ == "__main__":
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the Live API ephemeral token and WebSocket voice example
 $ uv run live-api-realtime.py
 Ephemeral token prefix: auth_tokens/9f2a (expires 2026-12-26 10:20:48+00:00)
 Transcript: A solar eclipse is total when the Moon passes directly between Earth and the Sun and completely covers the Sun's bright disk. That alignment briefly reveals the Sun's glowing outer atmosphere, known as the corona.
@@ -1488,6 +1622,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/live-api/ephemeral-tokens
 
 ### Music generation and stem editing with Lyria 4
+
+Source page: https://geminibyexample.com/051-music-generation-lyria.md
 
 Generate full 48 kHz stereo songs and edit individual instrument stems across turns using Lyria 4.
 
@@ -1544,8 +1680,13 @@ print(f"Saved song_edited.mp3 ({len(edited_bytes):,} bytes)")
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key (paid tier required for Lyria 4)
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the Lyria 4 music generation and stem editing example
 $ uv run music-generation-lyria.py
 Saved song.mp3 (1,842,610 bytes)
 Arrangement notes:
@@ -1562,6 +1703,8 @@ For more information, see the official documentation:
 Video understanding with `auto`/`agentic` processing, transcription, YouTube summaries, and Omni 1.2 Flash video generation and editing.
 
 ### Video Understanding (Q&A & Summarization)
+
+Source page: https://geminibyexample.com/012-video-q-a.md
 
 Upload a video with the Files API, wait for processing, and run both summarization and visual Q&A with `gemini-helium`.
 
@@ -1612,7 +1755,10 @@ print(interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the script (requires a local `demo.mp4` video file)
 $ uv run video-q-a.py
 **Summary:** A presenter walks through setting up a compact hardware prototype on a workbench, connecting a microcontroller and running a live sensor check. After powering on the board, the display confirms live temperature readings.
 
@@ -1623,6 +1769,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/video-understanding
 
 ### Video Transcription & Timestamps
+
+Source page: https://geminibyexample.com/014-video-transcription.md
 
 Generate a timestamped transcript of spoken audio and visual events from a video segment using `gemini-helium`.
 
@@ -1663,7 +1811,10 @@ print(interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the script
 $ uv run video-transcription.py
 [00:00] [Visual: Title card introduces Gemini multimodal capabilities over a clean studio backdrop.]
 [00:04] Speaker: "Welcome back. Today we're looking at how Gemini understands audio and video together."
@@ -1676,6 +1827,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/video-understanding
 
 ### YouTube Video Summarization
+
+Source page: https://geminibyexample.com/015-youtube-video-summarization.md
 
 Summarize a public YouTube video directly from its URL using the Interactions API.
 
@@ -1698,7 +1851,10 @@ print(interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the script
 $ uv run youtube-video-summarization.py
 - **00:00 – 00:35:** Introduces Gemini's native video understanding and how a single prompt can process both audio and visual tracks.
 - **00:36 – 01:40:** Walks through practical multimodal examples, highlighting scene recognition and on-screen text reading.
@@ -1709,6 +1865,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/video-understanding
 
 ### Video generation and editing
+
+Source page: https://geminibyexample.com/043-video-generation-editing.md
 
 Generate video with synchronized native audio and refine it across turns using Gemini Omni.
 
@@ -1762,8 +1920,13 @@ print(f"Saved violin_winter.mp4 ({len(clip2_bytes):,} bytes)")
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the video generation and conversational editing example
 $ uv run video-generation-editing.py
 Saved violin.mp4 (2,847,192 bytes)
 Saved violin_winter.mp4 (3,012,488 bytes)
@@ -1777,6 +1940,8 @@ For more information, see the official documentation:
 PDF and Office document processing, page/spreadsheet slicing, typed JSON extraction, and File Search managed RAG.
 
 ### PDF & Office Document Analysis
+
+Source page: https://geminibyexample.com/016-pdf-csv-analysis.md
 
 Analyze PDFs with page slicing and content layers, and inspect native Excel spreadsheets with cell ranges and formulas.
 
@@ -1850,7 +2015,10 @@ print("\nSpreadsheet Analysis:\n", sheet_interaction.output_text)
 ```
 
 ```shell
+# Install the Google GenAI SDK and `httpx` for downloading the sample PDF
 $ uv pip install google-genai httpx
+
+# Run the script (requires a local `budget.xlsx` file for Part 2)
 $ uv run pdf-csv-analysis.py
 PDF Analysis:
  - **Vendor:** Sunny Farm
@@ -1866,6 +2034,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/document-processing
 
 ### Structured Data Extraction from PDFs
+
+Source page: https://geminibyexample.com/018-structured-data-extraction.md
 
 Extract schema-enforced JSON directly from a PDF invoice using Pydantic and the Interactions API.
 
@@ -1926,7 +2096,10 @@ print(invoice.model_dump_json(indent=2))
 ```
 
 ```shell
+# Install the Google GenAI SDK, `httpx`, and Pydantic
 $ uv pip install google-genai httpx pydantic
+
+# Run the script
 $ uv run structured-data-extraction.py
 {
   "sender": "SUNNY FARM",
@@ -1970,6 +2143,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/structured-output
 
 ### Managed RAG with File Search
+
+Source page: https://geminibyexample.com/036-file-search-rag.md
 
 Index documents into a managed File Search store, query them with metadata filters, and inspect inline citations.
 
@@ -2044,7 +2219,10 @@ finally:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the File Search RAG example (with `handbook.pdf` in the current directory)
 $ uv run file-search-rag.py
 Created store: fileSearchStores/product-docs-9f3a2c
 Indexing complete.
@@ -2066,6 +2244,8 @@ For more information, see the official documentation:
 Function calling, dynamic tool retrieval, code execution, MCP, Google Search, URL Context, Google Maps, Decisions API, Deep Research, Managed Agents, and Computer Use.
 
 ### Tool Use & Function Calling
+
+Source page: https://geminibyexample.com/021-tool-use-function-calling.md
 
 Declare a Python function as a tool, execute the model's function call, and return the result in a stateful Interactions API loop.
 
@@ -2155,7 +2335,10 @@ else:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the script
 $ uv run tool-use-function-calling.py
 Tool call: get_current_weather({'location': 'Delft'})
 Tool result: {'location': 'Delft', 'temperature_c': 14, 'condition': 'Partly cloudy'}
@@ -2167,6 +2350,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/function-calling
 
 ### Dynamic Tool Retrieval
+
+Source page: https://geminibyexample.com/049-tool-retrieval.md
 
 Defer loading large tool catalogs with `defer_loading` and `tool_search` so the model pulls full JSON schemas only for the functions it needs.
 
@@ -2305,8 +2490,13 @@ else:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run tool-retrieval.py
 Tool search requested: ['convert_currency']
 Loaded tool schemas: ['convert_currency']
@@ -2319,6 +2509,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/tool-retrieval
 
 ### Code Execution & Agentic Vision
+
+Source page: https://geminibyexample.com/022-code-execution.md
 
 Run sandboxed Python inside Gemini to compute exact results, save generated charts, and zoom into image details.
 
@@ -2401,7 +2593,10 @@ console.print(Panel(Markdown(vision_interaction.output_text or ""), title="Agent
 ```
 
 ```shell
+# Install the Google GenAI SDK and Rich for terminal formatting
 $ uv pip install google-genai rich
+
+# Run the script (requires a local `circuit_board.jpg` for Part 2)
 $ uv run code-execution.py
 ╭────────────────────────────── Code ──────────────────────────────╮
 │  1 def is_prime(n: int) -> bool:                                 │
@@ -2428,12 +2623,14 @@ The sum of the first 50 prime numbers is **5,117**.
 ╰──────────────────────────────────────────────────────────────────╯
 ```
 
-*This example includes images which can be viewed on the website.*
+*This example includes images which can be viewed at https://geminibyexample.com/022-code-execution/.*
 
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/code-execution
 
 ### Model Context Protocol (MCP)
+
+Source page: https://geminibyexample.com/023-mcp-model-context-protocol.md
 
 Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native `ClientSession` support.
 
@@ -2488,7 +2685,11 @@ asyncio.run(run_local_mcp())
 ```
 
 ```shell
+# Install the Google GenAI SDK and the MCP Python client
+# Note: Part 2 launches a local stdio MCP server via Node.js (`npx` must be on your `PATH`)
 $ uv pip install google-genai mcp
+
+# Run the script
 $ uv run mcp-model-context-protocol.py
 Remote MCP:
  Today in Delft it is cool and breezy with highs near 15°C and scattered clouds through the afternoon.
@@ -2501,6 +2702,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/function-calling
 
 ### Grounding with Google Search
+
+Source page: https://geminibyexample.com/024-grounded-responses.md
 
 Ground Gemini responses in live Google Search results and inspect returned sources and URL citations.
 
@@ -2549,7 +2752,10 @@ if citations:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the script
 $ uv run grounded-responses.py
 Answer:
  This week's space exploration headlines include new orbital test milestones for commercial heavy-lift rockets, updated deep-space telescope observations of exoplanet atmospheres, and crew preparations for the next International Space Station rotation.
@@ -2563,12 +2769,14 @@ Citations:
 - ESA Space Exploration Updates: https://www.esa.int/Science_Exploration
 ```
 
-*This example includes images which can be viewed on the website.*
+*This example includes images which can be viewed at https://geminibyexample.com/024-grounded-responses/.*
 
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/google-search
 
 ### URL context tool
+
+Source page: https://geminibyexample.com/037-url-context.md
 
 Let Gemini fetch and read specific web pages directly, then inspect retrieval statuses and inline URL citations.
 
@@ -2618,7 +2826,10 @@ if citations:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the URL context comparison example
 $ uv run url-context.py
 Requested URLs: ['https://aistudio.google.com/docs/interactions-overview', 'https://aistudio.google.com/docs/file-search']
 
@@ -2638,6 +2849,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/url-context
 
 ### Grounding with Google Maps
+
+Source page: https://geminibyexample.com/038-google-maps-grounding.md
 
 Ground location-aware responses in live Google Maps data using latitude/longitude coordinates and place citations.
 
@@ -2688,7 +2901,10 @@ if place_citations:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Run the Google Maps grounding example
 $ uv run google-maps-grounding.py
 Maps queries: ['best coffee shops near 52.0116, 4.3571']
 
@@ -2710,6 +2926,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/maps-grounding
 
 ### Combining Tools & Structured Output
+
+Source page: https://geminibyexample.com/039-combining-tools-structured-output.md
 
 Combine built-in tools like Google Search and URL Context with Pydantic structured output, or mix Google Search with custom function calls.
 
@@ -2816,8 +3034,13 @@ else:
 ```
 
 ```shell
+# Install the Google GenAI SDK and Pydantic
 $ uv pip install google-genai pydantic
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run combining-tools-structured-output.py
 Product: Python 3.14
 Headline: Python 3.14 introduces deferred annotation evaluation, template strings, and faster free-threaded execution.
@@ -2836,6 +3059,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/structured-output
 
 ### Decisions API: Zero-Token Routing & Scoring
+
+Source page: https://geminibyexample.com/040-decisions-api.md
 
 Evaluate binary, multi-class, and rubric-score questions in a single forward pass with zero generated output tokens using the `v1beta` Decisions API.
 
@@ -2906,8 +3131,13 @@ print(f"\nOutput tokens generated: {result.usage.total_output_tokens}")
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run decisions-api.py
 is_defect: 0.994 (confidence=0.988)
 department: technical (confidence=0.971)
@@ -2922,6 +3152,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/decisions-api
 
 ### Deep Research Agent
+
+Source page: https://geminibyexample.com/041-deep-research-agent.md
 
 Run an asynchronous multi-step web research workflow with collaborative planning using the `v1beta` Deep Research agent.
 
@@ -2988,8 +3220,13 @@ else:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run deep-research-agent.py
 Planning started: int_01abc234def56789
 
@@ -3010,6 +3247,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/deep-research
 
 ### Managed Agents & Antigravity Agent
+
+Source page: https://geminibyexample.com/047-managed-agents-antigravity.md
 
 Run an autonomous coding agent inside a remote Ubuntu Linux sandbox, continue work across turns, inspect and download generated files, and clean up the environment.
 
@@ -3082,8 +3321,13 @@ finally:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run managed-agents-antigravity.py
 Interaction ID: int_01j9abc234def56789
 Environment ID: env_01j9xyz890uvw12345
@@ -3130,6 +3374,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/agent-environment
 
 ### Computer Use Agent
+
+Source page: https://geminibyexample.com/048-computer-use.md
 
 Drive a real Chromium browser with Playwright by pairing screenshots with the built-in `computer_use` tool and a bounded action loop.
 
@@ -3319,9 +3565,16 @@ with sync_playwright() as p:
 ```
 
 ```shell
+# Install the Google GenAI SDK and Playwright
 $ uv pip install google-genai playwright
+
+# Install the Chromium browser binary for Playwright
 $ uv run playwright install chromium
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run computer-use.py
 Turn 1 action: click({'x': 312, 'y': 268, 'intent': "Click the 'More information...' link"}) - Click the 'More information...' link
 
@@ -3337,6 +3590,8 @@ For more information, see the official documentation:
 Inspecting model limits, counting text and multimodal tokens, and Gemini 4 implicit context caching.
 
 ### Model context windows
+
+Source page: https://geminibyexample.com/025-model-context-windows.md
 
 Query the input and output token limits of Gemini models dynamically using the Models API.
 
@@ -3369,7 +3624,10 @@ for name in available_models[:3]:
 ```
 
 ```shell
+# Install the Google Gen AI SDK
 $ uv pip install google-genai
+
+# Run the script (requires `GEMINI_API_KEY` in your environment)
 $ uv run model-context-windows.py
 gemini-4-neon:
   Input token limit:  1,048,576
@@ -3394,6 +3652,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/models
 
 ### Token counting
+
+Source page: https://geminibyexample.com/026-token-counting.md
 
 Count text and multimodal input tokens before sending a request, then inspect the billed token usage returned by the Interactions API.
 
@@ -3438,7 +3698,10 @@ if usage:
 ```
 
 ```shell
+# Install the Google Gen AI SDK
 $ uv pip install google-genai
+
+# Run the script (requires `GEMINI_API_KEY` and a local `cat.jpg` file)
 $ uv run token-counting.py
 Text prompt tokens: 12
 Multimodal prompt tokens (text + image): 271
@@ -3459,6 +3722,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/tokens
 
 ### Context caching
+
+Source page: https://geminibyexample.com/028-context-caching.md
 
 Reduce latency and input token costs on repeated queries over large documents using Gemini 4 implicit context caching.
 
@@ -3518,7 +3783,10 @@ finally:
 ```
 
 ```shell
+# Install the Google Gen AI SDK
 $ uv pip install google-genai
+
+# Run the script (requires `GEMINI_API_KEY` and a local `manual.pdf` with 4,096+ tokens)
 $ uv run context-caching.py
 Uploaded files/9k3x2m8q4p1a (application/pdf)
 
@@ -3539,6 +3807,8 @@ For more information, see the official documentation:
 Retries and error handling, async requests, Batch API and Flex/Priority tiers, webhooks, multimodal embeddings, safety settings, OpenAI compatibility, and LiteLLM.
 
 ### Rate limits and retries
+
+Source page: https://geminibyexample.com/029-rate-limits-retries.md
 
 Configure automatic exponential backoff retries and request timeouts for transient API errors and rate limits.
 
@@ -3580,7 +3850,10 @@ except APIError as e:
 ```
 
 ```shell
+# Install the Google Gen AI SDK
 $ uv pip install google-genai
+
+# Run the script (requires `GEMINI_API_KEY` in your environment)
 $ uv run rate-limits-retries.py
 Barnaby considered himself an apex predator until the Red Dot appeared on the rug. He launched himself across the living room, skidded into a laundry basket, and emerged wearing a wool sock like a crown. When the dot vanished with a faint click, Barnaby stared straight at the empty floor, licked his paw with immense dignity, and pretended the ambush had gone exactly as planned.
 ```
@@ -3590,6 +3863,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/rate-limits
 
 ### Async concurrent requests
+
+Source page: https://geminibyexample.com/030-async-requests.md
 
 Send multiple requests to the Gemini Interactions API concurrently using `asyncio` and the SDK's native async client.
 
@@ -3627,7 +3902,10 @@ if __name__ == "__main__":
 ```
 
 ```shell
+# Install the Google Gen AI SDK
 $ uv pip install google-genai
+
+# Run the async script (requires `GEMINI_API_KEY` in your environment)
 $ uv run async-requests.py
 Prompt: Tell me one surprising fact about cats in a single sentence.
 Answer: Cats cannot taste sweetness because they lack a functional receptor gene for sweet flavors.
@@ -3643,6 +3921,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/interactions-overview
 
 ### Batch API & Service Tiers (Flex / Priority)
+
+Source page: https://geminibyexample.com/046-batch-and-service-tiers.md
 
 Trade off cost and latency using the asynchronous Batch API (50% off), synchronous Flex inference (50% off), and low-latency Priority inference.
 
@@ -3707,8 +3987,13 @@ print(f"Priority output: {prio_res.output_text}")
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
 $ uv run batch-and-service-tiers.py
 Batch job created: batches/1234567890abcdef
 Batch final state: JOB_STATE_SUCCEEDED
@@ -3728,6 +4013,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/priority-inference
 
 ### Event-driven webhooks
+
+Source page: https://geminibyexample.com/052-webhooks.md
 
 Receive push notifications for background interactions and batch jobs with static webhooks, dynamic per-request webhooks, and HMAC-SHA256 verification.
 
@@ -3836,8 +4123,13 @@ finally:
 ```
 
 ```shell
+# Install the Google GenAI SDK
 $ uv pip install google-genai
+
+# Set your API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the webhooks example
 $ uv run webhooks.py
 Created static webhook: webhooks/wh_01J9EXAMPLE8A2B (secret received: True)
 Registered webhook: webhooks/wh_01J9EXAMPLE8A2B -> https://my-api.example.com/gemini-webhook
@@ -3851,6 +4143,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/webhooks
 
 ### Multimodal and text embeddings
+
+Source page: https://geminibyexample.com/031-embeddings.md
 
 Generate normalized text and multimodal embeddings in a shared vector space using `gemini-embedding-2`.
 
@@ -3907,7 +4201,10 @@ for doc, emb in zip(documents, text_result.embeddings):
 ```
 
 ```shell
+# Install the Google Gen AI SDK
 $ uv pip install google-genai
+
+# Run the script (requires `GEMINI_API_KEY` and a local `cat.jpg` file)
 $ uv run embeddings.py
 Text embedding (768d): title: Siamese cat | text: Sleek, voca...
   First 4 values: [-0.0312, 0.0184, -0.0095, 0.0421]
@@ -3928,6 +4225,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/embeddings
 
 ### Safety settings and filters
+
+Source page: https://geminibyexample.com/032-safety-filters.md
 
 Configure per-category safety thresholds on the Interactions API and inspect interaction status cleanly.
 
@@ -3960,7 +4259,10 @@ else:
 ```
 
 ```shell
+# Install the Google Gen AI SDK
 $ uv pip install google-genai
+
+# Run the script (requires `GEMINI_API_KEY` in your environment)
 $ uv run safety-filters.py
 Status: completed
 Welcome! Treat everyone with respect, assume good intent when reading replies, and keep debates focused on ideas rather than people.
@@ -3970,6 +4272,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/safety-settings
 
 ### OpenAI SDK compatibility
+
+Source page: https://geminibyexample.com/053-openai-compatibility.md
 
 Call Gemini chat completions, reasoning controls, Pydantic structured outputs, and embeddings through the OpenAI Python SDK.
 
@@ -4032,8 +4336,13 @@ print(f"\nEmbedding vector dimension: {len(embedding.data[0].embedding)}")
 ```
 
 ```shell
+# Install the OpenAI SDK and Pydantic
 $ uv pip install openai pydantic
+
+# Set your Gemini API key
 $ export GEMINI_API_KEY="your-api-key"
+
+# Run the OpenAI compatibility example
 $ uv run openai-compatibility.py
 1. Safe retries: webhook providers retry failed or timed-out deliveries, so an idempotent handler avoids duplicate writes or charges.
 2. Out-of-order resilience: keying updates on event IDs and timestamps prevents stale retries from overwriting newer state.
@@ -4047,6 +4356,8 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/openai
 
 ### Using Gemini with LiteLLM
+
+Source page: https://geminibyexample.com/033-litellm.md
 
 Call Gemini models through LiteLLM's unified interface, including structured outputs backed by Pydantic.
 
@@ -4086,8 +4397,12 @@ print(parsed.model_dump())
 ```
 
 ```shell
+# Install LiteLLM and Pydantic
 $ uv pip install litellm pydantic
+
+# Set `GEMINI_API_KEY` in your environment, then run the script
 $ export GEMINI_API_KEY="<your-gemini-api-key>"
+
 $ uv run litellm-example.py
 Siamese cats have temperature-sensitive fur: cooler parts of their body like their ears, paws, and tail grow darker than their warmer torso.
 {'topic': 'Maine Coon cats', 'summary': 'One of the largest domestic cat breeds, known for shaggy coats, tufted ears, and a friendly temperament.', 'fun_fact': 'Many Maine Coons are polydactyl, meaning they are born with extra toes that help them walk on snow.'}
@@ -4095,4 +4410,3 @@ Siamese cats have temperature-sensitive fur: cooler parts of their body like the
 
 For more information, see the official documentation:
 - https://docs.litellm.ai/docs/providers/gemini
-

@@ -148,6 +148,42 @@ def test_html_escaping_and_clean_llms_txt(tmp_path: Path) -> None:
 
     llms_txt = (tmp_path / "docs" / "llms.txt").read_text(encoding="utf-8")
     assert ".." not in llms_txt
+    assert "https://geminibyexample.com/001-escape-test.md" in llms_txt
+    assert (tmp_path / "docs" / "001-escape-test.md").exists()
+    assert (tmp_path / "docs" / "001-escape-test" / "index.html.md").exists()
+    assert (tmp_path / "docs" / "index.html.md").exists()
+    assert (tmp_path / "docs" / "llms-full.txt").exists()
+    assert (tmp_path / "docs" / "robots.txt").exists()
+    assert (tmp_path / "docs" / "sitemap.xml").exists()
+    assert '<link rel="alternate" type="text/markdown" href="../001-escape-test.md">' in page_html
+    assert '<link rel="describedby" href="../llms.txt">' in page_html
+
+    index_html = (tmp_path / "docs" / "index.html").read_text(encoding="utf-8")
+    assert '<link rel="alternate" type="text/markdown" href="./index.html.md">' in index_html
+    assert '<link rel="describedby" href="./llms.txt">' in index_html
+
+    md_page = (tmp_path / "docs" / "001-escape-test.md").read_text(encoding="utf-8")
+    assert "# Run it\n$ uv run escape-test.py" in md_page
+
+
+def test_clean_docs_removes_stale_markdown_but_preserves_pages_config(
+    tmp_path: Path,
+) -> None:
+    docs_dir = tmp_path / "docs"
+    docs_dir.mkdir()
+    (docs_dir / "CNAME").write_text("geminibyexample.com\n", encoding="utf-8")
+    (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
+    (docs_dir / "999-stale-example.md").write_text("stale", encoding="utf-8")
+    stale_dir = docs_dir / "999-stale-example"
+    stale_dir.mkdir()
+    (stale_dir / "index.html").write_text("stale", encoding="utf-8")
+
+    build_static_site.clean_docs_directory(docs_dir)
+
+    assert (docs_dir / "CNAME").exists()
+    assert (docs_dir / ".nojekyll").exists()
+    assert not (docs_dir / "999-stale-example.md").exists()
+    assert not stale_dir.exists()
 
 
 def test_inline_backticks_render_as_escaped_code_tags() -> None:

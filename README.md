@@ -15,7 +15,7 @@ The project features:
 - Runnable shell commands with expected outputs
 - Examples organized into logical sections
 - Automated verification tests (`pytest` and `ruff`)
-- AI-ready documentation exports (`docs/llms.txt` and `docs/llms-ctx.txt`)
+- Agent-friendly Markdown exports: per-page `.md` URLs (`<example>.md` and `<example>/index.html.md`), `docs/llms.txt`, `docs/llms-full.txt` (`docs/llms-ctx.txt` alias), `robots.txt`, and `sitemap.xml`
 
 ## Project Structure
 
@@ -30,9 +30,12 @@ geminibyexample/
 │   └── sections.json        # Section definitions and example ordering
 ├── docs/                    # Generated static site (GitHub Pages)
 │   ├── index.html
-│   ├── llms.txt             # Simplified index with links
-│   ├── llms-ctx.txt         # Full code context for coding agents
-│   └── ...
+│   ├── index.html.md        # Markdown homepage mirror
+│   ├── llms.txt             # Agent directory linking to per-page .md files
+│   ├── llms-full.txt        # Full single-file code context (aliased at llms-ctx.txt)
+│   ├── robots.txt           # Crawler rules and sitemap pointer
+│   ├── sitemap.xml          # XML sitemap of all pages
+│   └── ...                  # <id>/index.html, <id>.md, and <id>/index.html.md
 ├── examples/                # Source examples (001-basic-generation/, etc.)
 ├── generate_new_example.py  # Helper to draft a new example from official docs
 ├── pyproject.toml           # Project dependencies and tool config (uv)

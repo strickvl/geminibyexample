@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Agent-readable Markdown index and full context:
+# https://geminibyexample.com/llms.txt
+# https://geminibyexample.com/llms-full.txt
+
+Sitemap: https://geminibyexample.com/sitemap.xml

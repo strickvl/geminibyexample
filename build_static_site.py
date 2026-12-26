@@ -24,11 +24,12 @@ logger = logging.getLogger(__name__)
 
 SITE_TITLE = "Gemini by Example"
 SITE_DESCRIPTION = "Learn the Google Gemini API through annotated Python examples"
+SITE_BASE_URL = "https://geminibyexample.com"
 OFFICIAL_DOCS_URL = "https://aistudio.google.com/docs"
 
 
-def get_last_updated_date(project_root: Path | None = None) -> str:
-    """Return a cross-platform formatted date (git HEAD date when clean, else today)."""
+def get_last_updated_datetime(project_root: Path | None = None) -> datetime:
+    """Return a datetime for the latest git commit (or today when tree is dirty)."""
     root = project_root or Path(__file__).parent
     try:
         status = subprocess.run(
@@ -40,19 +41,23 @@ def get_last_updated_date(project_root: Path | None = None) -> str:
             timeout=5,
         )
         if status.stdout.strip():
-            dt = datetime.now()
-        else:
-            result = subprocess.run(
-                ["git", "log", "-1", "--format=%cs"],
-                cwd=root,
-                capture_output=True,
-                text=True,
-                check=True,
-                timeout=5,
-            )
-            dt = datetime.strptime(result.stdout.strip(), "%Y-%m-%d")
+            return datetime.now()
+        result = subprocess.run(
+            ["git", "log", "-1", "--format=%cs"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=5,
+        )
+        return datetime.strptime(result.stdout.strip(), "%Y-%m-%d")
     except Exception:
-        dt = datetime.now()
+        return datetime.now()
+
+
+def get_last_updated_date(project_root: Path | None = None) -> str:
+    """Return a cross-platform formatted date (git HEAD date when clean, else today)."""
+    dt = get_last_updated_datetime(project_root)
     return f"{dt.strftime('%B')} {dt.day}, {dt.year}"
 
 
@@ -125,9 +130,21 @@ def format_doc_link_label(url: str) -> str:
 
 
 def generate_html_head(
-    title: str, include_main_css: bool = True, base_url: str = "."
+    title: str,
+    include_main_css: bool = True,
+    base_url: str = ".",
+    markdown_href: str | None = None,
+    llms_href: str | None = None,
 ) -> str:
     """Generate HTML head and site header."""
+    discovery_links = ""
+    if markdown_href:
+        discovery_links += (
+            f'    <link rel="alternate" type="text/markdown" href="{escape(markdown_href)}">\n'
+        )
+    if llms_href:
+        discovery_links += f'    <link rel="describedby" href="{escape(llms_href)}">\n'
+
     head = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -135,7 +152,7 @@ def generate_html_head(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{escape(title)}</title>
     <meta name="description" content="{escape(SITE_DESCRIPTION)}">
-    <script defer data-domain="geminibyexample.com"
+{discovery_links}    <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -354,12 +371,26 @@ def generate_html_head(
     return head
 
 
-def generate_html_footer(last_updated: str) -> str:
+def generate_html_footer(
+    last_updated: str,
+    base_url: str = ".",
+    markdown_href: str | None = None,
+) -> str:
     """Generate HTML footer and client-side scripts."""
+    agent_links = []
+    if markdown_href:
+        agent_links.append(f'<a href="{escape(markdown_href)}">Markdown</a>')
+    agent_links.append(f'<a href="{escape(base_url)}/llms.txt">llms.txt</a>')
+    if not markdown_href:
+        agent_links.append(f'<a href="{escape(base_url)}/llms-full.txt">llms-full.txt</a>')
+    agent_links_html = " | ".join(agent_links)
+
     return (
         """        </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: """
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | """
+        + agent_links_html
+        + """ | <span style="color: #595959; font-size: 0.9em;">Last updated: """
         + escape(last_updated)
         + """</span></p>
         </footer>
@@ -482,7 +513,14 @@ def generate_index_html(
 
     output_file = output_dir / "index.html"
     with open(output_file, "w", encoding="utf-8") as f:
-        f.write(generate_html_head(SITE_TITLE, base_url="."))
+        f.write(
+            generate_html_head(
+                SITE_TITLE,
+                base_url=".",
+                markdown_href="./index.html.md",
+                llms_href="./llms.txt",
+            )
+        )
 
         f.write(f"""
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
@@ -525,7 +563,7 @@ def generate_index_html(
                 )
 
         f.write("            </div>\n")
-        f.write(generate_html_footer(last_updated))
+        f.write(generate_html_footer(last_updated, base_url="."))
 
     logger.info("Generated index page at %s", output_file)
 
@@ -597,17 +635,22 @@ def extract_code_from_example(example: dict[str, Any]) -> str:
 
 
 def extract_shell_from_example(example: dict[str, Any]) -> str:
-    """Extract shell commands and outputs from an example."""
+    """Extract shell explanations, commands, and outputs from an example."""
     chunks: list[str] = []
     for segment in example.get("shell_segments", []):
+        explanation = segment.get("explanation", "").strip()
         cmd = segment.get("command", "").strip()
         out = segment.get("output", "").strip()
         if cmd:
-            block = f"$ {cmd}"
+            lines: list[str] = []
+            if explanation:
+                for exp_line in explanation.splitlines():
+                    lines.append(f"# {exp_line}" if exp_line.strip() else "#")
+            lines.append(f"$ {cmd}")
             if out:
-                block += f"\n{out}"
-            chunks.append(block)
-    return "\n".join(chunks).strip()
+                lines.append(out)
+            chunks.append("\n".join(lines))
+    return "\n\n".join(chunks).strip()
 
 
 def generate_example_html(
@@ -632,8 +675,17 @@ def generate_example_html(
     all_python_code = extract_code_from_example(example)
     section_title = example.get("section_title", "")
 
+    markdown_href = f"../{example['id']}.md"
+
     with open(output_file, "w", encoding="utf-8") as f:
-        f.write(generate_html_head(f"{example['title']} - {SITE_TITLE}", base_url=".."))
+        f.write(
+            generate_html_head(
+                f"{example['title']} - {SITE_TITLE}",
+                base_url="..",
+                markdown_href=markdown_href,
+                llms_href="../llms.txt",
+            )
+        )
 
         f.write("""            <div class="example-header">
                 <div>
@@ -785,9 +837,149 @@ def generate_example_html(
 """
             )
         f.write("            </div>\n")
-        f.write(generate_html_footer(last_updated))
+        f.write(
+            generate_html_footer(
+                last_updated, base_url="..", markdown_href=markdown_href
+            )
+        )
 
     logger.info("Generated example page at %s", output_file)
+
+
+def render_example_markdown(example: dict[str, Any]) -> str:
+    """Render a standalone, agent-friendly Markdown document for one example."""
+    example_id = example["id"]
+    lines = [
+        f"> Part of [Gemini by Example]({SITE_BASE_URL}/).",
+        f"> Index: [llms.txt]({SITE_BASE_URL}/llms.txt) · "
+        f"Full context: [llms-full.txt]({SITE_BASE_URL}/llms-full.txt) · "
+        f"Web page: [{example_id}/]({SITE_BASE_URL}/{example_id}/)",
+        "",
+        f"# {example['title']}",
+        "",
+    ]
+
+    if example.get("description"):
+        lines.extend([example["description"], ""])
+
+    python_code = extract_code_from_example(example)
+    if python_code:
+        lines.extend(["## Code", "", "```python", python_code, "```", ""])
+
+    shell_code = extract_shell_from_example(example)
+    if shell_code:
+        lines.extend(["## Running the Example", "", "```shell", shell_code, "```", ""])
+
+    if example.get("image_data"):
+        lines.extend(
+            [
+                f"*This example includes illustration images visible on the [web page]({SITE_BASE_URL}/{example_id}/).*",
+                "",
+            ]
+        )
+
+    documentation_links = example.get("documentation_links", [])
+    if documentation_links:
+        lines.extend(["## Further Information", ""])
+        for link in documentation_links:
+            lines.append(f"- [{format_doc_link_label(link)}]({link})")
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def generate_example_markdown(example: dict[str, Any], output_dir: Path) -> None:
+    """Write both docs/<id>.md and docs/<id>/index.html.md for agent consumption."""
+    content = render_example_markdown(example)
+    example_id = example["id"]
+
+    top_level_md = output_dir / f"{example_id}.md"
+    top_level_md.write_text(content, encoding="utf-8")
+
+    nested_dir = output_dir / example_id
+    nested_dir.mkdir(exist_ok=True, parents=True)
+    (nested_dir / "index.html.md").write_text(content, encoding="utf-8")
+
+
+def generate_llms_full_txt(
+    examples: list[dict[str, Any]],
+    sections: list[dict[str, Any]],
+    output_dir: Path,
+) -> None:
+    """Generate llms-full.txt (and backward-compatible llms-ctx.txt) with full code."""
+    logger.info("Generating llms-full.txt and llms-ctx.txt")
+    examples_by_section = _group_examples_by_section(examples)
+
+    lines: list[str] = [
+        "# Gemini by Example",
+        "",
+        f"This file contains all examples from the Gemini by Example site ({SITE_BASE_URL}/).",
+        "It is organized by sections, with each example's complete Python code and terminal commands included.",
+        f"For a lightweight directory with per-page `.md` links, see {SITE_BASE_URL}/llms.txt.",
+        "",
+        "## Table of Contents",
+        "",
+    ]
+
+    for section in sorted(sections, key=lambda s: s["order"]):
+        section_examples = examples_by_section.get(section["id"], [])
+        if not section_examples:
+            continue
+        lines.append(f"* {section['title']}")
+        for example in section_examples:
+            lines.append(
+                f"  * [{example['title']}]({SITE_BASE_URL}/{example['id']}.md)"
+            )
+    lines.append("")
+
+    for section in sorted(sections, key=lambda s: s["order"]):
+        section_examples = examples_by_section.get(section["id"], [])
+        if not section_examples:
+            continue
+
+        lines.extend([f"## {section['title']}", ""])
+        if section.get("description"):
+            lines.extend([section["description"], ""])
+
+        for example in section_examples:
+            lines.extend(
+                [
+                    f"### {example['title']}",
+                    "",
+                    f"Source page: {SITE_BASE_URL}/{example['id']}.md",
+                    "",
+                ]
+            )
+            if example.get("description"):
+                lines.extend([example["description"], ""])
+
+            python_code = extract_code_from_example(example)
+            if python_code:
+                lines.extend(["```python", python_code, "```", ""])
+
+            shell_code = extract_shell_from_example(example)
+            if shell_code:
+                lines.extend(["```shell", shell_code, "```", ""])
+
+            if example.get("image_data"):
+                lines.extend(
+                    [
+                        f"*This example includes images which can be viewed at {SITE_BASE_URL}/{example['id']}/.*",
+                        "",
+                    ]
+                )
+
+            documentation_links = example.get("documentation_links", [])
+            if documentation_links:
+                lines.append("For more information, see the official documentation:")
+                for link in documentation_links:
+                    lines.append(f"- {link}")
+                lines.append("")
+
+    content = "\n".join(lines).rstrip() + "\n"
+    (output_dir / "llms-full.txt").write_text(content, encoding="utf-8")
+    (output_dir / "llms-ctx.txt").write_text(content, encoding="utf-8")
+    logger.info("Generated llms-full.txt and llms-ctx.txt in %s", output_dir)
 
 
 def generate_llms_ctx_txt(
@@ -795,69 +987,8 @@ def generate_llms_ctx_txt(
     sections: list[dict[str, Any]],
     output_dir: Path,
 ) -> None:
-    """Generate llms-ctx.txt with organized headers and full runnable code."""
-    logger.info("Generating llms-ctx.txt")
-    output_file = output_dir / "llms-ctx.txt"
-    examples_by_section = _group_examples_by_section(examples)
-
-    with open(output_file, "w", encoding="utf-8") as f:
-        f.write("# Gemini by Example\n\n")
-        f.write(
-            "This file contains all examples from the Gemini by Example site (geminibyexample.com).\n"
-        )
-        f.write(
-            "It is organized by sections, with each example's complete Python code and terminal commands included.\n\n"
-        )
-
-        f.write("## Table of Contents\n\n")
-        for section in sorted(sections, key=lambda s: s["order"]):
-            section_examples = examples_by_section.get(section["id"], [])
-            if not section_examples:
-                continue
-            f.write(f"* {section['title']}\n")
-            for example in section_examples:
-                f.write(f"  * {example['title']}\n")
-        f.write("\n")
-
-        for section in sorted(sections, key=lambda s: s["order"]):
-            section_examples = examples_by_section.get(section["id"], [])
-            if not section_examples:
-                continue
-
-            f.write(f"## {section['title']}\n\n")
-            if section.get("description"):
-                f.write(f"{section['description']}\n\n")
-
-            for example in section_examples:
-                f.write(f"### {example['title']}\n\n")
-                if example.get("description"):
-                    f.write(f"{example['description']}\n\n")
-
-                python_code = extract_code_from_example(example)
-                if python_code:
-                    f.write("```python\n")
-                    f.write(python_code)
-                    f.write("\n```\n\n")
-
-                shell_code = extract_shell_from_example(example)
-                if shell_code:
-                    f.write("```shell\n")
-                    f.write(shell_code)
-                    f.write("\n```\n\n")
-
-                if example.get("image_data"):
-                    f.write(
-                        "*This example includes images which can be viewed on the website.*\n\n"
-                    )
-
-                documentation_links = example.get("documentation_links", [])
-                if documentation_links:
-                    f.write("For more information, see the official documentation:\n")
-                    for link in documentation_links:
-                        f.write(f"- {link}\n")
-                    f.write("\n")
-
-    logger.info("Generated llms-ctx.txt at %s", output_file)
+    """Backward-compatible wrapper that emits llms-full.txt and llms-ctx.txt."""
+    generate_llms_full_txt(examples, sections, output_dir)
 
 
 def generate_llms_txt(
@@ -866,62 +997,113 @@ def generate_llms_txt(
     output_dir: Path,
     last_updated: str,
 ) -> None:
-    """Generate llms.txt with simplified summaries and links."""
-    logger.info("Generating simplified llms.txt")
-    output_file = output_dir / "llms.txt"
+    """Generate llms.txt (and index.html.md) with links to per-page .md files."""
+    logger.info("Generating simplified llms.txt and index.html.md")
     examples_by_section = _group_examples_by_section(examples)
 
-    with open(output_file, "w", encoding="utf-8") as f:
-        f.write("# Gemini by Example\n\n")
-        f.write(
-            "> Gemini is Google's family of multimodal AI models for text, reasoning, code, images, audio, video, and agents. "
-            f"Visit the [official documentation]({OFFICIAL_DOCS_URL}) to learn more.\n\n"
-        )
-        f.write(
-            "Gemini by Example is a hands-on introduction to the Google Gemini API in Python using annotated code examples, "
-            "inspired by [gobyexample.com](https://gobyexample.com).\n\n"
-        )
-        f.write(
-            "Examples assume Python `>=3.11`, the latest [`google-genai`](https://pypi.org/project/google-genai/) SDK (`>=3.12.0`), "
-            "and a `GEMINI_API_KEY` environment variable. Introductory examples use `gemini-helium` (free and paid tiers), "
-            "flagship reasoning/tool/caching examples use `gemini-4-neon` (paid tier), and budget high-throughput examples use `gemini-3.5-flash-lite`.\n\n"
-        )
-        f.write(
-            "For full code context suitable for coding agents and IDEs, see "
-            "[https://geminibyexample.com/llms-ctx.txt](https://geminibyexample.com/llms-ctx.txt).\n\n"
+    lines: list[str] = [
+        "# Gemini by Example",
+        "",
+        "> Gemini is Google's family of multimodal AI models for text, reasoning, code, images, audio, video, and agents. "
+        f"Visit the [official documentation]({OFFICIAL_DOCS_URL}) to learn more.",
+        "",
+        "Gemini by Example is a hands-on introduction to the Google Gemini API in Python using annotated code examples, "
+        "inspired by [gobyexample.com](https://gobyexample.com).",
+        "",
+        "Examples assume Python `>=3.11`, the latest [`google-genai`](https://pypi.org/project/google-genai/) SDK (`>=3.12.0`), "
+        "and a `GEMINI_API_KEY` environment variable. Introductory examples use `gemini-helium` (free and paid tiers), "
+        "flagship reasoning/tool/caching examples use `gemini-4-neon` (paid tier), and budget high-throughput examples use `gemini-3.5-flash-lite`.",
+        "",
+        "Every example page below is available directly as clean Markdown (`.md`). "
+        f"For a single-file dump of all examples suitable for coding agents and IDEs, see "
+        f"[llms-full.txt]({SITE_BASE_URL}/llms-full.txt) (also mirrored at [llms-ctx.txt]({SITE_BASE_URL}/llms-ctx.txt)).",
+        "",
+    ]
+
+    for section in sorted(sections, key=lambda s: s["order"]):
+        section_examples = examples_by_section.get(section["id"], [])
+        if not section_examples:
+            continue
+
+        lines.extend([f"## {section['title']}", ""])
+        for example in section_examples:
+            entry = f"- [{example['title']}]({SITE_BASE_URL}/{example['id']}.md)"
+            if example.get("description"):
+                clean_desc = re.sub(r"\s+", " ", example["description"]).strip()
+                first_sentence = clean_desc.split(". ")[0].rstrip(".") + "."
+                entry += f": {first_sentence}"
+            lines.append(entry)
+        lines.append("")
+
+    lines.extend(
+        [
+            "## Resources",
+            "",
+            f"- [Full Single-File Context (llms-full.txt)]({SITE_BASE_URL}/llms-full.txt)",
+            f"- [Official Gemini API Documentation]({OFFICIAL_DOCS_URL})",
+            "- [Source Code](https://github.com/strickvl/geminibyexample)",
+            "- [Author's Blog](https://mlops.systems)",
+            "- [Author's LinkedIn](https://linkedin.com/in/strickvl)",
+            "",
+            f"Last updated: {last_updated}",
+            "",
+        ]
+    )
+
+    content = "\n".join(lines)
+    (output_dir / "llms.txt").write_text(content, encoding="utf-8")
+    (output_dir / "index.html.md").write_text(content, encoding="utf-8")
+    logger.info("Generated llms.txt and index.html.md in %s", output_dir)
+
+
+def generate_robots_and_sitemap(
+    examples: list[dict[str, Any]],
+    output_dir: Path,
+) -> None:
+    """Generate robots.txt and sitemap.xml for crawler and agent discovery."""
+    robots_content = "\n".join(
+        [
+            "User-agent: *",
+            "Allow: /",
+            "",
+            "# Agent-readable Markdown index and full context:",
+            f"# {SITE_BASE_URL}/llms.txt",
+            f"# {SITE_BASE_URL}/llms-full.txt",
+            "",
+            f"Sitemap: {SITE_BASE_URL}/sitemap.xml",
+            "",
+        ]
+    )
+    (output_dir / "robots.txt").write_text(robots_content, encoding="utf-8")
+
+    url_entries = [f"  <url>\n    <loc>{SITE_BASE_URL}/</loc>\n  </url>"]
+    for example in examples:
+        url_entries.append(
+            f"  <url>\n    <loc>{SITE_BASE_URL}/{escape(example['id'])}/</loc>\n  </url>"
         )
 
-        for section in sorted(sections, key=lambda s: s["order"]):
-            section_examples = examples_by_section.get(section["id"], [])
-            if not section_examples:
-                continue
-
-            f.write(f"## {section['title']}\n\n")
-            for example in section_examples:
-                f.write(
-                    f"- [{example['title']}](https://geminibyexample.com/{example['id']}/)"
-                )
-                if example.get("description"):
-                    clean_desc = re.sub(r"\s+", " ", example["description"]).strip()
-                    first_sentence = clean_desc.split(". ")[0].rstrip(".") + "."
-                    f.write(f": {first_sentence}")
-                f.write("\n")
-            f.write("\n")
-
-        f.write("## Resources\n\n")
-        f.write(f"- [Official Gemini API Documentation]({OFFICIAL_DOCS_URL})\n")
-        f.write("- [Source Code](https://github.com/strickvl/geminibyexample)\n")
-        f.write("- [Author's Blog](https://mlops.systems)\n")
-        f.write("- [Author's LinkedIn](https://linkedin.com/in/strickvl)\n\n")
-        f.write(f"Last updated: {last_updated}\n")
-
-    logger.info("Generated simplified llms.txt at %s", output_file)
+    sitemap_content = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(url_entries)
+        + "\n</urlset>\n"
+    )
+    (output_dir / "sitemap.xml").write_text(sitemap_content, encoding="utf-8")
+    logger.info("Generated robots.txt and sitemap.xml in %s", output_dir)
 
 
 def clean_docs_directory(output_dir: Path) -> None:
     """Clean generated pages in docs/ while preserving GitHub Pages config files."""
     logger.info("Cleaning generated files in %s", output_dir)
-    for filename in ("index.html", "llms.txt", "llms-ctx.txt"):
+    for filename in (
+        "index.html",
+        "index.html.md",
+        "llms.txt",
+        "llms-full.txt",
+        "llms-ctx.txt",
+        "robots.txt",
+        "sitemap.xml",
+    ):
         target = output_dir / filename
         if target.exists():
             target.unlink()
@@ -929,6 +1111,8 @@ def clean_docs_directory(output_dir: Path) -> None:
     for item in output_dir.iterdir():
         if item.is_dir() and re.match(r"^\d{3}-", item.name):
             shutil.rmtree(item)
+        elif item.is_file() and re.match(r"^\d{3}-.*\.md$", item.name):
+            item.unlink()
 
 
 def generate_static_site(
@@ -960,12 +1144,14 @@ def generate_static_site(
     if not nojekyll.exists():
         nojekyll.touch()
 
-    generate_llms_ctx_txt(examples, sections, out_dir)
+    generate_llms_full_txt(examples, sections, out_dir)
     generate_llms_txt(examples, sections, out_dir, last_updated)
+    generate_robots_and_sitemap(examples, out_dir)
     generate_index_html(examples, sections, out_dir, last_updated)
 
     for example in examples:
         generate_example_html(example, examples, out_dir, last_updated, project_root=root)
+        generate_example_markdown(example, out_dir)
 
     logger.info("Static site generation complete! Available at %s", out_dir)
 

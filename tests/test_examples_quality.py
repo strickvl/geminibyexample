@@ -5,6 +5,7 @@ import html
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -186,7 +187,13 @@ def test_generated_site_integrity(tmp_path: Path) -> None:
         cur = build_static_site.find_next_example(examples, cur)
     assert visited == [e["id"] for e in examples]
 
-    # Every built page has syntactically valid Copy-All Python and existing images
+    # Homepage advertises index.html.md (text/markdown) and llms.txt (describedby)
+    index_html = (docs_out / "index.html").read_text(encoding="utf-8")
+    assert '<link rel="alternate" type="text/markdown" href="./index.html.md">' in index_html
+    assert '<link rel="describedby" href="./llms.txt">' in index_html
+
+    # Every built page has syntactically valid Copy-All Python, existing images,
+    # HTML discovery links, and per-page Markdown mirrors (.md and index.html.md).
     for ex in examples:
         page = (docs_out / ex["id"] / "index.html").read_text(encoding="utf-8")
         copy_match = re.search(
@@ -195,18 +202,47 @@ def test_generated_site_integrity(tmp_path: Path) -> None:
         assert copy_match is not None, f"Missing #all-python-code in {ex['id']}"
         ast.parse(html.unescape(copy_match.group(1)), filename=f"{ex['id']}:copy-all")
 
+        assert f'<link rel="alternate" type="text/markdown" href="../{ex["id"]}.md">' in page
+        assert '<link rel="describedby" href="../llms.txt">' in page
+
         for img_src in re.findall(r'<img src="(images/[^"]+)"', page):
             assert (docs_out / ex["id"] / img_src).exists(), (
                 f"Broken image {img_src} on page {ex['id']}"
             )
 
-    # llms-ctx.txt Python blocks must all parse cleanly
+        top_md = docs_out / f"{ex['id']}.md"
+        nested_md = docs_out / ex["id"] / "index.html.md"
+        assert top_md.exists(), f"Missing {top_md.name}"
+        assert nested_md.exists(), f"Missing {ex['id']}/index.html.md"
+        md_text = top_md.read_text(encoding="utf-8")
+        assert md_text == nested_md.read_text(encoding="utf-8")
+        assert "https://geminibyexample.com/llms.txt" in md_text
+        md_py_blocks = re.findall(r"```python\n(.*?)\n```", md_text, re.DOTALL)
+        assert len(md_py_blocks) == 1
+        ast.parse(md_py_blocks[0], filename=f"{ex['id']}.md")
+
+    # llms-full.txt and llms-ctx.txt Python blocks must match and parse cleanly
+    llms_full = (docs_out / "llms-full.txt").read_text(encoding="utf-8")
     llms_ctx = (docs_out / "llms-ctx.txt").read_text(encoding="utf-8")
-    py_blocks = re.findall(r"```python\n(.*?)\n```", llms_ctx, re.DOTALL)
+    assert llms_full == llms_ctx
+    py_blocks = re.findall(r"```python\n(.*?)\n```", llms_full, re.DOTALL)
     assert len(py_blocks) == len(examples)
     for idx, block in enumerate(py_blocks):
-        ast.parse(block, filename=f"llms-ctx.txt:block-{idx}")
+        ast.parse(block, filename=f"llms-full.txt:block-{idx}")
 
-    # llms.txt has no double periods
+    # llms.txt (and index.html.md) has no double periods and every .md link exists
     llms_txt = (docs_out / "llms.txt").read_text(encoding="utf-8")
     assert ".." not in llms_txt
+    assert llms_txt == (docs_out / "index.html.md").read_text(encoding="utf-8")
+    for ex in examples:
+        assert f"https://geminibyexample.com/{ex['id']}.md" in llms_txt
+
+    # robots.txt and sitemap.xml must be valid and cover every example
+    robots = (docs_out / "robots.txt").read_text(encoding="utf-8")
+    assert "Sitemap: https://geminibyexample.com/sitemap.xml" in robots
+    sitemap_root = ET.fromstring((docs_out / "sitemap.xml").read_text(encoding="utf-8"))
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = {el.text for el in sitemap_root.findall("sm:url/sm:loc", ns)}
+    assert "https://geminibyexample.com/" in locs
+    for ex in examples:
+        assert f"https://geminibyexample.com/{ex['id']}/" in locs
