@@ -3,29 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit an image - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <title>Editing images - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,185 +210,217 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">Images</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Images</a>
                     </div>
-                    <h1 style="margin: 0; margin-bottom: 10px;">Edit an image</h1>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Editing images</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">from google import genai
-from google.genai import types
-from PIL import Image
-import requests
-from io import BytesIO
-import os
-client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))
-image_url = &quot;https://cataas.com/cat&quot;
-response = requests.get(image_url)
-cat_image = Image.open(BytesIO(response.content))
-text_prompt = &quot;Please add a stylish top hat to this cat.&quot;
-model = &quot;gemini-2.0-flash-exp-image-generation&quot;
-response = client.models.generate_content(
-    model=model,
-    contents=[text_prompt, cat_image],
-    config=types.GenerateContentConfig(response_modalities=[&quot;Text&quot;, &quot;Image&quot;]),
+                    <pre id="all-python-code" style="display: none;"># Import standard library helpers, httpx, and the Google GenAI SDK.
+import base64
+from pathlib import Path
+
+import httpx
+from google import genai
+
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+# Download a cat image to edit and base64-encode its bytes.
+resp = httpx.get(&quot;https://cataas.com/cat&quot;, follow_redirects=True)
+resp.raise_for_status()
+mime_type = resp.headers.get(&quot;content-type&quot;, &quot;image/jpeg&quot;).split(&quot;;&quot;)[0]
+image_b64 = base64.b64encode(resp.content).decode(&quot;utf-8&quot;)
+
+# Edit the uploaded image directly by pairing the image block with an editing instruction.
+interaction = client.interactions.create(
+    model=&quot;gemini-nano-banana-3&quot;,
+    input=[
+        {&quot;type&quot;: &quot;image&quot;, &quot;data&quot;: image_b64, &quot;mime_type&quot;: mime_type},
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Add a small red wizard hat on the cat.&quot;},
+    ],
+    response_format={&quot;type&quot;: &quot;image&quot;, &quot;mime_type&quot;: &quot;image/png&quot;},
 )
-for part in response.candidates[0].content.parts:
-    if part.text is not None:
-        print(part.text)
-    elif part.inline_data is not None:
-        print(f&quot;Received {part.inline_data.mime_type} data&quot;)
-image = Image.open(BytesIO(part.inline_data.data))
-        image.save(&quot;cat_with_hat.png&quot;)
-        print(&quot;\nImage saved as cat_with_hat.png&quot;)
-</div>
-                </div>            </div>
+
+# Save the first edited image.
+first_edit = Path(&quot;cat_with_hat.png&quot;)
+first_edit.write_bytes(base64.b64decode(interaction.output_image.data))
+print(f&quot;Saved first edit to {first_edit}&quot;)
+
+# Refine the edited image in a second turn by chaining previous_interaction_id.
+follow_up = client.interactions.create(
+    model=&quot;gemini-nano-banana-3&quot;,
+    previous_interaction_id=interaction.id,
+    input=&quot;Now add a cozy starry night background behind the cat.&quot;,
+    response_format={&quot;type&quot;: &quot;image&quot;, &quot;mime_type&quot;: &quot;image/png&quot;},
+)
+
+# Save the multi-turn refined image.
+final_edit = Path(&quot;cat_with_hat_night.png&quot;)
+final_edit.write_bytes(base64.b64decode(follow_up.output_image.data))
+print(f&quot;Saved follow-up edit to {final_edit}&quot;)</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates how to edit an existing image of a cat to add a hat using the Gemini API.
+                Edit an existing image and apply multi-turn follow-up refinements with Nano Banana 3.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import necessary libraries. Make sure Pillow is installed!</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Import standard library helpers, httpx, and the Google GenAI SDK.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">from google import genai
-from google.genai import types
-from PIL import Image
-import requests
-from io import BytesIO
-import os</code></pre>
+                    <pre><code class="language-python">import base64
+from pathlib import Path
+
+import httpx
+from google import genai</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Set your Gemini API key</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using GEMINI_API_KEY from the environment.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))</code></pre>
+                    <pre><code class="language-python">client = genai.Client()</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Download the cat image from cataas.com</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Download a cat image to edit and base64-encode its bytes.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">image_url = &quot;https://cataas.com/cat&quot;
-response = requests.get(image_url)
-cat_image = Image.open(BytesIO(response.content))</code></pre>
+                    <pre><code class="language-python">resp = httpx.get(&quot;https://cataas.com/cat&quot;, follow_redirects=True)
+resp.raise_for_status()
+mime_type = resp.headers.get(&quot;content-type&quot;, &quot;image/jpeg&quot;).split(&quot;;&quot;)[0]
+image_b64 = base64.b64encode(resp.content).decode(&quot;utf-8&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Prepare a prompt.</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Edit the uploaded image directly by pairing the image block with an editing instruction.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">text_prompt = &quot;Please add a stylish top hat to this cat.&quot;</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Generate content with the Gemini API</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">model = &quot;gemini-2.0-flash-exp-image-generation&quot;
-response = client.models.generate_content(
-    model=model,
-    contents=[text_prompt, cat_image],
-    config=types.GenerateContentConfig(response_modalities=[&quot;Text&quot;, &quot;Image&quot;]),
+                    <pre><code class="language-python">interaction = client.interactions.create(
+    model=&quot;gemini-nano-banana-3&quot;,
+    input=[
+        {&quot;type&quot;: &quot;image&quot;, &quot;data&quot;: image_b64, &quot;mime_type&quot;: mime_type},
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Add a small red wizard hat on the cat.&quot;},
+    ],
+    response_format={&quot;type&quot;: &quot;image&quot;, &quot;mime_type&quot;: &quot;image/png&quot;},
 )</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Process the response. Retry if you get a 500 error.</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Save the first edited image.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">for part in response.candidates[0].content.parts:
-    if part.text is not None:
-        print(part.text)
-    elif part.inline_data is not None:
-        print(f&quot;Received {part.inline_data.mime_type} data&quot;)</code></pre>
+                    <pre><code class="language-python">first_edit = Path(&quot;cat_with_hat.png&quot;)
+first_edit.write_bytes(base64.b64decode(interaction.output_image.data))
+print(f&quot;Saved first edit to {first_edit}&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>The data is provided as raw bytes, not base64-encoded</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Refine the edited image in a second turn by chaining previous_interaction_id.</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">image = Image.open(BytesIO(part.inline_data.data))
-        image.save(&quot;cat_with_hat.png&quot;)
-        print(&quot;\nImage saved as cat_with_hat.png&quot;)</code></pre>
+                    <pre><code class="language-python">follow_up = client.interactions.create(
+    model=&quot;gemini-nano-banana-3&quot;,
+    previous_interaction_id=interaction.id,
+    input=&quot;Now add a cozy starry night background behind the cat.&quot;,
+    response_format={&quot;type&quot;: &quot;image&quot;, &quot;mime_type&quot;: &quot;image/png&quot;},
+)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Save the multi-turn refined image.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">final_edit = Path(&quot;cat_with_hat_night.png&quot;)
+final_edit.write_bytes(base64.b64decode(follow_up.output_image.data))
+print(f&quot;Saved follow-up edit to {final_edit}&quot;)</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    First, install the Google Generative AI library
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK and httpx
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai Pillow requests</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai httpx</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Set your API key
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python edit_cat.py</span></span>
-Image saved as cat_with_hat.png</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">export GEMINI_API_KEY=&quot;your-api-key&quot;</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the example
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run editing-images.py</span></span>
+Saved first edit to cat_with_hat.png
+Saved follow-up edit to cat_with_hat_night.png</code></pre>
                 </div>
             </div>
             <hr>
             <div style="margin: 30px 0; text-align: center;">
                 <figure>
-                    <img src="images/cat_with_hat.png" alt="An illustration or output
-                    from the example code" style="max-width: 100%; border: 1px solid #eee;
-                    border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                    <figcaption style="margin-top: 10px; color: #666; font-style: italic;"></figcaption>
+                    <img src="images/cat_with_hat.png" alt="Cat with hat" style="max-width: 100%; border: 1px solid #eee; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <figcaption style="margin-top: 10px; color: #595959; font-style: italic;">Cat with hat</figcaption>
                 </figure>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/image-generation#gemini-image-editing"
-                         target="_blank">Gemini docs link 1</a></li>
+                <li><a href="https://aistudio.google.com/docs/image-generation" target="_blank" rel="noopener noreferrer">Gemini API Docs: Image Generation</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../005-image-generation/">Image generation (Gemini and Imagen)</a>
+                    <span>← Previous:</span> <a href="../005-image-generation/">Image generation</a>
                 </p>
                 <p class="next">
                     <span>Next:</span> <a href="../007-bounding-boxes/">Bounding boxes</a> →
@@ -386,40 +428,35 @@ Image saved as cat_with_hat.png</code></pre>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -427,12 +464,10 @@ Image saved as cat_with_hat.png</code></pre>
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -440,52 +475,40 @@ Image saved as cat_with_hat.png</code></pre>
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

@@ -1,73 +1,54 @@
 # Context caching
-# This example demonstrates how to use the Gemini API's context caching feature to
-# efficiently query a large document multiple times without resending it with each request.
-# This can reduce costs when repeatedly referencing the same content.
+# Reduce latency and input token costs on repeated queries over large documents using Gemini 4 implicit context caching.
 
 from google import genai
-from google.genai.types import CreateCachedContentConfig, GenerateContentConfig
-import os
-import time
-import requests
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+client = genai.Client()
 
-# Specify a versioned model that supports context caching
-# Note: Must use explicit version suffix (-001) for caching
-model_id = "gemini-1.5-flash-001"
+# Gemini 4 uses implicit context caching automatically — explicit client.caches.create()
+# is not supported on Gemini 4 models. Any shared request prefix of at least 4,096 tokens
+# is cached automatically with a 95% read discount, zero storage fee, and up to 12 hours
+# of encrypted SSD durability.
 
-# Load a large document (e.g., technical documentation).
-# For this example, we assume the document is in markdown format.
-response = requests.get("https://zenml.io/llms.txt")
-response.raise_for_status()  # Raise an exception for HTTP errors
-api_docs = response.text
+# Upload a large document once via the Files API so we can reuse its URI across queries.
+manual = client.files.upload(file="manual.pdf")
+print(f"Uploaded {manual.name} ({manual.mime_type})")
 
-# Create a cache with the document and system instructions
-cache = client.caches.create(
-    model=model_id,
-    config=CreateCachedContentConfig(
-        display_name="ZenML LLMs.txt Documentation Cache",  # Used to identify the cache
-        system_instruction=(
-            "You are a technical documentation expert. "
-            "Answer questions about the ZenML documentation provided. "
-            "Keep your answers concise and to the point."
-        ),
-        contents=[api_docs],
-        ttl="900s",  # Cache for 15 minutes
-    ),
+# Keep the static system instruction and uploaded document identical and FIRST in every
+# request, placing each varying question LAST so the prefix stays cacheable.
+system_instruction = (
+    "You are a technical documentation assistant. Answer questions concisely "
+    "using only the provided product manual."
 )
 
-# Display cache information
-print(f"Cache created with name: {cache.name}")
-print(f"Cached token count: {cache.usage_metadata.total_token_count}")
-print(f"Cache expires at: {cache.expire_time}")
-
-# Define multiple queries to demonstrate reuse of cached content
-queries = [
-    "What are the recommended use cases for ZenML's pipeline orchestration?",
-    "How does ZenML integrate with cloud providers?",
+questions = [
+    "What are the safety precautions before first startup?",
+    "How do I reset the device to factory defaults?",
 ]
 
-# Run multiple queries using the same cached content
-for query in queries:
-    print(f"\nQuery: {query}")
+try:
+    for index, question in enumerate(questions, start=1):
+        interaction = client.interactions.create(
+            model="gemini-helium",
+            system_instruction=system_instruction,
+            input=[
+                {
+                    "type": "document",
+                    "uri": manual.uri,
+                    "mime_type": "application/pdf",
+                },
+                {"type": "text", "text": question},
+            ],
+        )
 
-    # Generate response using the cached content
-    response = client.models.generate_content(
-        model=model_id,
-        contents=query,
-        config=GenerateContentConfig(cached_content=cache.name),
-    )
-
-    # Print token usage statistics to demonstrate savings
-    print(f"Total tokens: {response.usage_metadata.total_token_count}")
-    print(f"Cached tokens: {response.usage_metadata.cached_content_token_count}")
-    print(f"Output tokens: {response.usage_metadata.candidates_token_count}")
-
-    # Print the response (truncated for brevity)
-    print(f"Response: {response.text}...")
-
-    time.sleep(1)  # Short delay between requests
-
-# When done with the cache, you can delete it to free up resources
-client.caches.delete(name=cache.name)
+        # Compare total_cached_tokens across requests to observe the implicit cache hit.
+        usage = interaction.usage
+        cached = usage.total_cached_tokens if usage else 0
+        total_in = usage.total_input_tokens if usage else 0
+        print(f"\nQuery {index}: {question}")
+        print(f"  Input tokens:  {total_in:,} (cached: {cached:,})")
+        print(f"  Answer: {interaction.output_text}")
+finally:
+    # Delete the uploaded file when you are finished querying it.
+    client.files.delete(name=manual.name)

@@ -1,8 +1,9 @@
-# First, install the Google Generative AI library
-$ pip install google-genai
+# Install the Google GenAI SDK and httpx
+$ uv pip install google-genai httpx
 
-# Save the code to cat_segmentation.py
-# Then run the program with Python
-$ python cat_segmentation.py
-# Expected output (example):
-# [{"box_2d": [100, 50, 900, 750], "mask": "base64_encoded_png_data", "label": "Main Coon Cat"}, ...]
+# Set your API key
+$ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
+$ uv run image-segmentation.py
+Saved transparent cutout to cat-cutout.png (842,190 bytes)

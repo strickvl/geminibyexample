@@ -1,12 +1,19 @@
-# First, install the Google Generative AI library
-$ pip install google-genai
+# Install the Google Gen AI SDK
+$ uv pip install google-genai
 
-# Save the code to model_context.py
-# Then run the program with Python
-$ python model_context.py
-Gemini 2.0 Flash:
-  Input token limit: 1,048,576 tokens (1 million tokens)
-  Output token limit: 8,192 tokens (8 thousand tokens)
-Gemini 2.5 Pro:
-  Input token limit: 1,048,576 tokens (1 million tokens)
-  Output token limit: 65,536 tokens (65 thousand tokens)
+# Run the script (requires GEMINI_API_KEY in your environment)
+$ uv run model-context-windows.py
+gemini-helium:
+  Input token limit:  1,048,576
+  Output token limit: 65,536
+gemini-4-carbon:
+  Input token limit:  1,048,576
+  Output token limit: 65,536
+gemini-3.5-flash-lite:
+  Input token limit:  1,048,576
+  Output token limit: 65,536
+
+Available models (18 total), first 3:
+  models/gemini-helium
+  models/gemini-4-carbon
+  models/gemini-3.5-flash-lite

@@ -1,296 +1,176 @@
-from pydantic import BaseModel, Field
+#!/usr/bin/env python3
+"""Interactive helper to draft a new Gemini by Example entry from official docs."""
+
+import re
+from pathlib import Path
+
+import httpx
 from google import genai
-import os
+from pydantic import BaseModel, Field
 from rich import print as rprint
 from rich.prompt import Prompt
-from pathlib import Path
-import requests
-from bs4 import BeautifulSoup
-import re
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODEL = "gemini-2.5-pro-preview-03-25"
+REPO_ROOT = Path(__file__).resolve().parent
+GEMINI_MODEL = "gemini-helium"
 
 
 class GeminiExample(BaseModel):
-    """Represents a code example for the Gemini by Example site."""
+    """Structured output for a new Gemini by Example entry."""
 
-    python_code: str = Field(description="The Python code to be displayed and executed")
-    shell_code: str = Field(
-        description="Shell commands to run the Python code and sample outputs"
+    python_code: str = Field(
+        description="Complete runnable Python example following CONTRIBUTING.md."
     )
-    requests_code: str = Field(
-        description="Python code using the requests library that replicates any curl examples in the documentation",
-        default=None,
+    shell_code: str = Field(
+        description="Shell commands to install dependencies and run the exact Python filename, with sample output."
     )
     requires_image: bool = Field(
-        description="Whether this example needs an image to be displayed (i.e. if it involves image generation)",
+        description="Whether this example needs a generated/illustrated image in its directory."
     )
 
 
-def fetch_url_content(url: str) -> str:
-    """Fetch and parse content from a URL."""
+def fetch_docs_content(url: str) -> str:
+    """Fetch official Gemini API docs (prefers clean .md pages on aistudio.google.com)."""
+    fetch_url = url
+    if "aistudio.google.com/docs/" in url and not url.endswith(".md"):
+        fetch_url = url.rstrip("/") + ".md"
+
     try:
-        response = requests.get(url)
+        response = httpx.get(
+            fetch_url,
+            follow_redirects=True,
+            timeout=20.0,
+            headers={"User-Agent": "GeminiByExample/1.0 (https://geminibyexample.com)"},
+        )
         response.raise_for_status()
-        soup = BeautifulSoup(response.text, "html.parser")
-
-        # Remove script and style elements
-        for script in soup(["script", "style"]):
-            script.extract()
-
-        return soup.get_text()
-    except Exception as e:
-        rprint(f"[bold red]Error fetching {url}: {e}[/bold red]")
+        return response.text
+    except httpx.HTTPError as e:
+        rprint(f"[bold red]Error fetching {fetch_url}: {e}[/bold red]")
         return ""
 
 
-def get_example_files_content():
-    """Get content from example files."""
-    python_example = Path("examples/002-streaming-text/streaming-text.py").read_text()
-    shell_example = Path("examples/002-streaming-text/streaming-text.sh").read_text()
-    requests_example = Path(
-        "examples/002-streaming-text/streaming-text_requests.py"
-    ).read_text()
-    return python_example, shell_example, requests_example
+def get_next_example_number() -> int:
+    """Determine the next available 3-digit example number."""
+    examples_dir = REPO_ROOT / "examples"
+    if not examples_dir.exists():
+        return 1
 
-
-def get_contributing_guidelines():
-    """Extract formatting guidelines from CONTRIBUTING.md."""
-    contributing_text = Path("CONTRIBUTING.md").read_text()
-
-    # Extract formatting sections
-    python_format = re.search(
-        r"### 2\. Add Python File.*?```python(.*?)```", contributing_text, re.DOTALL
-    ).group(1)
-
-    shell_format = re.search(
-        r"### 3\. Add Shell Script.*?```bash(.*?)```", contributing_text, re.DOTALL
-    ).group(1)
-
-    formatting_rules = re.search(
-        r"#### Formatting Rules:(.*?)###", contributing_text, re.DOTALL
-    ).group(1)
-
-    shell_format_rules = re.search(
-        r"#### Shell Script Format:(.*?)###", contributing_text, re.DOTALL
-    ).group(1)
-
-    return python_format, shell_format, formatting_rules, shell_format_rules
+    numbers = [
+        int(match.group(1))
+        for d in examples_dir.iterdir()
+        if d.is_dir() and (match := re.match(r"^(\d{3})-", d.name))
+    ]
+    return max(numbers, default=0) + 1
 
 
 def generate_example(prompt: str) -> GeminiExample:
-    client = genai.Client(api_key=GEMINI_API_KEY)
-
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
-        contents=prompt,
-        config={
-            "response_mime_type": "application/json",
-            "response_schema": GeminiExample,
+    """Draft a structured GeminiExample using the Interactions API."""
+    client = genai.Client()
+    interaction = client.interactions.create(
+        model=GEMINI_MODEL,
+        input=prompt,
+        response_format={
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": GeminiExample.model_json_schema(),
         },
     )
-
-    return response.parsed
-
-
-def get_next_example_number() -> int:
-    """Determine the next available example number based on existing examples."""
-    examples_dir = Path("examples")
-
-    if not examples_dir.exists():
-        return 1  # Start with 001 if examples directory doesn't exist
-
-    # Get all example directories that match the pattern NNN-*
-    example_dirs = [
-        d for d in examples_dir.iterdir() if d.is_dir() and re.match(r"^\d{3}-", d.name)
-    ]
-
-    if not example_dirs:
-        return 1  # Start with 001 if no examples exist
-
-    # Extract the numeric portion and find the max
-    max_number = 0
-    for dir_path in example_dirs:
-        match = re.match(r"^(\d{3})-", dir_path.name)
-        if match:
-            number = int(match.group(1))
-            max_number = max(max_number, number)
-
-    return max_number + 1
+    return GeminiExample.model_validate_json(interaction.output_text)
 
 
-def main():
-    rprint("[bold blue]Welcome to the Gemini Example Generator![/bold blue]")
+def main() -> None:
+    rprint("[bold blue]Gemini by Example Generator[/bold blue]")
 
-    # Automatically determine the next example number
     next_number = get_next_example_number()
-
-    # Ask for the text portion of the folder name
     example_name = Prompt.ask(
-        "[yellow]Enter the name for this example[/yellow] (e.g., hello-world)"
+        "[yellow]Enter the example slug[/yellow] (e.g., file-search)"
     )
-
-    # Validate example name format (should be like hello-world)
     while not re.match(r"^[a-z0-9-]+$", example_name):
-        rprint(
-            "[bold red]Example name should only contain lowercase letters, numbers, and hyphens[/bold red]"
-        )
+        rprint("[bold red]Use lowercase letters, numbers, and hyphens only.[/bold red]")
         example_name = Prompt.ask(
-            "[yellow]Enter the name for this example[/yellow] (e.g., hello-world)"
+            "[yellow]Enter the example slug[/yellow] (e.g., file-search)"
         )
 
-    # Construct the full folder name with numeric prefix
     folder_name = f"{next_number:03d}-{example_name}"
-    rprint(f"[green]Creating example in folder: {folder_name}[/green]")
+    rprint(f"[green]Target directory: examples/{folder_name}[/green]")
 
-    # Ask for focus area
-    focus = Prompt.ask(
-        "[yellow]What specific aspect should this example focus on?[/yellow] (e.g., streaming text, multi-turn chat, etc.)"
-    )
-
-    # Ask for topical theme
+    focus = Prompt.ask("[yellow]What feature should this example demonstrate?[/yellow]")
     theme = Prompt.ask(
-        "[yellow]Do you want a specific topical theme for this example?[/yellow] (e.g., cats, astronomy, cooking, etc. Leave blank for no theme)",
+        "[yellow]Optional theme (e.g., cats, cooking; blank for none)[/yellow]",
         default="",
     )
 
-    # Ask for documentation URLs
-    urls = []
-    rprint(
-        "[yellow]Enter documentation URLs related to this example (press Enter when done)[/yellow]"
-    )
+    urls: list[str] = []
+    rprint("[yellow]Enter official docs URLs (press Enter on empty line to finish):[/yellow]")
     while True:
-        url = Prompt.ask("URL", default="")
+        url = Prompt.ask("URL", default="").strip()
         if not url:
             break
         urls.append(url)
 
     if not urls:
-        rprint("[bold red]No URLs provided. At least one URL is required.[/bold red]")
+        rprint("[bold red]At least one documentation URL is required.[/bold red]")
         return
 
-    # Fetch content from URLs
-    rprint("\n[blue]Fetching content from URLs...[/blue]")
-    docs_content = ""
+    rprint("\n[blue]Fetching official documentation...[/blue]")
+    docs_chunks = []
     for url in urls:
-        content = fetch_url_content(url)
+        content = fetch_docs_content(url)
         if content:
-            docs_content += f"\n\n--- Content from {url} ---\n\n{content}"
+            docs_chunks.append(f"--- Content from {url} ---\n\n{content}")
 
-    # Get example files and contributing guidelines
-    python_example, shell_example, requests_example = get_example_files_content()
-    python_format, shell_format, formatting_rules, shell_format_rules = (
-        get_contributing_guidelines()
-    )
+    contributing_md = (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    ref_py = (
+        REPO_ROOT / "examples" / "002-streaming-text" / "streaming-text.py"
+    ).read_text(encoding="utf-8")
+    ref_sh = (
+        REPO_ROOT / "examples" / "002-streaming-text" / "streaming-text.sh"
+    ).read_text(encoding="utf-8")
 
-    # Create the prompt
-    prompt = f"""
-You are an expert devrel with years of experience in creating code examples that help developers learn new technologies.
+    docs_text = "\n\n".join(docs_chunks)
+    theme_line = f"Incorporate this theme naturally: {theme}." if theme else ""
+    prompt = f"""Write a concise, runnable Python example for Gemini by Example.
 
-Your task today is to take some documentation from the Google Gemini SDK docs and turn it into a simple illustrative example using code.
+Focus: {focus}
+Filename to use in shell commands: {example_name}.py
+{theme_line}
 
-## Focus Area
-This example should specifically focus on: {focus}
+## Repository Guidelines (CONTRIBUTING.md)
+{contributing_md}
 
-{f"## Topical Theme\nThis example should incorporate the thematic elements of: {theme}" if theme else ""}
-
-## Documentation Content
-{docs_content}
-
-## Formatting / Output rules
-You will output the following:
-
-- Python code formatted according to the guidelines below
-- Shell code/output formatted according to the guidelines below
-- Python requests code that replicates any curl examples found in the documentation, using the requests library (only if curl examples are present in the documentation). Note: This is stored in a separate file and is not used in the site build.
-- A boolean as to whether you think it needs an image to illustrate the output (i.e., if image generation or editing is involved)
-
-### Python File Format:
-{python_format}
-
-Python Formatting Rules:
-{formatting_rules}
-
-### Shell Script Format:
-{shell_format}
-
-Shell Script Formatting Rules:
-{shell_format_rules}
-
-## Examples
-Here's an example of the Python code format:
-
+## Reference Example (.py)
 ```python
-{python_example}
+{ref_py}
 ```
 
-Here's an example of the shell code format:
-
+## Reference Shell Script (.sh)
 ```bash
-{shell_example}
+{ref_sh}
 ```
 
-Here's an example of the requests code format:
-
-```python
-{requests_example}
-```
-
-Based on the documentation provided, please generate a concise, illustrative
-example that demonstrates the key concepts clearly, focusing specifically on
-{focus}. If the documentation contains multiple examples or topics, prioritize
-content related to {focus} and ignore unrelated sections. The title line (i.e.
-the first line of the Python file) should be very concise and focus on the core
-thing we're focusing on (e.g. "Streaming text", "Image generation", "Editing images", "Object detection").
-{f"Try to incorporate elements of the theme: {theme} in your example where it makes sense, such as in prompts, variables, or example text." if theme else ""}
-
-For the requests_code, ONLY include this if you find actual curl examples in the documentation. If curl examples exist, translate them to Python code using the requests library. Do NOT create requests code if there are no curl examples in the documentation.
+## Official Documentation
+{docs_text}
 """
 
-    # Generate the example
-    rprint("\n[blue]Generating example using Gemini...[/blue]")
-    try:
-        result = generate_example(prompt)
+    rprint("\n[blue]Generating example with Gemini...[/blue]")
+    result = generate_example(prompt)
 
-        # Create the directory structure
-        example_dir = Path("examples") / folder_name
-        example_dir.mkdir(parents=True, exist_ok=True)
+    example_dir = REPO_ROOT / "examples" / folder_name
+    example_dir.mkdir(parents=True, exist_ok=True)
+    (example_dir / f"{example_name}.py").write_text(result.python_code, encoding="utf-8")
+    (example_dir / f"{example_name}.sh").write_text(result.shell_code, encoding="utf-8")
+    (example_dir / f"{example_name}_links.txt").write_text(
+        "\n".join(urls) + "\n", encoding="utf-8"
+    )
 
-        # Extract the example name from the folder (e.g., "basic-generation" from "001-basic-generation")
-        example_name = folder_name.split("-", 1)[1]
-
-        # Save Python file
-        python_file = example_dir / f"{example_name}.py"
-        python_file.write_text(result.python_code)
-
-        # Save Shell file
-        shell_file = example_dir / f"{example_name}.sh"
-        shell_file.write_text(result.shell_code)
-
-        # Save Requests file if curl examples were found
-        if result.requests_code:
-            requests_file = example_dir / f"{example_name}_requests.py"
-            requests_file.write_text(result.requests_code)
-
-        # Save documentation URLs to a text file
-        if urls:
-            docs_file = example_dir / f"{example_name}_links.txt"
-            docs_file.write_text("\n".join(urls))
-            rprint(f"[blue]Saved documentation links to {docs_file}[/blue]")
-
+    rprint(f"[bold green]Created examples/{folder_name}[/bold green]")
+    rprint(
+        f"[yellow]Next steps:[/yellow] add '{folder_name}' to data/sections.json, "
+        "verify with `uv run pytest`, and rebuild with `uv run python build_static_site.py`."
+    )
+    if result.requires_image:
         rprint(
-            f"\n[bold green]Successfully created example in {example_dir}[/bold green]"
+            f"[yellow]Note:[/yellow] add a PNG image (e.g., 01-{example_name}.png) to examples/{folder_name}/."
         )
-
-        # Notify if an image is needed
-        if result.requires_image:
-            rprint(
-                f"\n[bold red]NOTE: This example requires an image named '{example_name}.png' in the example directory.[/bold red]"
-            )
-
-    except Exception as e:
-        rprint(f"[bold red]Error generating example: {e}[/bold red]")
 
 
 if __name__ == "__main__":

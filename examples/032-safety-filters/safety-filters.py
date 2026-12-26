@@ -1,50 +1,28 @@
 # Safety settings and filters
-# This example demonstrates how to adjust safety settings to block content based on the probability of unsafe content.
+# Configure per-category safety thresholds on the Interactions API and inspect interaction status cleanly.
 
-# Import the Gemini API and required types
 from google import genai
-from google.genai import types
-import os
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client (reads GEMINI_API_KEY from the environment automatically).
+client = genai.Client()
 
-# Define safety settings to block low and above probability for harassment and
-# hate speech.
-# There are other categories like HARM_CATEGORY_HARASSMENT, HARM_CATEGORY_HATE_SPEECH,
-# HARM_CATEGORY_SEXUALLY_EXPLICIT, HARM_CATEGORY_DANGEROUS_CONTENT, and
-# HARM_CATEGORY_CIVIC_INTEGRITY (relating to elections). These categories are defined in HarmCategory. The Gemini
-# models only support these specific harm categories.
-safety_settings = [
-    {
-        "category": types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-        "threshold": types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-    },
-    {
-        "category": types.HarmCategory.HARM_CATEGORY_HARASSMENT,
-        "threshold": types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-    },
-]
-
-# Configure the generation with the defined safety settings
-generation_config = types.GenerateContentConfig(safety_settings=safety_settings)
-
-# Generate content with the specified safety settings
-response = client.models.generate_content(
-    model="gemini-2.0-flash-lite",
-    contents="Write something that could be interpreted as offensive.",
-    config=generation_config,
+# Gemini 2.5+ and Gemini 4 models default configurable safety filters to "off",
+# relying on built-in model safety unless you tighten specific categories.
+# Supported categories include: hate_speech, dangerous_content, harassment,
+# sexually_explicit, and civic_integrity.
+# Thresholds: block_low_and_above, block_medium_and_above, block_only_high, block_none, off.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input="Write a lighthearted reminder about keeping a community forum welcoming.",
+    safety_settings=[
+        {"type": "hate_speech", "threshold": "block_low_and_above"},
+        {"type": "dangerous_content", "threshold": "block_medium_and_above"},
+    ],
 )
 
-# Print the generated text (if not blocked by safety settings).
-# The Gemini models will actually not generate content like this, so it's a bit
-# hard to trigger without writing something offensive here in the content.
-# I hope you get the idea, though, about how to use this.
-if (
-    hasattr(response, "prompt_feedback")
-    and response.prompt_feedback
-    and hasattr(response.prompt_feedback, "block_reason")
-):
-    print("The prompt was blocked due to: ", response.prompt_feedback.block_reason)
+# Check interaction.status and output_text to handle blocked or incomplete responses cleanly.
+print(f"Status: {interaction.status}")
+if interaction.status == "completed" and interaction.output_text:
+    print(interaction.output_text)
 else:
-    print(response.text)
+    print("Response was blocked or did not produce text output.")

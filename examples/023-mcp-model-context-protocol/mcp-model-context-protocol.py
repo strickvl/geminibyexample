@@ -1,80 +1,50 @@
-# Model Context Protocol
-# This example demonstrates using a local MCP server with Gemini to get weather information.
+# Model Context Protocol (MCP)
+# Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native ClientSession support.
 
-# Import necessary libraries. Make you have mcp installed.
 import asyncio
-import os
-from datetime import datetime
+
 from google import genai
 from google.genai import types
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-# Configure Gemini client
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client using your GEMINI_API_KEY environment variable
+client = genai.Client()
 
-# Define server parameters for the MCP server
+# Part 1: Remote MCP server in the Interactions API.
+# Pass the server URL directly—Gemini discovers and invokes its tools automatically.
+remote_interaction = client.interactions.create(
+    model="gemini-helium",
+    input="What is the weather forecast for Delft today?",
+    tools=[
+        {
+            "type": "mcp_server",
+            "name": "weather",
+            "url": "https://gemini-api-demos.uc.r.appspot.com/mcp",
+        }
+    ],
+)
+print("Remote MCP:\n", remote_interaction.output_text)
+
+# Part 2: Local stdio MCP server with native ClientSession support.
+# No manual JSON Schema conversion is needed—pass the MCP session directly in tools=[session].
 server_params = StdioServerParameters(
-    command="npx",  # Executable for the MCP server
-    args=[
-        "-y",
-        "@philschmid/weather-mcp",
-    ],  # Arguments for the server (Weather MCP Server)
-    env=None,  # Optional environment variables
+    command="npx",
+    args=["-y", "@philschmid/weather-mcp"],
 )
 
-# Define the prompt to get the weather for the current day in Delft
-PROMPT = f"What is the weather in Delft in {datetime.now().strftime('%Y-%m-%d')}?"
 
-
-# Define an asynchronous function to run the MCP client and interact with
-# Gemini.
-# We retrieve tools from the MCP session and convert them to Gemini Tool objects
-async def run():
+async def run_local_mcp() -> None:
     async with stdio_client(server_params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
 
-            mcp_tools = await session.list_tools()
-            tools = [
-                types.Tool(
-                    function_declarations=[
-                        {
-                            "name": tool.name,
-                            "description": tool.description,
-                            "parameters": {
-                                k: v
-                                for k, v in tool.inputSchema.items()
-                                if k not in ["additionalProperties", "$schema"]
-                            },
-                        }
-                    ]
-                )
-                for tool in mcp_tools.tools
-            ]
-
-            response = client.models.generate_content(
-                model="gemini-2.0-flash",
-                contents=PROMPT,
-                config=types.GenerateContentConfig(
-                    temperature=0,
-                    tools=tools,
-                ),
+            response = await client.aio.models.generate_content(
+                model="gemini-helium",
+                contents="What is the current weather in Delft?",
+                config=types.GenerateContentConfig(tools=[session]),
             )
-
-            if response.candidates[0].content.parts[0].function_call:
-                function_call = response.candidates[0].content.parts[0].function_call
-                print(f"Function call: {function_call}")
-
-                result = await session.call_tool(
-                    function_call.name, arguments=function_call.args
-                )
-                print(f"Tool Result: {result.content[0].text}")
-
-            else:
-                print("No function call found in the response.")
-                print(response.text)
+            print("\nLocal MCP:\n", response.text)
 
 
-# Run the asynchronous function
-asyncio.run(run())
+asyncio.run(run_local_mcp())

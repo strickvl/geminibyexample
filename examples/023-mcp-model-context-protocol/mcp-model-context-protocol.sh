@@ -1,8 +1,11 @@
-# First, install the necessary libraries
-$ pip install google-genai mcp
+# Install the Google GenAI SDK and the MCP Python client
+# Note: Part 2 launches a local stdio MCP server via Node.js (npx must be on your PATH)
+$ uv pip install google-genai mcp
 
-# Save the code to mcp_example.py.
-# Then run the program with Python
-$ python mcp_example.py
-Function call: id=None args={'date': '2025-04-05', 'location': 'Delft'} name='get_weather_forecast'
-Tool Result: {"2025-04-05T00:00":11.4,"2025-04-05T01:00":10.3,"2025-04-05T02:00":9.8,"2025-04-05T03:00":9.1,"2025-04-05T04:00":8,"2025-04-05T05:00":8,"2025-04-05T06:00":8.3,"2025-04-05T07:00":9.1,"2025-04-05T08:00":11.1,"2025-04-05T09:00":12.8,"2025-04-05T10:00":14.3,"2025-04-05T11:00":15.6,"2025-04-05T12:00":16,"2025-04-05T13:00":16.4,"2025-04-05T14:00":17,"2025-04-05T15:00":16.6,"2025-04-05T16:00":16.1,"2025-04-05T17:00":15,"2025-04-05T18:00":13.5,"2025-04-05T19:00":11.9,"2025-04-05T20:00":11.1,"2025-04-05T21:00":10.7,"2025-04-05T22:00":10.1,"2025-04-05T23:00":9.3}
+# Run the script
+$ uv run mcp-model-context-protocol.py
+Remote MCP:
+ Today in Delft it is cool and breezy with highs near 15°C and scattered clouds through the afternoon.
+
+Local MCP:
+ Current conditions in Delft are 14°C with light southwest winds and partly cloudy skies.

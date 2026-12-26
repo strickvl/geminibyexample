@@ -1,7 +1,10 @@
-# First, install the Google Generative AI library
-$ pip install google-genai Pillow requests
+# Install the Google GenAI SDK and httpx
+$ uv pip install google-genai httpx
 
-# Save the code to edit_cat.py
-# Then run the program with Python
-$ python edit_cat.py
-Image saved as cat_with_hat.png
+# Set your API key
+$ export GEMINI_API_KEY="your-api-key"
+
+# Run the example
+$ uv run editing-images.py
+Saved first edit to cat_with_hat.png
+Saved follow-up edit to cat_with_hat_night.png

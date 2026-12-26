@@ -1,13 +1,13 @@
-# First, install the Google Generative AI library
-$ pip install google-genai
+# Install the Google Gen AI SDK
+$ uv pip install google-genai
 
-# Then, run the async program with Python
-$ python async_cat_generation.py
-Cat Fact:
- Cats can jump up to six times their height! 
+# Run the async script (requires GEMINI_API_KEY in your environment)
+$ uv run async-requests.py
+Prompt: Tell me one surprising fact about cats in a single sentence.
+Answer: Cats cannot taste sweetness because they lack a functional receptor gene for sweet flavors.
 
+Prompt: Write a two-sentence adventure story about a house cat.
+Answer: Whiskers slipped through the back door at dusk to claim the moonlit garden as her kingdom. After boldly stalking a rustling leaf and winning decisively, she returned indoors for dinner.
 
-Cat Story:
- Whiskers twitched. Mittens, a calico of discerning taste, yawned. A rogue sunbeam, a daredevil, dared her to explore. 
-
-She slipped out the cat flap. The garden, a verdant jungle! A beetle, a terrifying behemoth, scuttled past.  Mittens, a fearsome hunter, pounced!  The beetle escaped.  Defeated, but undeterred, she found a dandelion.  The adventure, glorious and dusty, was complete. She curled up, purring, in the sunbeam's warm embrace.
+Prompt: Explain why cats knead blankets in one sentence.
+Answer: Adult cats knead soft surfaces as a comforting leftover behavior from kittenhood and to mark territory with scent glands in their paws.

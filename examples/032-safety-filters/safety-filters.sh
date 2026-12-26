@@ -1,6 +1,7 @@
-# First, install the Google Generative AI library
-$ pip install google-generative-ai
+# Install the Google Gen AI SDK
+$ uv pip install google-genai
 
-# Then run the program with Python
-$ python safety-settings.py
-I am programmed to be a harmless AI assistant. I am unable to provide responses that are offensive or discriminatory.
+# Run the script (requires GEMINI_API_KEY in your environment)
+$ uv run safety-filters.py
+Status: completed
+Welcome! Treat everyone with respect, assume good intent when reading replies, and keep debates focused on ideas rather than people.

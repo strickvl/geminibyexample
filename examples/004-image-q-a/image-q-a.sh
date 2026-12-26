@@ -1,14 +1,13 @@
-# First, install the Google Generative AI library and requests
-$ pip install google-genai requests
+# Install the Google GenAI SDK and httpx
+$ uv pip install google-genai httpx
 
-# Download an example cat image (replace with your own if needed)
-$ wget https://cataas.com/cat -O cat.jpg
+# Set your API key
+$ export GEMINI_API_KEY="your-api-key"
 
-# Save the code to gemini-cat.py
+# Run the example
+$ uv run image-q-a.py
+Inline base64 image:
+ A close-up photograph of a fluffy British Shorthair cat sitting near a sunlit window and looking directly at the camera.
 
-# Then run the program with Python
-$ python gemini-cat.py
-Response from URL Image:
- This looks like a British Shorthair cat.
-Response from Base64 Image:
- Yes, this cat appears to be fluffy.
+Remote URL image:
+ The cat has a warm ginger tabby coat with white paws and a white chest.

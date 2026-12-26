@@ -1,46 +1,33 @@
-# Concurrent requests and generation
-# This example demonstrates how to generate text using concurrent.futures to make parallel requests to the Gemini API, with a focus on cat-related prompts.
+# Async concurrent requests
+# Send multiple requests to the Gemini Interactions API concurrently using asyncio and the SDK's native async client.
 
-# Import the necessary libraries
-import concurrent.futures
+import asyncio
+
 from google import genai
-import os
 
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+async def main() -> None:
+    # Prompts we want to process in parallel instead of waiting for each one sequentially.
+    prompts = [
+        "Tell me one surprising fact about cats in a single sentence.",
+        "Write a two-sentence adventure story about a house cat.",
+        "Explain why cats knead blankets in one sentence.",
+    ]
+
+    # Open the async client context manager so underlying HTTP connections are
+    # reused across requests and closed cleanly when the block exits.
+    async with genai.Client().aio as aclient:
+        tasks = [
+            aclient.interactions.create(model="gemini-helium", input=prompt)
+            for prompt in prompts
+        ]
+        # Run all API calls concurrently and wait for every response to finish.
+        interactions = await asyncio.gather(*tasks)
+
+    for prompt, interaction in zip(prompts, interactions):
+        print(f"Prompt: {prompt}")
+        print(f"Answer: {interaction.output_text}\n")
 
 
-# A function to generate a fun fact about cats.
-def generate_cat_fact(model):
-    # Generates a fun fact about cats.
-    response = client.models.generate_content(
-        model=model,
-        contents="Tell me a fun fact about cats.",
-    )
-    return response.text
-
-
-# A function to generate a short story about a cat.
-def generate_cat_story(model):
-    # Generates a short story about a cat.
-    response = client.models.generate_content(
-        model=model,
-        contents="Write a ultra-short story about a cat who goes on an adventure.",
-    )
-    return response.text
-
-
-# The model to use for the requests.
-model = "gemini-2.0-flash-lite"
-
-# Use ThreadPoolExecutor to run the requests concurrently.
-# We submit the tasks to the executor and then get the results.
-with concurrent.futures.ThreadPoolExecutor() as executor:
-    fact_future = executor.submit(generate_cat_fact, model)
-    story_future = executor.submit(generate_cat_story, model)
-
-    cat_fact = fact_future.result()
-    cat_story = story_future.result()
-
-print("Cat Fact:\n", cat_fact)
-print("\nCat Story:\n", cat_story)
+if __name__ == "__main__":
+    asyncio.run(main())

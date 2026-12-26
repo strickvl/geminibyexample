@@ -3,29 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Model Context Protocol - Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <title>Model Context Protocol (MCP) - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -200,96 +210,79 @@
             <a href="../" class="site-title">Gemini by Example</a>
         </header>
         <main>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div class="example-header">
                 <div>
-                    <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
-                        <a href="../" style="text-decoration: none; color: #666;">Agentic behaviour</a>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Tools &amp; Agentic Behaviour</a>
                     </div>
-                    <h1 style="margin: 0; margin-bottom: 10px;">Model Context Protocol</h1>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Model Context Protocol (MCP)</h1>
                 </div>
                 <div style="position: relative; margin-top: 10px;">
-                    <button id="copy-all-python" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                             <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
                         </svg>
                         Copy All Python
                     </button>
-                    <div id="all-python-code" style="display: none;">import asyncio
-import os
-from datetime import datetime
+                    <pre id="all-python-code" style="display: none;">import asyncio
+
 from google import genai
 from google.genai import types
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))
-server_params = StdioServerParameters(
-    command=&quot;npx&quot;,  # Executable for the MCP server
-    args=[
-        &quot;-y&quot;,
-        &quot;@philschmid/weather-mcp&quot;,
-    ],  # Arguments for the server (Weather MCP Server)
-    env=None,  # Optional environment variables
+
+# Initialize the client using your GEMINI_API_KEY environment variable
+client = genai.Client()
+
+# Part 1: Remote MCP server in the Interactions API.
+# Pass the server URL directly—Gemini discovers and invokes its tools automatically.
+remote_interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=&quot;What is the weather forecast for Delft today?&quot;,
+    tools=[
+        {
+            &quot;type&quot;: &quot;mcp_server&quot;,
+            &quot;name&quot;: &quot;weather&quot;,
+            &quot;url&quot;: &quot;https://gemini-api-demos.uc.r.appspot.com/mcp&quot;,
+        }
+    ],
 )
-PROMPT = f&quot;What is the weather in Delft in {datetime.now().strftime(&#x27;%Y-%m-%d&#x27;)}?&quot;
-async def run():
+print(&quot;Remote MCP:\n&quot;, remote_interaction.output_text)
+
+# Part 2: Local stdio MCP server with native ClientSession support.
+# No manual JSON Schema conversion is needed—pass the MCP session directly in tools=[session].
+server_params = StdioServerParameters(
+    command=&quot;npx&quot;,
+    args=[&quot;-y&quot;, &quot;@philschmid/weather-mcp&quot;],
+)
+
+
+async def run_local_mcp() -&gt; None:
     async with stdio_client(server_params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
 
-            mcp_tools = await session.list_tools()
-            tools = [
-                types.Tool(
-                    function_declarations=[
-                        {
-                            &quot;name&quot;: tool.name,
-                            &quot;description&quot;: tool.description,
-                            &quot;parameters&quot;: {
-                                k: v
-                                for k, v in tool.inputSchema.items()
-                                if k not in [&quot;additionalProperties&quot;, &quot;$schema&quot;]
-                            },
-                        }
-                    ]
-                )
-                for tool in mcp_tools.tools
-            ]
-
-            response = client.models.generate_content(
-                model=&quot;gemini-2.0-flash&quot;,
-                contents=PROMPT,
-                config=types.GenerateContentConfig(
-                    temperature=0,
-                    tools=tools,
-                ),
+            response = await client.aio.models.generate_content(
+                model=&quot;gemini-helium&quot;,
+                contents=&quot;What is the current weather in Delft?&quot;,
+                config=types.GenerateContentConfig(tools=[session]),
             )
+            print(&quot;\nLocal MCP:\n&quot;, response.text)
 
-            if response.candidates[0].content.parts[0].function_call:
-                function_call = response.candidates[0].content.parts[0].function_call
-                print(f&quot;Function call: {function_call}&quot;)
 
-                result = await session.call_tool(
-                    function_call.name, arguments=function_call.args
-                )
-                print(f&quot;Tool Result: {result.content[0].text}&quot;)
-
-            else:
-                print(&quot;No function call found in the response.&quot;)
-                print(response.text)
-asyncio.run(run())
-</div>
-                </div>            </div>
+asyncio.run(run_local_mcp())</pre>
+                </div>
+            </div>
             <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
-                This example demonstrates using a local MCP server with Gemini to get weather information.
+                Connect Gemini to remote MCP servers via the Interactions API and local stdio MCP servers with native ClientSession support.
             </p>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Import necessary libraries. Make you have mcp installed.</div>
-
+                    <div style="font-size: 0.9em; color: #555;"></div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">import asyncio
-import os
-from datetime import datetime
+
 from google import genai
 from google.genai import types
 from mcp import ClientSession, StdioServerParameters
@@ -299,186 +292,141 @@ from mcp.client.stdio import stdio_client</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Configure Gemini client</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Initialize the client using your GEMINI_API_KEY environment variable</div>
                 </div>
                 <div class="code">
-                    <pre><code class="language-python">client = genai.Client(api_key=os.getenv(&quot;GEMINI_API_KEY&quot;))</code></pre>
+                    <pre><code class="language-python">client = genai.Client()</code></pre>
                 </div>
             </div>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Define server parameters for the MCP server</div>
-
+                    <div style="font-size: 0.9em; color: #555;">Part 1: Remote MCP server in the Interactions API.<br>Pass the server URL directly—Gemini discovers and invokes its tools automatically.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">remote_interaction = client.interactions.create(
+    model=&quot;gemini-helium&quot;,
+    input=&quot;What is the weather forecast for Delft today?&quot;,
+    tools=[
+        {
+            &quot;type&quot;: &quot;mcp_server&quot;,
+            &quot;name&quot;: &quot;weather&quot;,
+            &quot;url&quot;: &quot;https://gemini-api-demos.uc.r.appspot.com/mcp&quot;,
+        }
+    ],
+)
+print(&quot;Remote MCP:\n&quot;, remote_interaction.output_text)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Part 2: Local stdio MCP server with native ClientSession support.<br>No manual JSON Schema conversion is needed—pass the MCP session directly in tools=[session].</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">server_params = StdioServerParameters(
-    command=&quot;npx&quot;,  # Executable for the MCP server
-    args=[
-        &quot;-y&quot;,
-        &quot;@philschmid/weather-mcp&quot;,
-    ],  # Arguments for the server (Weather MCP Server)
-    env=None,  # Optional environment variables
-)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Define the prompt to get the weather for the current day in Delft</div>
+    command=&quot;npx&quot;,
+    args=[&quot;-y&quot;, &quot;@philschmid/weather-mcp&quot;],
+)
 
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">PROMPT = f&quot;What is the weather in Delft in {datetime.now().strftime(&#x27;%Y-%m-%d&#x27;)}?&quot;</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Define an asynchronous function to run the MCP client and interact with
-Gemini.
-We retrieve tools from the MCP session and convert them to Gemini Tool objects</div>
 
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">async def run():
+async def run_local_mcp() -&gt; None:
     async with stdio_client(server_params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
 
-            mcp_tools = await session.list_tools()
-            tools = [
-                types.Tool(
-                    function_declarations=[
-                        {
-                            &quot;name&quot;: tool.name,
-                            &quot;description&quot;: tool.description,
-                            &quot;parameters&quot;: {
-                                k: v
-                                for k, v in tool.inputSchema.items()
-                                if k not in [&quot;additionalProperties&quot;, &quot;$schema&quot;]
-                            },
-                        }
-                    ]
-                )
-                for tool in mcp_tools.tools
-            ]
-
-            response = client.models.generate_content(
-                model=&quot;gemini-2.0-flash&quot;,
-                contents=PROMPT,
-                config=types.GenerateContentConfig(
-                    temperature=0,
-                    tools=tools,
-                ),
+            response = await client.aio.models.generate_content(
+                model=&quot;gemini-helium&quot;,
+                contents=&quot;What is the current weather in Delft?&quot;,
+                config=types.GenerateContentConfig(tools=[session]),
             )
+            print(&quot;\nLocal MCP:\n&quot;, response.text)
 
-            if response.candidates[0].content.parts[0].function_call:
-                function_call = response.candidates[0].content.parts[0].function_call
-                print(f&quot;Function call: {function_call}&quot;)
 
-                result = await session.call_tool(
-                    function_call.name, arguments=function_call.args
-                )
-                print(f&quot;Tool Result: {result.content[0].text}&quot;)
-
-            else:
-                print(&quot;No function call found in the response.&quot;)
-                print(response.text)</code></pre>
-                </div>
-            </div>
-            <hr>
-            <div class="row">
-                <div class="docs">
-                    <div style='font-size: 0.9em; color: #666;'>Run the asynchronous function</div>
-
-                </div>
-                <div class="code">
-                    <pre><code class="language-python">asyncio.run(run())</code></pre>
+asyncio.run(run_local_mcp())</code></pre>
                 </div>
             </div>
             <hr>
             <h2>Running the Example</h2>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    First, install the necessary libraries
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK and the MCP Python client<br>Note: Part 2 launches a local stdio MCP server via Node.js (npx must be on your PATH)
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">pip install google-genai mcp</span></span>
-</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai mcp</span></span></code></pre>
                 </div>
             </div>
             <div class="row">
-                <div class="docs" style='font-size: 0.9em; color: #666;'>
-                    Then run the program with Python
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the script
                 </div>
                 <div class="code">
                     <div class="buttons">
-                        <svg class="copy" title="Copy command" onclick="copyCode(this)" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
-                        </svg>
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
-                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">python mcp_example.py</span></span>
-Function call: id=None args={&#x27;date&#x27;: &#x27;2025-04-05&#x27;, &#x27;location&#x27;: &#x27;Delft&#x27;} name=&#x27;get_weather_forecast&#x27;
-Tool Result: {&quot;2025-04-05T00:00&quot;:11.4,&quot;2025-04-05T01:00&quot;:10.3,&quot;2025-04-05T02:00&quot;:9.8,&quot;2025-04-05T03:00&quot;:9.1,&quot;2025-04-05T04:00&quot;:8,&quot;2025-04-05T05:00&quot;:8,&quot;2025-04-05T06:00&quot;:8.3,&quot;2025-04-05T07:00&quot;:9.1,&quot;2025-04-05T08:00&quot;:11.1,&quot;2025-04-05T09:00&quot;:12.8,&quot;2025-04-05T10:00&quot;:14.3,&quot;2025-04-05T11:00&quot;:15.6,&quot;2025-04-05T12:00&quot;:16,&quot;2025-04-05T13:00&quot;:16.4,&quot;2025-04-05T14:00&quot;:17,&quot;2025-04-05T15:00&quot;:16.6,&quot;2025-04-05T16:00&quot;:16.1,&quot;2025-04-05T17:00&quot;:15,&quot;2025-04-05T18:00&quot;:13.5,&quot;2025-04-05T19:00&quot;:11.9,&quot;2025-04-05T20:00&quot;:11.1,&quot;2025-04-05T21:00&quot;:10.7,&quot;2025-04-05T22:00&quot;:10.1,&quot;2025-04-05T23:00&quot;:9.3}</code></pre>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run mcp-model-context-protocol.py</span></span>
+Remote MCP:
+ Today in Delft it is cool and breezy with highs near 15°C and scattered clouds through the afternoon.
+
+Local MCP:
+ Current conditions in Delft are 14°C with light southwest winds and partly cloudy skies.</code></pre>
                 </div>
             </div>
             <hr>
             <h4>Further Information</h4>
             <ul style="font-size: 0.9em;">
-                <li><a href="https://ai.google.dev/gemini-api/docs/function-calling?example=weather#use_model_context_protocol_mcp"
-                         target="_blank">Gemini docs link 1</a></li>
+                <li><a href="https://aistudio.google.com/docs/function-calling" target="_blank" rel="noopener noreferrer">Gemini API Docs: Function Calling</a></li>
             </ul>
             <div class="navigation">
                 <p class="prev">
-                    <span>← Previous:</span> <a href="../022-code-execution/">Code execution</a>
+                    <span>← Previous:</span> <a href="../022-code-execution/">Code Execution &amp; Agentic Vision</a>
                 </p>
                 <p class="next">
-                    <span>Next:</span> <a href="../024-grounded-responses/">Grounded responses with search tool</a> →
+                    <span>Next:</span> <a href="../024-grounded-responses/">Grounding with Google Search</a> →
                 </p>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -486,12 +434,10 @@ Tool Result: {&quot;2025-04-05T00:00&quot;:11.4,&quot;2025-04-05T01:00&quot;:10.
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -499,52 +445,40 @@ Tool Result: {&quot;2025-04-05T00:00&quot;:11.4,&quot;2025-04-05T01:00&quot;:10.
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

@@ -1,75 +1,56 @@
-# Extract structured data from a PDF
-# This example demonstrates how to extract structured data from a PDF invoice using the Gemini API and Pydantic.
+# Structured Data Extraction from PDFs
+# Extract schema-enforced JSON directly from a PDF invoice using Pydantic and the Interactions API.
 
-# Import necessary libraries. You'll need Pydantic for this one.
-import os
-import requests
-import json
-import re
-from pydantic import BaseModel, Field
-from typing import List, Union
+import base64
+
+import httpx
 from google import genai
-from google.genai import types
+from pydantic import BaseModel
 
 
-# Define Pydantic models for structured data
-class Item(BaseModel):
+# Define clean Pydantic models for the invoice schema
+class LineItem(BaseModel):
     name: str
-    price_per_kg: Union[float, str] = Field(..., alias="price/kg")
-    quantity_kg: Union[float, int] = Field(..., alias="quantity (kg)")
+    unit_price: float
+    quantity_kg: float
 
 
-class InvoiceContents(BaseModel):
+class Invoice(BaseModel):
     sender: str
     recipient: str
     address: str
-    full_total: Union[float, str]
-    subtotal: Union[float, str]
-    gst_value: Union[float, str] = Field(..., alias="GST")
-    items: List[Item]
+    subtotal: float
+    gst: float
+    total: float
+    items: list[LineItem]
 
 
-# Load the PDF invoice inline from a URL.
-# For PDFs larger than 20MB, you'll need to use the Files API for uploading
+# Download a sample PDF invoice and base64-encode it for inline input
 pdf_url = "https://www.princexml.com/samples/invoice/invoicesample.pdf"
-response = requests.get(pdf_url)
-response.raise_for_status()  # Ensure the download was successful
-pdf_data = response.content
+response = httpx.get(pdf_url)
+response.raise_for_status()
+pdf_b64 = base64.b64encode(response.content).decode("utf-8")
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY", "YOUR_API_KEY"))
+# Initialize the client using your GEMINI_API_KEY environment variable
+client = genai.Client()
 
-# Configure the model for structured output.
-# Specify the prompt text.
-model = "gemini-2.5-pro-preview-03-25"
-prompt_text = (
-    "Extract the following information from the invoice: "
-    "sender, recipient, address, full_total, subtotal, GST, "
-    "and a list of items (name, price/kg, quantity (kg))."
-)
-
-# Call the Gemini API to extract structured data from the PDF
-response = client.models.generate_content(
-    model=model,
-    contents=[
-        types.Part.from_bytes(data=pdf_data, mime_type="application/pdf"),
-        prompt_text,
+# Enforce the Pydantic JSON Schema directly via response_format—no regex parsing needed
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input=[
+        {"type": "document", "data": pdf_b64, "mime_type": "application/pdf"},
+        {
+            "type": "text",
+            "text": "Extract the invoice header, totals, and line items with numeric prices.",
+        },
     ],
-    config=genai.types.GenerateContentConfig(temperature=0.0),
+    response_format={
+        "type": "text",
+        "mime_type": "application/json",
+        "schema": Invoice.model_json_schema(),
+    },
 )
 
-# Extract JSON from response text which might be formatted as a markdown code block.
-# Check if the response is a markdown code block and extract the JSON content.
-response_text = response.text
-json_match = re.search(r"```(?:json)?\n(.*?)```", response_text, re.DOTALL)
-if json_match:
-    json_str = json_match.group(1).strip()
-else:
-    json_str = response_text.strip()
-
-# Parse the JSON response into the Pydantic model
-invoice_data = json.loads(json_str)
-invoice = InvoiceContents(**invoice_data)
-
-# Print the extracted data as a JSON string
+# Validate the JSON output directly into the Pydantic model
+invoice = Invoice.model_validate_json(interaction.output_text)
 print(invoice.model_dump_json(indent=2))

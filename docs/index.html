@@ -4,28 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gemini by Example</title>
-    <meta name="description" content="Learn the Gemini API through annotated examples">
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
     <script defer data-domain="geminibyexample.com"
     src="https://plausible.io/js/script.js"></script>
-    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css'>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap');
-        
         code, pre code, .hljs {
-            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-feature-settings: "liga" 1;
         }
-        
+
         @supports (font-variation-settings: normal) {
             code, pre code, .hljs {
-                font-family: 'Fira Code VF', 'JetBrains Mono', monospace;
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             }
         }
     </style>
     <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
+        document.addEventListener('DOMContentLoaded', () => {
             hljs.highlightAll();
         });
     </script>
@@ -60,8 +58,16 @@
             border-top: 1px solid #eee;
             padding: 15px 0;
             margin-top: 20px;
-            color: #666;
+            color: #595959;
             font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         h1 {
             font-size: 36px;
@@ -111,15 +117,11 @@
             overflow-x: auto;
             line-height: 1.5;
         }
-        /* Prevent double styling from highlight.js */
         pre code.hljs, pre code {
             background-color: transparent;
             padding: 0;
             margin: 0;
             border: none;
-        }
-        .leading {
-            margin-bottom: 5px;
         }
         hr {
             border: none;
@@ -128,23 +130,28 @@
         }
         .buttons {
             position: absolute;
-            top: 5px;
-            right: 5px;
+            top: 6px;
+            right: 6px;
             z-index: 10;
         }
-        .copy {
+        .copy-btn {
             cursor: pointer;
-            width: 18px;
-            height: 18px;
-            opacity: 0.6;
-            color: #666;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
             background-color: #f8f8f8;
-            border-radius: 3px;
-            padding: 3px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
         }
-        .copy:hover {
+        .copy-btn:hover, .copy-btn:focus-visible {
             opacity: 1;
             color: #375EAB;
+            border-color: #375EAB;
         }
         .tooltip {
             position: absolute;
@@ -153,11 +160,13 @@
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
-            top: -25px;
+            top: -28px;
             right: 0;
+            white-space: nowrap;
         }
         .command-prompt {
-            color: #888;
+            color: #666;
+            user-select: none;
         }
         .command-text {
             font-weight: bold;
@@ -181,12 +190,13 @@
             margin-left: auto;
         }
         .prev span, .next span {
-            color: #666;
+            color: #595959;
             font-weight: normal;
         }
         @media (max-width: 900px) {
             .row {
                 flex-direction: column;
+                gap: 16px;
             }
             .docs, .code {
                 width: 100%;
@@ -202,24 +212,20 @@
         <main>
 
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Gemini is Google's most capable AI model for generating text, code, images, and more. Please visit the <a href="https://ai.google.dev/gemini-api/docs" target="_blank">official documentation</a> to learn more.
+                Gemini is Google's family of multimodal AI models for text, reasoning, code, images, audio, video, and agents. Visit the <a href="https://aistudio.google.com/docs" target="_blank" rel="noopener noreferrer">official Gemini API documentation</a> to learn more.
             </p>
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Gemini by Example is a hands-on introduction to Google's Gemini SDK and API using annotated code examples. Check out the <a href="001-basic-generation/">first example</a> 
-                or browse the full list of sections below. This site takes
-                inspiration from <a href="https://gobyexample.com"
-                target="_blank">gobyexample.com</a>, from which I learned many
-                things about the Go programming language. You may use arrow keys to navigate between examples.
+                Gemini by Example is a hands-on introduction to the Google Gemini API in Python using annotated code examples. Start with the <a href="001-basic-generation/">first example</a>
+                or browse the sections below. This site takes inspiration from <a href="https://gobyexample.com" target="_blank" rel="noopener noreferrer">gobyexample.com</a>. You can use the left and right arrow keys to move between examples.
             </p>
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Examples here assume Python <code>&gt;=3.9</code> and
-                the latest version of the Gemini SDK/API (the <a href="https://pypi.org/project/google-genai/" target="_blank"><code>google-genai</code></a> package).
-                Try to upgrade to the latest versions if something isn't working.
+                Examples assume Python <code>&gt;=3.11</code>, the latest <a href="https://pypi.org/project/google-genai/" target="_blank" rel="noopener noreferrer"><code>google-genai</code></a> SDK (<code>&gt;=3.12.0</code>), and a <code>GEMINI_API_KEY</code> environment variable. New workflows default to the <strong>Interactions API</strong> (<code>client.interactions.create</code>), with <code>client.models.*</code> used where appropriate.
             </p>
             <div style="margin-top: 20px;">
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Text</h3>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Text &amp; Reasoning</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Core text generation, streaming, system instructions, thinking levels, and structured outputs with the Interactions API.</p>
                 <div class="example-link">
-                        <a href="001-basic-generation/">Simple text generation</a>
+                        <a href="001-basic-generation/">Basic text generation</a>
                     </div>
                 <div class="example-link">
                         <a href="002-streaming-text/">Streaming text</a>
@@ -228,20 +234,24 @@
                         <a href="003-system-prompt/">System prompt</a>
                     </div>
                 <div class="example-link">
+                        <a href="017-content-translation/">Content translation</a>
+                    </div>
+                <div class="example-link">
                         <a href="019-reasoning-models/">Reasoning models</a>
                     </div>
                 <div class="example-link">
                         <a href="020-structured-output/">Structured output</a>
                     </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Images</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Image understanding, Nano Banana 3 generation and editing, bounding boxes, and segmentation.</p>
                 <div class="example-link">
                         <a href="004-image-q-a/">Image question answering</a>
                     </div>
                 <div class="example-link">
-                        <a href="005-image-generation/">Image generation (Gemini and Imagen)</a>
+                        <a href="005-image-generation/">Image generation</a>
                     </div>
                 <div class="example-link">
-                        <a href="006-editing-images/">Edit an image</a>
+                        <a href="006-editing-images/">Editing images</a>
                     </div>
                 <div class="example-link">
                         <a href="007-bounding-boxes/">Bounding boxes</a>
@@ -250,117 +260,106 @@
                         <a href="008-image-segmentation/">Image segmentation</a>
                     </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Audio</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Multimodal audio understanding and dedicated speech transcription with timestamps and speaker diarization.</p>
                 <div class="example-link">
-                        <a href="009-audio-q-a/">Audio question answering</a>
+                        <a href="009-audio-q-a/">Audio Understanding (Q&amp;A &amp; Summarization)</a>
                     </div>
                 <div class="example-link">
-                        <a href="010-audio-transcription/">Audio transcription</a>
-                    </div>
-                <div class="example-link">
-                        <a href="011-audio-summarization/">Audio summarization</a>
+                        <a href="010-audio-transcription/">Audio Transcription</a>
                     </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Video</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Video understanding with Auto/Agentic processing, transcription with timestamps, and YouTube summaries.</p>
                 <div class="example-link">
-                        <a href="012-video-q-a/">Video question answering</a>
+                        <a href="012-video-q-a/">Video Understanding (Q&amp;A &amp; Summarization)</a>
                     </div>
                 <div class="example-link">
-                        <a href="013-video-summarization/">Video summarization</a>
+                        <a href="014-video-transcription/">Video Transcription &amp; Timestamps</a>
                     </div>
                 <div class="example-link">
-                        <a href="014-video-transcription/">Video transcription</a>
+                        <a href="015-youtube-video-summarization/">YouTube Video Summarization</a>
+                    </div>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Documents &amp; Structured Extraction</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">PDF and Office document processing, page/spreadsheet slicing, and typed JSON extraction.</p>
+                <div class="example-link">
+                        <a href="016-pdf-csv-analysis/">PDF &amp; Office Document Analysis</a>
                     </div>
                 <div class="example-link">
-                        <a href="015-youtube-video-summarization/">YouTube video summarization</a>
+                        <a href="018-structured-data-extraction/">Structured Data Extraction from PDFs</a>
                     </div>
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">PDFs and other data types</h3>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Tools &amp; Agentic Behaviour</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Function calling, Python code execution with images, Model Context Protocol (MCP), and Google Search grounding.</p>
                 <div class="example-link">
-                        <a href="016-pdf-csv-analysis/">PDF and CSV data analysis and summarization</a>
-                    </div>
-                <div class="example-link">
-                        <a href="017-content-translation/">Translate documents</a>
+                        <a href="021-tool-use-function-calling/">Tool Use &amp; Function Calling</a>
                     </div>
                 <div class="example-link">
-                        <a href="018-structured-data-extraction/">Extract structured data from a PDF</a>
-                    </div>
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Agentic behaviour</h3>
-                <div class="example-link">
-                        <a href="021-tool-use-function-calling/">Function calling & tool use</a>
+                        <a href="022-code-execution/">Code Execution &amp; Agentic Vision</a>
                     </div>
                 <div class="example-link">
-                        <a href="022-code-execution/">Code execution</a>
+                        <a href="023-mcp-model-context-protocol/">Model Context Protocol (MCP)</a>
                     </div>
                 <div class="example-link">
-                        <a href="023-mcp-model-context-protocol/">Model Context Protocol</a>
+                        <a href="024-grounded-responses/">Grounding with Google Search</a>
                     </div>
-                <div class="example-link">
-                        <a href="024-grounded-responses/">Grounded responses with search tool</a>
-                    </div>
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Token counting & context windows</h3>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Tokens, Models &amp; Caching</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Inspecting model limits, counting text and multimodal tokens, and Gemini 4 implicit context caching.</p>
                 <div class="example-link">
                         <a href="025-model-context-windows/">Model context windows</a>
                     </div>
                 <div class="example-link">
-                        <a href="026-token-counting/">Counting chat tokens</a>
-                    </div>
-                <div class="example-link">
-                        <a href="027-calculate-input-tokens/">Calculating multimodal input tokens</a>
+                        <a href="026-token-counting/">Token counting</a>
                     </div>
                 <div class="example-link">
                         <a href="028-context-caching/">Context caching</a>
                     </div>
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Miscellaneous</h3>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Production &amp; Ecosystem</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Retries and error handling, async requests, multimodal embeddings, safety settings, and LiteLLM.</p>
                 <div class="example-link">
                         <a href="029-rate-limits-retries/">Rate limits and retries</a>
                     </div>
                 <div class="example-link">
-                        <a href="030-async-requests/">Concurrent requests and generation</a>
+                        <a href="030-async-requests/">Async concurrent requests</a>
                     </div>
                 <div class="example-link">
-                        <a href="031-embeddings/">Embeddings generation</a>
+                        <a href="031-embeddings/">Multimodal and text embeddings</a>
                     </div>
                 <div class="example-link">
                         <a href="032-safety-filters/">Safety settings and filters</a>
                     </div>
                 <div class="example-link">
-                        <a href="033-litellm/">LiteLLM</a>
+                        <a href="033-litellm/">Using Gemini with LiteLLM</a>
                     </div>
             </div>
         </main>
         <footer>
-            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #888; font-size: 0.9em;">Last updated: April 8, 2025</span></p>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
         </footer>
     </div>
     <script>
-        // Function to copy code to clipboard
-        function copyCode(button) {
-            const codeBlock = button.closest('.code').querySelector('pre');
-            const code = codeBlock.textContent;
-            copyToClipboard(code, button);
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
         }
-        
-        // Function to copy all Python code
+
         document.addEventListener('DOMContentLoaded', function() {
             const copyAllButton = document.getElementById('copy-all-python');
             if (copyAllButton) {
                 copyAllButton.addEventListener('click', function() {
                     const allCodeElement = document.getElementById('all-python-code');
-                    const code = allCodeElement.textContent;
-                    copyToClipboard(code, copyAllButton);
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
                 });
             }
         });
-        
-        // Shared function to copy text and show tooltip
+
         function copyToClipboard(text, element) {
-            // For older browsers, fallback to textarea method
             if (!navigator.clipboard) {
                 const textArea = document.createElement('textarea');
                 textArea.value = text;
-                textArea.style.position = 'fixed';  // Avoid scrolling to bottom
+                textArea.style.position = 'fixed';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
-                
                 try {
                     document.execCommand('copy');
                     showTooltip(element, 'Copied!');
@@ -368,12 +367,10 @@
                     console.error('Failed to copy text: ', err);
                     showTooltip(element, 'Error!');
                 }
-                
                 document.body.removeChild(textArea);
                 return;
             }
-            
-            // Use clipboard API if available
+
             navigator.clipboard.writeText(text).then(() => {
                 showTooltip(element, 'Copied!');
             }).catch(err => {
@@ -381,52 +378,40 @@
                 showTooltip(element, 'Error!');
             });
         }
-        
-        // Helper to show tooltip
+
         function showTooltip(element, message) {
-            // Check if there's already a tooltip
-            let tooltip = element.parentElement.querySelector('.tooltip');
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
             if (tooltip) {
                 tooltip.textContent = message;
             } else {
-                // Create and append new tooltip
                 tooltip = document.createElement('span');
                 tooltip.textContent = message;
                 tooltip.className = 'tooltip';
-                tooltip.style.position = 'absolute';
-                tooltip.style.background = '#333';
-                tooltip.style.color = 'white';
-                tooltip.style.padding = '2px 8px';
-                tooltip.style.borderRadius = '4px';
-                tooltip.style.fontSize = '12px';
-                tooltip.style.top = '-25px';
-                tooltip.style.right = '0';
-                
-                // Make sure the parent has position relative for tooltip positioning
-                if (getComputedStyle(element.parentElement).position === 'static') {
-                    element.parentElement.style.position = 'relative';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
                 }
-                
-                element.parentElement.appendChild(tooltip);
+                parent.appendChild(tooltip);
             }
-            
-            // Remove tooltip after 1.5 seconds
             setTimeout(() => tooltip.remove(), 1500);
         }
 
-        // Enable keyboard navigation between examples
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
                 return;
             }
-            
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
             if (e.key === 'ArrowRight') {
                 const nextLink = document.querySelector('.next a');
                 if (nextLink) {
                     window.location.href = nextLink.getAttribute('href');
                 }
             }
-            
+
             if (e.key === 'ArrowLeft') {
                 const prevLink = document.querySelector('.prev a');
                 if (prevLink) {

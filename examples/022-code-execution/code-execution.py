@@ -1,67 +1,77 @@
-# Code execution
-# This example demonstrates how to use the Gemini API to execute code
-# (agent-style) and calculate the sum of the first 50 prime numbers.
+# Code Execution & Agentic Vision
+# Run sandboxed Python inside Gemini to compute exact results, save generated charts, and zoom into image details.
 
-# Import the necessary libraries. Make sure you have the rich library installed!
+import base64
+from pathlib import Path
+
 from google import genai
-from google.genai import types
-import os
 from rich.console import Console
 from rich.markdown import Markdown
-from rich.syntax import Syntax
 from rich.panel import Panel
+from rich.syntax import Syntax
 
-# Initialize the rich console and the Gemini client
+# Initialize Rich for formatted terminal output and the GenAI client
 console = Console()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+client = genai.Client()
 
-# Configure the model to use the code execution tool.
-# Note that not all models support code execution.
-# The code execution environment includes a number of popular libraries like
-# sklearn, matplotlib, pandas, pdfminer and so on.
-# You can't install your own libraries.
-response = client.models.generate_content(
-    model="gemini-2.0-flash",
-    contents="What is the sum of the first 50 prime numbers? "
-    "Generate and run code for the calculation, and make sure you get all 50.",
-    config=types.GenerateContentConfig(
-        tools=[types.Tool(code_execution=types.ToolCodeExecution)]
+# Part 1: Sandboxed code execution for exact computation.
+# Gemini writes Python, runs it in its sandbox, and incorporates the output.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input=(
+        "What is the sum of the first 50 prime numbers? "
+        "Write and run Python code to verify the answer."
     ),
+    tools=[{"type": "code_execution"}],
 )
 
-
-for part in response.candidates[0].content.parts:
-    if part.text is not None:
-        console.print(Markdown(part.text))
-
-    if part.executable_code is not None:
-        code = part.executable_code.code
-        # Detect language (simple approach)
-        language = (
-            "python"
-            if "def " in code or "import " in code or "print(" in code
-            else "text"
-        )
+# Inspect each execution step: generated code, sandbox output, and final answer
+image_index = 0
+for step in interaction.steps or []:
+    if step.type == "code_execution_call":
+        code = (step.arguments.code or "").strip() if step.arguments else ""
         console.print(
             Panel(
-                Syntax(code, language, theme="monokai", line_numbers=True),
+                Syntax(code, "python", theme="monokai", line_numbers=True),
                 title="Code",
                 border_style="blue",
             )
         )
+    elif step.type == "code_execution_result":
+        if isinstance(step.result, str):
+            console.print(Panel(step.result.strip(), title="Output", border_style="green"))
+        else:
+            for item in step.result or []:
+                if item.type == "text" and item.text:
+                    console.print(Panel(item.text.strip(), title="Output", border_style="green"))
+                elif item.type == "image" and item.data:
+                    image_index += 1
+                    out_path = Path(f"execution_output_{image_index}.png")
+                    out_path.write_bytes(base64.b64decode(item.data))
+                    console.print(f"[green]Saved generated image to {out_path}[/green]")
+    elif step.type == "model_output":
+        for block in step.content or []:
+            if block.type == "text" and block.text:
+                console.print(Markdown(block.text))
+            elif block.type == "image" and block.data:
+                image_index += 1
+                out_path = Path(f"model_output_{image_index}.png")
+                out_path.write_bytes(base64.b64decode(block.data))
+                console.print(f"[green]Saved generated image to {out_path}[/green]")
 
-    if part.code_execution_result is not None:
-        console.print(
-            Panel(
-                part.code_execution_result.output,
-                title="Output",
-                border_style="green",
-            )
-        )
+# Part 2: Agentic Vision — combine an image input with code_execution.
+# Gemini writes Python to crop, zoom, and inspect fine details before answering.
+image_file = client.files.upload(file="circuit_board.jpg")
 
-    if part.inline_data is not None:
-        console.print(
-            "[yellow]Image data available but cannot be displayed in terminal[/yellow]"
-        )
-
-    console.print("---")
+vision_interaction = client.interactions.create(
+    model="gemini-helium",
+    input=[
+        {"type": "image", "uri": image_file.uri, "mime_type": image_file.mime_type},
+        {
+            "type": "text",
+            "text": "Zoom in on the small serial number label and transcribe it accurately.",
+        },
+    ],
+    tools=[{"type": "code_execution"}],
+)
+console.print(Panel(Markdown(vision_interaction.output_text or ""), title="Agentic Vision"))

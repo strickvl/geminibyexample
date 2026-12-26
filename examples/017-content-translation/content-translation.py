@@ -1,34 +1,33 @@
-# Translate documents
-# This example demonstrates how to load content from a URL and translate it into
-# Chinese using the Gemini API.
-# It's easy to do the same using PDF or Markdown files, though you might want to
-# split it up into smaller chunks for better accuracy if your document is long.
+# Content translation
+# Translate multi-paragraph text into another language with Gemini 3.5 Flash-Lite for fast, high-throughput localization.
 
-# Import the necessary libraries
+# Import the Google GenAI SDK.
 from google import genai
-import requests
-import os
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
 
-# Define the URL of the content to be translated
-url = "https://raw.githubusercontent.com/zenml-io/zenml/refs/heads/main/README.md"
+# Prepare a multi-paragraph English snippet to translate.
+source_text = """
+Gemini models can process text, images, audio, and video through a single API.
+Because the Interactions API manages state and response formats uniformly, you can
+swap models without rewriting your application code.
 
-# Fetch the content from the URL
-response = requests.get(url)
-text_content = response.text
+For high-volume tasks like translating release notes or product descriptions,
+Gemini 3.5 Flash-Lite delivers low latency and strong multilingual accuracy at a
+fraction of the cost of larger models.
+""".strip()
 
-# Define the prompt for translation
-prompt = f"Translate the following English text to Chinese: {text_content}"
-
-# Generate the translated content using the Gemini API.
-# We're using the 2.0-flash-lite model here for speed, but you probably would
-# want to use a more powerful model for better results.
-model = client.models.generate_content(
-    model="gemini-2.0-flash-lite",
-    contents=prompt,
+# Translate the content using Gemini 3.5 Flash-Lite.
+interaction = client.interactions.create(
+    model="gemini-3.5-flash-lite",
+    system_instruction=(
+        "Translate the provided English text into natural Simplified Chinese. "
+        "Preserve paragraph breaks and return only the translation."
+    ),
+    input=source_text,
+    generation_config={"max_output_tokens": 500},
 )
 
-# Print the translated text
-print(model.text)
+# Print the translated text.
+print(interaction.output_text)

@@ -1,129 +1,108 @@
 # Contributing to Gemini by Example
 
-Thank you for your interest in contributing to Gemini by Example! This document provides guidelines and instructions for adding new examples and improving the project.
+Thank you for contributing to Gemini by Example! This guide covers how to add or update examples and verify the site locally.
 
 ## Adding a New Example
 
 ### 1. Create a Directory
 
-Create a new directory in `examples/` with a numeric prefix for ordering:
+Create a numbered directory inside `examples/`:
 
 ```
-examples/003-your-example-name/
+examples/034-your-example-name/
 ```
 
-The numeric prefix determines the order of examples on the site.
+### 2. Add the Python File
 
-### 2. Add Python File
-
-Create a Python file (`.py`) within your example directory that demonstrates the feature:
+Create `your-example-name.py` inside that directory. Keep the title on line 1 and the description immediately on lines 2+ with no blank line between them:
 
 ```python
 # Your Example Title
-# This is a description of what this example demonstrates.
-# This will appear at the top of the example page.
+# A short description of what this example demonstrates.
 
-# This comment explains the next line of code
+# Import the Google GenAI SDK
 from google import genai
 
-# Comments should explain each significant step
-client = genai.Client(api_key="YOUR_API_KEY")
+# Create a client (reads GEMINI_API_KEY from the environment automatically)
+client = genai.Client()
 
-# Empty comment lines create section breaks
-# This starts a new section of explanation
-
-response = client.models.generate_content(
-    model="gemini-2.0-flash", 
-    contents="Your prompt here"
+# Call the Interactions API with the default general-purpose model
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input="Explain durable execution in two sentences.",
 )
-print(response.text)
+print(interaction.output_text)
 ```
 
-#### Formatting Rules:
+#### Rules Enforced by CI
 
-- The first comment block becomes the title and description
-- Each comment block explains the code that follows it
-- Comment blocks with no following code create section headings
-- Comments must start with `#` at the beginning of the line
+- Use `google-genai` (`from google import genai`) and `genai.Client()` — never hardcode `"YOUR_API_KEY"` or import legacy `google.generativeai`.
+- Use current active models (`gemini-helium`, `gemini-3.5-flash-lite`, `gemini-4-neon`, `gemini-4-carbon`, `gemini-nano-banana-3`, `gemini-embedding-2`, `gemini-transcribe-1`, etc.) — CI blocks retired model IDs.
+- Omit deprecated sampling parameters (`temperature`, `top_p`, `top_k`) on Gemini 3.5+/4 models.
+- Never name a `.py` file after a third-party package it imports (for example, `litellm-example.py`, not `litellm.py`).
+- Pass `uv run ruff check` and `uv run pytest`.
 
-### 3. Add Shell Script
+### 3. Add the Shell Script
 
-Create a shell script (`.sh`) showing how to run the example:
+Create `your-example-name.sh` showing how to install dependencies and run the exact `.py` filename:
 
 ```bash
-# First, install the Google Generative AI library
-$ pip install google-generative-ai
+# Install the Google GenAI SDK
+$ uv pip install google-genai
 
-# Then run the program with Python
-$ python your-example.py
+# Export your API key and run the example
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run your-example-name.py
 Expected output goes here...
 ```
 
-#### Shell Script Format:
+#### Shell Script Format
 
-- Lines starting with `# ` are explanations
-- Lines starting with `$ ` are commands to run
-- Other lines are expected output
-- Keep outputs concise and relevant
+- Lines starting with `# ` explain the command that follows (multi-line `# ` blocks are supported).
+- Lines starting with `$ ` are commands to run.
+- Everything after a command until the next command or command-comment block is rendered as output.
+- Include every third-party package imported in your `.py` file in the install command.
 
-### 4. Add Images (Optional)
+### 4. Add Official Documentation Links
 
-If you want to include images:
+Create `your-example-name_links.txt` with one official `https://aistudio.google.com/docs/...` URL per line.
 
-1. Add a single PNG file to your example directory
-2. Use a meaningful filename with a numeric prefix, e.g., `01-result-image.png`
-3. The part after the prefix will be used as the caption (e.g., "Result image")
-4. Please compress images using [TinyPNG](https://tinypng.com/) before adding them
+### 5. Add Images (Optional)
 
-## Building and Testing
+Add PNG/JPG/GIF files to the example directory. Prefix filenames like `01-generated-output.png` — the part after the prefix becomes the image caption and `alt` text.
 
-After creating your example:
+### 6. Register the Example in `data/sections.json`
 
-1. Build the examples data:
-   ```bash
-   python build_static_site.py
-   ```
-
-   This runs both the example builder and static site generator in one step.
-
-2. Open the generated HTML in the `docs/` directory to preview your example
-
-## Example Organization
-
-Examples are organized into sections using the `data/sections.json` file. To add your example to a section:
-
-1. Find the appropriate section in `sections.json`
-2. Add your example's directory name to the `examples` array
+Add your directory ID to the right section in `data/sections.json`. Section order in `sections.json` controls both the index page and Previous/Next navigation:
 
 ```json
 {
   "sections": [
     {
-      "id": "001-basic",
-      "title": "Basic Examples",
-      "description": "Getting started with Gemini API",
+      "id": "001-basic-text",
+      "title": "Text & Reasoning",
+      "description": "Core text generation, streaming, system instructions, thinking levels, and structured outputs.",
       "order": 1,
-      "examples": ["001-basic-generation", "002-values", "003-your-example-name"]
+      "examples": ["001-basic-generation", "002-streaming-text", "034-your-example-name"]
     }
   ]
 }
 ```
 
-If you're creating a new section, add it to the array with a unique ID and order number.
+## Building and Verifying
 
-## Style Guidelines
+```bash
+uv sync --dev
+uv run ruff check build_examples build_static_site.py tests examples
+uv run pytest
+uv run python build_static_site.py
+```
 
-- Keep examples simple and focused on one concept
-- Use clear, concise explanations
-- Follow PEP 8 for Python code
-- Avoid complex dependencies beyond the Google Generative AI library
-- Make sure examples are runnable with just the instructions provided
+Open `docs/index.html` in your browser to preview your changes.
 
 ## Submission Process
 
-1. Fork the repository
-2. Create a branch for your changes
-3. Add your example and test it locally
-4. Submit a pull request with a clear description of your example
-
-Thank you for contributing to Gemini by Example!
+1. Fork the repository and create a branch.
+2. Add or update your example and rebuild `docs/`.
+3. Verify `uv run pytest` and `uv run ruff check` pass.
+4. Open a pull request describing your change.

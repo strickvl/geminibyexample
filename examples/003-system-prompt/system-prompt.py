@@ -1,21 +1,19 @@
 # System prompt
-# This example demonstrates how to use system instructions to guide the model's behavior.
+# Guide Gemini's persona, tone, and constraints with a system instruction.
 
-# Import the Gemini API
+# Import the Google GenAI SDK.
 from google import genai
-from google.genai import types
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key="YOUR_API_KEY")
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
 
-# Configure the model with system instructions
-# These instructions tell the model to act as a pirate
-response = client.models.generate_content(
-    model="gemini-2.0-flash",
-    config=types.GenerateContentConfig(
-        system_instruction="You are a pirate.  Answer all questions like a pirate."),
-    contents="Hello there"
+# Pass system_instruction alongside the user input to steer how the model replies.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    system_instruction="You are a pirate. Answer every question in two short sentences like a pirate.",
+    input="What is an API?",
+    generation_config={"max_output_tokens": 200},
 )
 
-# Print the model's response
-print(response.text)
+# Print the model's response.
+print(interaction.output_text)

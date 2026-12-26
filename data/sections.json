@@ -2,13 +2,14 @@
   "sections": [
     {
       "id": "001-basic-text",
-      "title": "Text",
-      "description": "",
+      "title": "Text & Reasoning",
+      "description": "Core text generation, streaming, system instructions, thinking levels, and structured outputs with the Interactions API.",
       "order": 1,
       "examples": [
         "001-basic-generation",
         "002-streaming-text",
         "003-system-prompt",
+        "017-content-translation",
         "019-reasoning-models",
         "020-structured-output"
       ]
@@ -16,7 +17,7 @@
     {
       "id": "002-basic-images",
       "title": "Images",
-      "description": "",
+      "description": "Image understanding, Nano Banana 3 generation and editing, bounding boxes, and segmentation.",
       "order": 2,
       "examples": [
         "004-image-q-a",
@@ -29,41 +30,38 @@
     {
       "id": "003-basic-audio",
       "title": "Audio",
-      "description": "",
+      "description": "Multimodal audio understanding and dedicated speech transcription with timestamps and speaker diarization.",
       "order": 3,
       "examples": [
         "009-audio-q-a",
-        "010-audio-transcription",
-        "011-audio-summarization"
+        "010-audio-transcription"
       ]
     },
     {
       "id": "004-basic-video",
       "title": "Video",
-      "description": "",
+      "description": "Video understanding with Auto/Agentic processing, transcription with timestamps, and YouTube summaries.",
       "order": 4,
       "examples": [
         "012-video-q-a",
-        "013-video-summarization",
         "014-video-transcription",
         "015-youtube-video-summarization"
       ]
     },
     {
       "id": "005-other-data-types",
-      "title": "PDFs and other data types",
-      "description": "",
+      "title": "Documents & Structured Extraction",
+      "description": "PDF and Office document processing, page/spreadsheet slicing, and typed JSON extraction.",
       "order": 5,
       "examples": [
         "016-pdf-csv-analysis",
-        "017-content-translation",
         "018-structured-data-extraction"
       ]
     },
     {
       "id": "006-agentic",
-      "title": "Agentic behaviour",
-      "description": "",
+      "title": "Tools & Agentic Behaviour",
+      "description": "Function calling, Python code execution with images, Model Context Protocol (MCP), and Google Search grounding.",
       "order": 6,
       "examples": [
         "021-tool-use-function-calling",
@@ -74,20 +72,19 @@
     },
     {
       "id": "007-tokens-context-windows",
-      "title": "Token counting & context windows",
-      "description": "",
+      "title": "Tokens, Models & Caching",
+      "description": "Inspecting model limits, counting text and multimodal tokens, and Gemini 4 implicit context caching.",
       "order": 7,
       "examples": [
         "025-model-context-windows",
         "026-token-counting",
-        "027-calculate-input-tokens",
         "028-context-caching"
       ]
     },
     {
       "id": "008-misc",
-      "title": "Miscellaneous",
-      "description": "",
+      "title": "Production & Ecosystem",
+      "description": "Retries and error handling, async requests, multimodal embeddings, safety settings, and LiteLLM.",
       "order": 8,
       "examples": [
         "029-rate-limits-retries",

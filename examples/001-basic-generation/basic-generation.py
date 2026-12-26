@@ -1,14 +1,18 @@
-# Simple text generation
+# Basic text generation
+# Send a simple prompt to Gemini using the Interactions API and print the response.
 
-# Our first example demonstrates how to use the Gemini API
-# to generate content with a simple prompt.
+# Import the Google GenAI SDK.
 from google import genai
 
-# Best practice: store your API key in an environment variable
-# and load it from there.
-client = genai.Client(api_key="YOUR_API_KEY")
+# Initialize the client. It automatically reads GEMINI_API_KEY from your environment.
+client = genai.Client()
 
-response = client.models.generate_content(
-    model="gemini-2.0-flash", contents="Explain how AI works in a few words"
+# Create an interaction with Gemini Helium and cap the response length.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input="Explain quantum computing in two sentences.",
+    generation_config={"max_output_tokens": 300},
 )
-print(response.text)
+
+# Print the model's generated text.
+print(interaction.output_text)

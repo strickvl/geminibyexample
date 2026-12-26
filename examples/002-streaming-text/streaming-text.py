@@ -1,18 +1,22 @@
 # Streaming text
-# This example demonstrates how to use the Gemini API to generate text content and stream the output.
+# Stream text from Gemini as tokens arrive using the Interactions API.
 
-# Import the Gemini API
+# Import the Google GenAI SDK.
 from google import genai
 
-# Initialize the Gemini client with your API key
-client = genai.Client(api_key="YOUR_API_KEY")
+# Initialize the client using GEMINI_API_KEY from the environment.
+client = genai.Client()
 
-# Call the API to generate content in streaming mode
-response = client.models.generate_content_stream(
-    model="gemini-2.0-flash",
-    contents=["Explain how AI works"]
+# Start a streaming interaction so text prints progressively instead of waiting for completion.
+stream = client.interactions.create(
+    model="gemini-helium",
+    input="Explain how neural networks learn in one short paragraph.",
+    stream=True,
 )
 
-# Iterate over the stream of responses and print each chunk of text
-for chunk in response:
-    print(chunk.text, end="")
+# Print each incremental text delta as it arrives.
+for event in stream:
+    if event.event_type == "step.delta" and event.delta.type == "text":
+        print(event.delta.text, end="", flush=True)
+
+print()

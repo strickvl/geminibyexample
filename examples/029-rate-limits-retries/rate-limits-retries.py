@@ -1,42 +1,37 @@
 # Rate limits and retries
-# This example demonstrates generating text with the Gemini API, handling rate limiting errors, and using exponential backoff for retries.
+# Configure automatic exponential backoff retries and request timeouts for transient API errors and rate limits.
 
-import google.generativeai as genai
-import google.ai.generativelanguage as glm
-import time
-import os
+from google import genai
+from google.genai import types
+from google.genai._interactions import APIError, APIStatusError
 
-
-# Configure the retry strategy
-def configure_retries(base_delay=1, max_delay=60, max_retries=5):
-    """Configures exponential backoff retry strategy."""
-    return genai.retry.RetryConfig(
-        initial_delay=base_delay,
-        max_delay=max_delay,
-        max_retries=max_retries,
-        retry_on_status_codes=[glm.Code.RESOURCE_EXHAUSTED.value],
-    )
-
-
-# Set the retry configuration
-retry_config = configure_retries()
-
-# Initialize the Gemini client with your API key
+# Configure HTTP timeouts (in milliseconds) and exponential backoff retries directly on
+# the client. The SDK automatically retries matching transient status codes (like 429
+# rate limits and 5xx server errors) with jittered delays.
 client = genai.Client(
-    api_key=os.environ.get("GEMINI_API_KEY", "YOUR_API_KEY"), retry_config=retry_config
+    http_options=types.HttpOptions(
+        timeout=30_000,
+        retry_options=types.HttpRetryOptions(
+            attempts=5,
+            initial_delay=1.0,
+            max_delay=60.0,
+            exp_base=2.0,
+            jitter=1.0,
+            http_status_codes=[408, 429, 500, 502, 503, 504],
+        ),
+    )
 )
 
-# Select the model
-model = "gemini-2.0-flash"
-
-# Construct the prompt
-prompt = "Tell me a funny story about a cat trying to catch a laser pointer."
-
-#
-# Attempt text generation with retry logic
-#
+# Note on exception types: client.interactions.* raises google.genai._interactions.APIError
+# (and its subclass APIStatusError for HTTP status failures), whereas client.models.*
+# raises google.genai.errors.APIError.
 try:
-    response = client.models.generate_content(model=model, contents=prompt)
-    print(response.text)
-except genai.errors.APIError as e:
-    print(f"An error occurred: {e}")
+    interaction = client.interactions.create(
+        model="gemini-helium",
+        input="Tell me a short, funny story about a cat chasing a laser pointer.",
+    )
+    print(interaction.output_text)
+except APIStatusError as e:
+    print(f"API request failed with HTTP {e.status_code}: {e.message}")
+except APIError as e:
+    print(f"API error after retries: {e}")
