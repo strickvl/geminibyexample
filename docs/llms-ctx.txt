@@ -5,11 +5,14 @@ It is organized by sections, with each example's complete Python code and termin
 
 ## Table of Contents
 
+* Getting Started
+  * API keys, setup & model choices
 * Text & Reasoning
   * Basic text generation
   * Streaming text
   * System prompt
   * Multi-turn conversations
+  * Mid-Conversation Instructions & Dynamic Tools
   * Content translation
   * Reasoning models
   * Structured output
@@ -21,11 +24,12 @@ It is organized by sections, with each example's complete Python code and termin
   * Advanced image editing with Nano Banana 3
   * Bounding boxes
   * Image segmentation
-* Audio & Speech
+* Audio, Speech & Music
   * Audio Understanding (Q&A & Summarization)
   * Audio Transcription
   * Native text-to-speech
   * Real-time voice and ephemeral tokens (Live API)
+  * Music generation and stem editing with Lyria 4
 * Video
   * Video Understanding (Q&A & Summarization)
   * Video Transcription & Timestamps
@@ -37,6 +41,7 @@ It is organized by sections, with each example's complete Python code and termin
   * Managed RAG with File Search
 * Tools, Grounding & Agents
   * Tool Use & Function Calling
+  * Dynamic Tool Retrieval
   * Code Execution & Agentic Vision
   * Model Context Protocol (MCP)
   * Grounding with Google Search
@@ -45,6 +50,8 @@ It is organized by sections, with each example's complete Python code and termin
   * Combining Tools & Structured Output
   * Decisions API: Zero-Token Routing & Scoring
   * Deep Research Agent
+  * Managed Agents & Antigravity Agent
+  * Computer Use Agent
 * Tokens, Models & Caching
   * Model context windows
   * Token counting
@@ -53,13 +60,102 @@ It is organized by sections, with each example's complete Python code and termin
   * Rate limits and retries
   * Async concurrent requests
   * Batch API & Service Tiers (Flex / Priority)
+  * Event-driven webhooks
   * Multimodal and text embeddings
   * Safety settings and filters
+  * OpenAI SDK compatibility
   * Using Gemini with LiteLLM
+
+## Getting Started
+
+API key types, environment variable precedence, v1 vs v1beta endpoints, and choosing a model.
+
+### API keys, setup & model choices
+
+Understand Gemini API key types, environment variable precedence, v1 vs v1beta endpoints, and which model to pick across free and paid tiers.
+
+```python
+import os
+
+from google import genai
+
+# 1. Environment variable precedence: GOOGLE_API_KEY vs GEMINI_API_KEY.
+# genai.Client() checks GOOGLE_API_KEY first, then GEMINI_API_KEY.
+# If both are set in your shell, GOOGLE_API_KEY wins and the SDK logs a warning—
+# a common reason requests hit the wrong Google Cloud project or billing tier.
+google_key = os.getenv("GOOGLE_API_KEY")
+gemini_key = os.getenv("GEMINI_API_KEY")
+
+if google_key and gemini_key:
+    print("Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set; GOOGLE_API_KEY wins.")
+elif google_key:
+    print("Auth source: GOOGLE_API_KEY")
+elif gemini_key:
+    print("Auth source: GEMINI_API_KEY")
+else:
+    raise SystemExit(
+        "No key found. Create an Authorization key at https://aistudio.google.com/apikey "
+        "and run: export GEMINI_API_KEY='your-key'"
+    )
+
+# 2. Standard keys vs Authorization keys (May 2026+):
+# New keys created in Google AI Studio are service-account-bound Authorization keys,
+# scoped to the Gemini API by default. Unrestricted legacy standard keys are rejected.
+# Tip: brand-new Authorization keys can take up to 60 seconds to activate—if your
+# first call returns HTTP 401 (UNAUTHENTICATED), wait a minute and retry.
+
+# 3. Default v1 client (Python >=3.11, google-genai >=3.12.0).
+# Most examples use the Interactions API (client.interactions.create), which is now
+# Google's default interface; client.models.* handles model metadata, token counting,
+# embeddings, and batches.
+client = genai.Client()
+
+# 4. Choosing a model (free tier vs paid tier):
+# - gemini-helium: free + paid default used for introductory examples.
+# - gemini-4-neon: flagship paid model used in reasoning, tool-use, code-execution,
+#   and caching examples (swap to gemini-helium if you are on a free key).
+# - gemini-3.5-flash-lite: fastest, lowest-cost model for high-volume tasks.
+# - gemini-4-carbon: heaviest paid model for hard math, science, and SWE.
+interaction = client.interactions.create(
+    model="gemini-helium",
+    input="Reply with OK if my API key works.",
+    generation_config={"max_output_tokens": 32},
+)
+print("v1 Interactions check:", interaction.output_text.strip())
+
+# 5. v1 vs v1beta endpoints:
+# Starting in google-genai 3.0, the SDK defaults to API version v1.
+# Preview/beta features (Decisions API, Deep Research, TTS, Lyria 4, Live API,
+# Managed Agents, Tool Retrieval, Mid-conversation instructions, and
+# Nano Banana 3 transparency/SVG/masks) require v1beta—either per client below
+# or globally via export GOOGLE_GENAI_API_VERSION=v1beta.
+beta_client = genai.Client(http_options={"api_version": "v1beta"})
+print("v1beta client configured for beta/preview endpoints.")
+
+# 6. Google AI Studio vs Vertex AI:
+# The examples on this site use Google AI Studio API keys (genai.Client()).
+# To run against Vertex AI instead, authenticate with Application Default Credentials
+# and pass vertexai=True, project="your-gcp-project", location="global"
+# (or set GOOGLE_GENAI_USE_VERTEXAI=true).
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run api-keys-and-setup.py
+Auth source: GEMINI_API_KEY
+v1 Interactions check: OK
+v1beta client configured for beta/preview endpoints.
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/api-key
+- https://aistudio.google.com/docs/choosing-a-model
+- https://aistudio.google.com/docs/interactions-overview
 
 ## Text & Reasoning
 
-Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.
+Core text generation, streaming, stateful conversations, mid-conversation instructions, thinking levels, structured outputs, and long-running background tasks.
 
 ### Basic text generation
 
@@ -242,6 +338,127 @@ Stateless turn 2: You mentioned that you have 2 cats, so you have 2 pets.
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/interactions-overview
 - https://aistudio.google.com/docs/text-generation
+
+### Mid-Conversation Instructions & Dynamic Tools
+
+Inject updated developer instructions and add or remove tools mid-conversation with system_input without invalidating the prompt cache.
+
+```python
+from google import genai
+
+# Mid-conversation system_input steps require the v1beta endpoint.
+# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+client = genai.Client(http_options={"api_version": "v1beta"})
+MODEL = "gemini-4-neon"
+
+# Define the initial support tools available at the start of the session.
+get_order_status_tool = {
+    "type": "function",
+    "name": "get_order_status",
+    "description": "Look up the current shipping and billing status of an order.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "order_id": {"type": "string", "description": "Order identifier, e.g. ORD-4281."},
+        },
+        "required": ["order_id"],
+    },
+}
+
+issue_refund_tool = {
+    "type": "function",
+    "name": "issue_refund",
+    "description": "Issue a direct refund to the customer's original payment method.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "order_id": {"type": "string", "description": "Order identifier to refund."},
+            "reason": {"type": "string", "description": "Reason for the refund."},
+        },
+        "required": ["order_id"],
+    },
+}
+
+# Define a replacement escalation tool that will be added mid-conversation.
+create_escalation_ticket_tool = {
+    "type": "function",
+    "name": "create_escalation_ticket",
+    "description": "Escalate a billing or refund request to the billing review team.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "order_id": {"type": "string", "description": "Order identifier under review."},
+            "summary": {"type": "string", "description": "Summary of the customer's request."},
+        },
+        "required": ["order_id", "summary"],
+    },
+}
+
+original_tools = [get_order_status_tool, issue_refund_tool]
+base_system_instruction = (
+    "You are a helpful customer support agent. Answer general policy questions "
+    "directly and call tools only when the customer asks you to act on an order."
+)
+
+# Turn 1: Start a customer support conversation with the original toolset.
+first = client.interactions.create(
+    model=MODEL,
+    system_instruction=base_system_instruction,
+    tools=original_tools,
+    input="Hi! If an item from my order arrives damaged, can you process a refund for me?",
+)
+print("Turn 1:", first.output_text)
+
+# Turn 2: Inject a system_input step right before user_input to update policy and swap tools.
+# CRITICAL: Keep the exact same top-level system_instruction and tools list (`original_tools`)
+# so the cached prompt prefix stays valid; apply tool changes via removed_tools and added_tools.
+second = client.interactions.create(
+    model=MODEL,
+    previous_interaction_id=first.id,
+    system_instruction=base_system_instruction,
+    tools=original_tools,
+    input=[
+        {
+            "type": "system_input",
+            "removed_tools": [{"type": "function", "name": "issue_refund"}],
+            "added_tools": [create_escalation_ticket_tool],
+            "content": [
+                {
+                    "type": "text",
+                    "text": (
+                        "Account is under billing review. Refunds are paused; "
+                        "escalate refund requests instead."
+                    ),
+                }
+            ],
+        },
+        {
+            "type": "user_input",
+            "content": [{"type": "text", "text": "Please refund order ORD-4281."}],
+        },
+    ],
+)
+
+# Inspect the model's decision: it should call create_escalation_ticket instead of issue_refund.
+function_calls = [step for step in (second.steps or []) if step.type == "function_call"]
+if function_calls:
+    for call in function_calls:
+        print(f"\nTurn 2 tool call: {call.name}({call.arguments})")
+else:
+    print("\nTurn 2 output:", second.output_text)
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run mid-conversation-instructions.py
+Turn 1: Yes! If an item arrives damaged, share your order ID and I can look up your order or process a refund for you.
+
+Turn 2 tool call: create_escalation_ticket({'order_id': 'ORD-4281', 'summary': 'Customer requested a refund for order ORD-4281 while account is under billing review.'})
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/mid-conversation-instructions
 
 ### Content translation
 
@@ -924,9 +1141,9 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/image-generation
 - https://aistudio.google.com/docs/image-understanding
 
-## Audio & Speech
+## Audio, Speech & Music
 
-Audio understanding, dedicated transcription with diarization, native text-to-speech, and real-time voice with the Live API.
+Audio understanding, dedicated transcription with diarization, native text-to-speech, real-time Live API voice, and Lyria 4 music generation.
 
 ### Audio Understanding (Q&A & Summarization)
 
@@ -1269,6 +1486,76 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/live-api
 - https://aistudio.google.com/docs/live-api/live-interactions
 - https://aistudio.google.com/docs/live-api/ephemeral-tokens
+
+### Music generation and stem editing with Lyria 4
+
+Generate full 48 kHz stereo songs and edit individual instrument stems across turns using Lyria 4.
+
+```python
+import base64
+from pathlib import Path
+
+from google import genai
+from google.genai import types
+
+# Lyria 4 requires api_version="v1beta" and can take over a minute to compose a full track,
+# so set a 5-minute client timeout (timeout is specified in milliseconds).
+# Lyria 4 is available on the paid tier ($0.10 per turn) and replaces the retired Lyria RealTime model.
+client = genai.Client(
+    http_options=types.HttpOptions(api_version="v1beta", timeout=300_000)
+)
+
+# Turn 1: generate a 48 kHz stereo song with Lyria 4.
+# Guide track length in the prompt text — there is no separate duration parameter.
+# By default Lyria 4 returns MP3 audio; pass response_format={"type": "audio", "mime_type": "audio/wav"}
+# if you want uncompressed WAV instead.
+turn1 = client.interactions.create(
+    model="lyria-4",
+    input=(
+        "Compose a 75-second upbeat indie synth-pop track at 118 BPM in D major. "
+        "Start with punchy acoustic drums and a warm bassline, build into a bright "
+        "synth lead hook around 0:40, and end with a clean fade-out."
+    ),
+)
+
+# Decode the base64 audio payload and save the generated song to disk.
+song_bytes = base64.b64decode(turn1.output_audio.data)
+Path("song.mp3").write_bytes(song_bytes)
+print(f"Saved song.mp3 ({len(song_bytes):,} bytes)")
+
+# Lyria 4 can also return lyrics or arrangement notes in output_text.
+if turn1.output_text:
+    print(f"Arrangement notes:\n{turn1.output_text}")
+
+# Turn 2: edit individual instrument stems across turns by passing previous_interaction_id.
+turn2 = client.interactions.create(
+    model="lyria-4",
+    previous_interaction_id=turn1.id,
+    input=(
+        "Remove the drums throughout the track and replace the synth lead between "
+        "0:40 and 0:55 with a warm electric guitar solo while keeping the bassline intact."
+    ),
+)
+
+# Decode and save the stem-edited song to disk.
+edited_bytes = base64.b64decode(turn2.output_audio.data)
+Path("song_edited.mp3").write_bytes(edited_bytes)
+print(f"Saved song_edited.mp3 ({len(edited_bytes):,} bytes)")
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run music-generation-lyria.py
+Saved song.mp3 (1,842,610 bytes)
+Arrangement notes:
+Key: D major | Tempo: 118 BPM | Structure: 8-bar drum & bass intro, synth verse, bright lead hook (0:40-0:55), soft outro fade.
+Saved song_edited.mp3 (1,795,432 bytes)
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/music-generation
+- https://aistudio.google.com/docs/lyria-prompt-guide
 
 ## Video
 
@@ -1776,7 +2063,7 @@ For more information, see the official documentation:
 
 ## Tools, Grounding & Agents
 
-Function calling, code execution, MCP, Google Search, URL Context, Google Maps, tool combinations, Decisions API, and Deep Research.
+Function calling, dynamic tool retrieval, code execution, MCP, Google Search, URL Context, Google Maps, Decisions API, Deep Research, Managed Agents, and Computer Use.
 
 ### Tool Use & Function Calling
 
@@ -1878,6 +2165,158 @@ Final response: It is currently 14°C and partly cloudy in Delft.
 
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/function-calling
+
+### Dynamic Tool Retrieval
+
+Defer loading large tool catalogs with defer_loading and tool_search so the model pulls full JSON schemas only for the functions it needs.
+
+```python
+import json
+
+from google import genai
+
+# Dynamic tool retrieval requires the v1beta endpoint.
+# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+client = genai.Client(http_options={"api_version": "v1beta"})
+MODEL = "gemini-4-neon"
+
+
+# Implement a local currency conversion function to execute when called.
+def convert_currency(amount: float, from_currency: str, to_currency: str) -> dict[str, object]:
+    """Convert an amount between currencies using sample exchange rates."""
+    rates = {("USD", "EUR"): 0.92, ("EUR", "USD"): 1.09, ("USD", "GBP"): 0.79}
+    rate = rates.get((from_currency.upper(), to_currency.upper()), 1.0)
+    return {
+        "amount": amount,
+        "from_currency": from_currency.upper(),
+        "to_currency": to_currency.upper(),
+        "rate": rate,
+        "converted_amount": round(amount * rate, 2),
+    }
+
+
+# Enable built-in tool_search alongside deferred function declarations.
+# Only name and short_description are shown up front; full schemas load on demand.
+tools = [
+    {"type": "tool_search"},
+    {
+        "type": "function",
+        "name": "convert_currency",
+        "short_description": "Convert a monetary amount between two currency codes.",
+        "description": "Convert an amount from one ISO 4217 currency code to another.",
+        "defer_loading": True,
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "amount": {"type": "number", "description": "Monetary amount to convert."},
+                "from_currency": {"type": "string", "description": "Source ISO currency code, e.g. USD."},
+                "to_currency": {"type": "string", "description": "Target ISO currency code, e.g. EUR."},
+            },
+            "required": ["amount", "from_currency", "to_currency"],
+        },
+    },
+    {
+        "type": "function",
+        "name": "get_flight_status",
+        "short_description": "Check live departure and arrival status for a flight number.",
+        "description": "Look up current gate, delay, and status details for a commercial flight.",
+        "defer_loading": True,
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "flight_number": {"type": "string", "description": "Airline flight code, e.g. KL1009."},
+                "date": {"type": "string", "description": "Flight date in YYYY-MM-DD format."},
+            },
+            "required": ["flight_number"],
+        },
+    },
+    {
+        "type": "function",
+        "name": "create_support_ticket",
+        "short_description": "Open a new customer support ticket.",
+        "description": "Create a tracked customer support ticket with priority and summary.",
+        "defer_loading": True,
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "customer_email": {"type": "string", "description": "Customer email address."},
+                "subject": {"type": "string", "description": "Short issue summary."},
+                "priority": {"type": "string", "enum": ["low", "medium", "high"]},
+            },
+            "required": ["customer_email", "subject"],
+        },
+    },
+    {
+        "type": "function",
+        "name": "lookup_order_status",
+        "short_description": "Fetch shipping and delivery status for an order ID.",
+        "description": "Retrieve fulfillment state, carrier tracking, and ETA for a store order.",
+        "defer_loading": True,
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "order_id": {"type": "string", "description": "Order identifier, e.g. ORD-4281."},
+            },
+            "required": ["order_id"],
+        },
+    },
+]
+
+# Turn 1: The model searches the deferred catalog, loads convert_currency, and invokes it.
+interaction = client.interactions.create(
+    model=MODEL,
+    input="Convert 100 USD to EUR.",
+    tools=tools,
+)
+
+tool_results = []
+for step in interaction.steps or []:
+    if step.type == "tool_search_call":
+        print("Tool search requested:", step.arguments.function_names)
+    elif step.type == "tool_search_result":
+        loaded = [fn.name for fn in (step.result or [])]
+        print("Loaded tool schemas:", loaded)
+    elif step.type == "function_call":
+        args = step.arguments or {}
+        print(f"Function call: {step.name}({args})")
+        if step.name == "convert_currency":
+            result = convert_currency(**args)
+            tool_results.append(
+                {
+                    "type": "function_result",
+                    "name": step.name,
+                    "call_id": step.id,
+                    "result": [{"type": "text", "text": json.dumps(result)}],
+                }
+            )
+
+# Turn 2: Send the function_result back with previous_interaction_id.
+# You must resend the full tools list on follow-up turns; omitting tools returns HTTP 400.
+if tool_results:
+    final = client.interactions.create(
+        model=MODEL,
+        previous_interaction_id=interaction.id,
+        input=tool_results,
+        tools=tools,
+    )
+    print("\nFinal answer:", final.output_text)
+else:
+    print("\nFinal answer:", interaction.output_text)
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run tool-retrieval.py
+Tool search requested: ['convert_currency']
+Loaded tool schemas: ['convert_currency']
+Function call: convert_currency({'amount': 100, 'from_currency': 'USD', 'to_currency': 'EUR'})
+
+Final answer: 100 USD is 92.00 EUR at an exchange rate of 0.92.
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/tool-retrieval
 
 ### Code Execution & Agentic Vision
 
@@ -2570,6 +3009,300 @@ Research report:
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/deep-research
 
+### Managed Agents & Antigravity Agent
+
+Run an autonomous coding agent inside a remote Ubuntu Linux sandbox, continue work across turns, inspect and download generated files, and clean up the environment.
+
+```python
+from google import genai
+
+# Managed agents and remote sandboxes require the v1beta endpoint.
+client = genai.Client(http_options={"api_version": "v1beta"})
+
+AGENT = "antigravity-preview-09-2026"
+AGENT_CONFIG = {
+    "type": "antigravity",
+    "model": "gemini-4-neon",
+    "max_total_tokens": 50000,
+}
+
+env_id: str | None = None
+
+try:
+    # Turn 1: Passing environment="remote" provisions a fresh Ubuntu Linux sandbox
+    # with Python and Node pre-installed for the agent to execute code.
+    interaction = client.interactions.create(
+        agent=AGENT,
+        environment="remote",
+        agent_config=AGENT_CONFIG,
+        input=(
+            "Write a Python script that computes the first 20 Fibonacci numbers, "
+            "save the results one per line to fibonacci.txt, and verify the output."
+        ),
+    )
+
+    env_id = interaction.environment_id
+    print(f"Interaction ID: {interaction.id}")
+    print(f"Environment ID: {env_id}")
+    print(f"\nTurn 1 output:\n{interaction.output_text}")
+
+    # Turn 2: Continue in the same sandbox by passing both previous_interaction_id
+    # and the existing environment ID so files and state stay intact.
+    followup = client.interactions.create(
+        agent=AGENT,
+        previous_interaction_id=interaction.id,
+        environment=env_id,
+        agent_config=AGENT_CONFIG,
+        input="Add a short summary header at the top of fibonacci.txt with the total count and sum.",
+    )
+    print(f"\nTurn 2 output:\n{followup.output_text}")
+
+    # Inspect the files the agent created inside the remote sandbox workspace.
+    if env_id:
+        files_resp = client.environments.files.list(
+            environment=env_id,
+            path="workspace",
+        )
+        print("\nWorkspace files:")
+        for entry in files_resp.files or []:
+            print(f"- {entry.name} ({entry.path}, {entry.size_bytes} bytes)")
+
+        # Download a generated artifact directly from the sandbox as bytes.
+        data = client.environments.files.download(
+            environment=env_id,
+            path="workspace/fibonacci.txt",
+        )
+        print("\nDownloaded workspace/fibonacci.txt:")
+        print(data.decode("utf-8"))
+finally:
+    # Always delete remote sandboxes when done to avoid lingering compute charges.
+    if env_id:
+        client.environments.delete(id=env_id)
+        print(f"Deleted environment: {env_id}")
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run managed-agents-antigravity.py
+Interaction ID: int_01j9abc234def56789
+Environment ID: env_01j9xyz890uvw12345
+
+Turn 1 output:
+I created `generate_fibonacci.py`, ran it to write the first 20 Fibonacci numbers to `fibonacci.txt`, and verified that all 20 lines match the sequence from 0 to 4181.
+
+Turn 2 output:
+Updated `fibonacci.txt` with a summary header showing 20 numbers and a total sum of 10945.
+
+Workspace files:
+- fibonacci.txt (workspace/fibonacci.txt, 148 bytes)
+- generate_fibonacci.py (workspace/generate_fibonacci.py, 286 bytes)
+
+Downloaded workspace/fibonacci.txt:
+# First 20 Fibonacci numbers (count=20, sum=10945)
+0
+1
+1
+2
+3
+5
+8
+13
+21
+34
+55
+89
+144
+233
+377
+610
+987
+1597
+2584
+4181
+
+Deleted environment: env_01j9xyz890uvw12345
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/managed-agents-quickstart
+- https://aistudio.google.com/docs/antigravity-agent
+- https://aistudio.google.com/docs/agent-environment
+
+### Computer Use Agent
+
+Drive a real Chromium browser with Playwright by pairing screenshots with the built-in computer_use tool and a bounded action loop.
+
+```python
+import base64
+import json
+
+from google import genai
+from playwright.sync_api import Page, sync_playwright
+
+VIEWPORT_WIDTH = 1440
+VIEWPORT_HEIGHT = 900
+MAX_TURNS = 5
+
+# Computer Use works on the default v1 Interactions endpoint.
+# gemini-4-neon requires a paid tier; swap in "gemini-helium" on the free tier.
+client = genai.Client()
+MODEL = "gemini-4-neon"
+
+# Declare the built-in browser computer_use tool with prompt injection detection enabled.
+tools = [
+    {
+        "type": "computer_use",
+        "environment": "browser",
+        "enable_prompt_injection_detection": True,
+    }
+]
+
+
+def denormalize(x: int, y: int) -> tuple[int, int]:
+    """Convert normalized 0-999 coordinates into viewport pixels."""
+    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)
+
+
+def execute_browser_action(page: Page, name: str, args: dict[str, object]) -> None:
+    """Execute a single Computer Use function_call against the Playwright page."""
+    if name == "navigate":
+        page.goto(str(args["url"]), wait_until="domcontentloaded")
+    elif name == "click":
+        px, py = denormalize(int(args["x"]), int(args["y"]))
+        page.mouse.click(px, py)
+    elif name == "type":
+        if "x" in args and "y" in args:
+            px, py = denormalize(int(args["x"]), int(args["y"]))
+            page.mouse.click(px, py)
+        page.keyboard.type(str(args.get("text", "")))
+        if args.get("press_enter"):
+            page.keyboard.press("Enter")
+    elif name == "scroll":
+        if "x" in args and "y" in args:
+            px, py = denormalize(int(args["x"]), int(args["y"]))
+            page.mouse.move(px, py)
+        mag = int(args.get("magnitude_in_pixels", 400))
+        direction = str(args.get("direction", "down"))
+        dx = -mag if direction == "left" else mag if direction == "right" else 0
+        dy = -mag if direction == "up" else mag if direction == "down" else 0
+        page.mouse.wheel(dx, dy)
+    elif name == "go_back":
+        page.go_back(wait_until="domcontentloaded")
+    elif name == "wait":
+        seconds = float(args.get("seconds", 1))
+        page.wait_for_timeout(int(seconds * 1000))
+
+
+def capture_screenshot_b64(page: Page) -> str:
+    """Return the current page screenshot as a base64-encoded PNG string."""
+    return base64.b64encode(page.screenshot(type="png")).decode("ascii")
+
+
+# Launch a headless Chromium browser and run a bounded agent loop.
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    page = browser.new_page(viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT})
+    page.goto("https://example.com", wait_until="domcontentloaded")
+
+    # Send the initial screenshot alongside the user's goal.
+    interaction = client.interactions.create(
+        model=MODEL,
+        tools=tools,
+        input=[
+            {
+                "type": "text",
+                "text": "Open the 'More information...' link on this page and summarize the destination.",
+            },
+            {
+                "type": "image",
+                "data": capture_screenshot_b64(page),
+                "mime_type": "image/png",
+            },
+        ],
+    )
+
+    for turn in range(1, MAX_TURNS + 1):
+        # Computer Use actions arrive as standard function_call steps.
+        function_calls = [
+            step for step in (interaction.steps or []) if step.type == "function_call"
+        ]
+        if not function_calls:
+            print(f"\nFinal answer (turn {turn}):\n{interaction.output_text}")
+            break
+
+        tool_results = []
+        for step in function_calls:
+            args = step.arguments or {}
+            intent = args.get("intent", "")
+            print(f"Turn {turn} action: {step.name}({args}) {f'- {intent}' if intent else ''}")
+
+            # Handle safety confirmations before executing sensitive browser actions.
+            extra: dict[str, object] = {}
+            safety = args.get("safety_decision")
+            if isinstance(safety, dict) and safety.get("decision") == "require_confirmation":
+                explanation = safety.get("explanation", "Sensitive action requested.")
+                confirm = input(f"Safety check: {explanation}\nAllow action? [y/N]: ").strip().lower()
+                if confirm != "y":
+                    extra["error"] = "Action denied by user."
+                    tool_results.append(
+                        {
+                            "type": "function_result",
+                            "name": step.name,
+                            "call_id": step.id,
+                            "result": [{"type": "text", "text": json.dumps({"url": page.url, **extra})}],
+                        }
+                    )
+                    continue
+                extra["safety_acknowledgement"] = True
+
+            execute_browser_action(page, step.name, args)
+            page.wait_for_timeout(500)
+
+            # Return the updated URL and fresh screenshot as a function_result.
+            tool_results.append(
+                {
+                    "type": "function_result",
+                    "name": step.name,
+                    "call_id": step.id,
+                    "result": [
+                        {"type": "text", "text": json.dumps({"url": page.url, **extra})},
+                        {
+                            "type": "image",
+                            "data": capture_screenshot_b64(page),
+                            "mime_type": "image/png",
+                        },
+                    ],
+                }
+            )
+
+        # Pass previous_interaction_id and re-pass tools on every follow-up turn.
+        interaction = client.interactions.create(
+            model=MODEL,
+            previous_interaction_id=interaction.id,
+            tools=tools,
+            input=tool_results,
+        )
+    else:
+        print(f"\nReached max turns ({MAX_TURNS}). Last output:\n{interaction.output_text}")
+
+    browser.close()
+```
+
+```shell
+$ uv pip install google-genai playwright
+$ uv run playwright install chromium
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run computer-use.py
+Turn 1 action: click({'x': 312, 'y': 268, 'intent': "Click the 'More information...' link"}) - Click the 'More information...' link
+
+Final answer (turn 2):
+The link leads to IANA's Example Domains page (https://www.iana.org/help/example-domains), which explains that domains like example.com, example.net, and example.org are reserved under RFC 2606 and RFC 6761 for documentation and testing without requiring prior coordination.
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/computer-use
+
 ## Tokens, Models & Caching
 
 Inspecting model limits, counting text and multimodal tokens, and Gemini 4 implicit context caching.
@@ -2774,7 +3507,7 @@ For more information, see the official documentation:
 
 ## Production & Ecosystem
 
-Retries and error handling, async requests, Batch API and Flex/Priority tiers, multimodal embeddings, safety settings, and LiteLLM.
+Retries and error handling, async requests, Batch API and Flex/Priority tiers, webhooks, multimodal embeddings, safety settings, OpenAI compatibility, and LiteLLM.
 
 ### Rate limits and retries
 
@@ -2965,6 +3698,129 @@ For more information, see the official documentation:
 - https://aistudio.google.com/docs/flex-inference
 - https://aistudio.google.com/docs/priority-inference
 
+### Event-driven webhooks
+
+Receive push notifications for background interactions and batch jobs with static webhooks, dynamic per-request webhooks, and HMAC-SHA256 verification.
+
+```python
+import base64
+import hashlib
+import hmac
+import time
+
+from google import genai
+
+# Initialize the default v1 client using GEMINI_API_KEY from the environment.
+client = genai.Client()
+
+
+# Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.
+# Static webhooks sign payloads with HMAC-SHA256 ("v1,..."), whereas dynamic webhooks
+# sign payloads with Ed25519 keys published via JWKS ("v1a,...").
+def verify_static_webhook(
+    raw_body: bytes,
+    webhook_id: str,
+    timestamp: str,
+    signature_header: str,
+    secret: str,
+) -> bool:
+    try:
+        ts = int(timestamp)
+    except ValueError:
+        return False
+
+    # Reject deliveries outside a 5-minute replay window.
+    if abs(time.time() - ts) > 300:
+        return False
+
+    # Decode the signing secret after stripping the "whsec_" prefix.
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    signed_content = f"{webhook_id}.{timestamp}.".encode() + raw_body
+    expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()
+
+    # The webhook-signature header may hold space-separated versioned signatures during rotation.
+    for entry in signature_header.split(" "):
+        version, _, sig = entry.partition(",")
+        if version == "v1" and hmac.compare_digest(sig, expected):
+            return True
+    return False
+
+
+# 1. Static webhook lifecycle: register an endpoint for project-wide events.
+wh = client.webhooks.create(
+    name="nightly-jobs",
+    uri="https://my-api.example.com/gemini-webhook",
+    subscribed_events=[
+        "interaction.completed",
+        "interaction.failed",
+        "batch.succeeded",
+    ],
+)
+
+try:
+    # Store new_signing_secret immediately — the API returns it ONLY ONCE at creation time.
+    signing_secret = wh.new_signing_secret
+    print(f"Created static webhook: {wh.id} (secret received: {bool(signing_secret)})")
+
+    # List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).
+    for existing in client.webhooks.list().webhooks or []:
+        print(f"Registered webhook: {existing.id} -> {existing.uri}")
+
+    # Send a test delivery to confirm your endpoint accepts and verifies webhook requests.
+    client.webhooks.ping(id=wh.id)
+    print(f"Sent ping event to {wh.id}")
+
+    # 2. Dynamic per-request webhook: attach a destination URL to a single background interaction.
+    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),
+    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).
+    interaction = client.interactions.create(
+        model="gemini-helium",
+        input="Write a concise release checklist for a Python package.",
+        background=True,
+        webhook_config={
+            "uris": ["https://my-api.example.com/gemini-dynamic"],
+            "user_metadata": {"job_group": "release-prep"},
+        },
+    )
+    print(f"Started background interaction: {interaction.id}")
+
+    # 3. Demonstrate static webhook HMAC-SHA256 verification locally with a sample payload.
+    if signing_secret:
+        sample_body = b'{"type":"interaction.completed","id":"int_123"}'
+        sample_id = "msg_01HZY9W7EXAMPLE"
+        sample_ts = str(int(time.time()))
+        key = base64.b64decode(signing_secret.removeprefix("whsec_"))
+        digest = hmac.new(
+            key,
+            f"{sample_id}.{sample_ts}.".encode() + sample_body,
+            hashlib.sha256,
+        ).digest()
+        sig_header = f"v1,{base64.b64encode(digest).decode()}"
+        is_valid = verify_static_webhook(
+            sample_body, sample_id, sample_ts, sig_header, signing_secret
+        )
+        print(f"Sample static webhook signature valid: {is_valid}")
+finally:
+    # Clean up the demo static webhook so it does not linger on your project.
+    client.webhooks.delete(id=wh.id)
+    print(f"Deleted static webhook: {wh.id}")
+```
+
+```shell
+$ uv pip install google-genai
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run webhooks.py
+Created static webhook: webhooks/wh_01J9EXAMPLE8A2B (secret received: True)
+Registered webhook: webhooks/wh_01J9EXAMPLE8A2B -> https://my-api.example.com/gemini-webhook
+Sent ping event to webhooks/wh_01J9EXAMPLE8A2B
+Started background interaction: interactions/int_01J9EXAMPLE4C5D
+Sample static webhook signature valid: True
+Deleted static webhook: webhooks/wh_01J9EXAMPLE8A2B
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/webhooks
+
 ### Multimodal and text embeddings
 
 Generate normalized text and multimodal embeddings in a shared vector space using gemini-embedding-2.
@@ -3083,6 +3939,83 @@ Welcome! Treat everyone with respect, assume good intent when reading replies, a
 
 For more information, see the official documentation:
 - https://aistudio.google.com/docs/safety-settings
+
+### OpenAI SDK compatibility
+
+Call Gemini chat completions, reasoning controls, Pydantic structured outputs, and embeddings through the OpenAI Python SDK.
+
+```python
+import os
+
+from openai import OpenAI
+from pydantic import BaseModel
+
+# Point the standard OpenAI client at Gemini's OpenAI-compatible endpoint using your Gemini API key.
+client = OpenAI(
+    api_key=os.environ["GEMINI_API_KEY"],
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+)
+
+# 1. Chat completions with reasoning_effort mapped to Gemini's thinking_level.
+# Supported values map to thinking levels ("low", "medium", "high");
+# "minimal" is only supported on "gemini-helium" (which also works on the free tier).
+chat = client.chat.completions.create(
+    model="gemini-4-neon",
+    reasoning_effort="medium",
+    messages=[
+        {"role": "system", "content": "You are a concise software architecture advisor."},
+        {
+            "role": "user",
+            "content": "Give two practical reasons to prefer idempotent webhook handlers.",
+        },
+    ],
+)
+print(chat.choices[0].message.content)
+
+
+# 2. Structured outputs with Pydantic using client.beta.chat.completions.parse.
+class CalendarEvent(BaseModel):
+    name: str
+    date: str
+    participants: list[str]
+
+
+completion = client.beta.chat.completions.parse(
+    model="gemini-helium",
+    messages=[
+        {"role": "system", "content": "Extract the event details."},
+        {
+            "role": "user",
+            "content": "Alice and Bob are hosting a Gemini API workshop on Friday, June 12.",
+        },
+    ],
+    response_format=CalendarEvent,
+)
+event = completion.choices[0].message.parsed
+print(f"\nParsed event: {event}")
+
+# 3. Embeddings through the same OpenAI client using gemini-embedding-2.
+embedding = client.embeddings.create(
+    model="gemini-embedding-2",
+    input="Gemini works with the OpenAI Python SDK.",
+)
+print(f"\nEmbedding vector dimension: {len(embedding.data[0].embedding)}")
+```
+
+```shell
+$ uv pip install openai pydantic
+$ export GEMINI_API_KEY="your-api-key"
+$ uv run openai-compatibility.py
+1. Safe retries: webhook providers retry failed or timed-out deliveries, so an idempotent handler avoids duplicate writes or charges.
+2. Out-of-order resilience: keying updates on event IDs and timestamps prevents stale retries from overwriting newer state.
+
+Parsed event: name='Gemini API workshop' date='Friday, June 12' participants=['Alice', 'Bob']
+
+Embedding vector dimension: 3072
+```
+
+For more information, see the official documentation:
+- https://aistudio.google.com/docs/openai
 
 ### Using Gemini with LiteLLM
 

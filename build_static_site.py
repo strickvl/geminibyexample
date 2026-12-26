@@ -472,17 +472,10 @@ def generate_index_html(
 
         f.write(f"""
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Gemini is Google's family of multimodal AI models for text, reasoning, code, images, audio, video, and agents. Visit the <a href="{OFFICIAL_DOCS_URL}" target="_blank" rel="noopener noreferrer">official Gemini API documentation</a> to learn more.
+                Gemini by Example is a hands-on introduction to the Google Gemini API in Python using annotated example programs, inspired by <a href="https://gobyexample.com" target="_blank" rel="noopener noreferrer">gobyexample.com</a>. Visit the <a href="{OFFICIAL_DOCS_URL}" target="_blank" rel="noopener noreferrer">official docs</a> to learn more.
             </p>
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Gemini by Example is a hands-on introduction to the Google Gemini API in Python using annotated code examples. Start with the <a href="{escape(examples[0]["id"])}/">first example</a>
-                or browse the sections below. This site takes inspiration from <a href="https://gobyexample.com" target="_blank" rel="noopener noreferrer">gobyexample.com</a>. You can use the left and right arrow keys to move between examples.
-            </p>
-            <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Examples assume Python <code>&gt;=3.11</code>, the latest <a href="https://pypi.org/project/google-genai/" target="_blank" rel="noopener noreferrer"><code>google-genai</code></a> SDK (<code>&gt;=3.12.0</code>), and a <code>GEMINI_API_KEY</code> environment variable. New workflows default to the <strong>Interactions API</strong> (<code>client.interactions.create</code>), with <code>client.models.*</code> used where appropriate.
-            </p>
-            <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                <strong>Model choices:</strong> Introductory examples use <code>gemini-helium</code> so they work out of the box on both free and paid API keys. Heavier reasoning, tool-use, code-execution, and context-caching examples use <code>gemini-4-neon</code> (paid tier — swap to <code>gemini-helium</code> on a free key), while high-volume demos use <code>gemini-3.5-flash-lite</code>.
+                New to Gemini? Start with <a href="{escape(examples[0]["id"])}/">{escape(examples[0]["title"])}</a> or browse the sections below. Use the left and right arrow keys to move between examples.
             </p>
             <div style="margin-top: 20px;">
 """)

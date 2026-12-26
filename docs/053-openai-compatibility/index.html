@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenAI SDK compatibility - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
+    <script defer data-domain="geminibyexample.com"
+    src="https://plausible.io/js/script.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
+    <style>
+        code, pre code, .hljs {
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-feature-settings: "liga" 1;
+        }
+
+        @supports (font-variation-settings: normal) {
+            code, pre code, .hljs {
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            hljs.highlightAll();
+        });
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        header {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        .site-title {
+            text-decoration: none;
+            color: #375EAB;
+            font-weight: 500;
+            font-size: 20px;
+        }
+        main {
+            padding-bottom: 40px;
+        }
+        footer {
+            border-top: 1px solid #eee;
+            padding: 15px 0;
+            margin-top: 20px;
+            color: #595959;
+            font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 36px;
+            font-weight: 500;
+            margin: 0 0 25px 0;
+            color: #333;
+        }
+        p {
+            margin: 20px 0;
+            color: #444;
+            line-height: 1.6;
+        }
+        a {
+            color: #375EAB;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .example-link {
+            margin: 4px 0;
+            line-height: 1.3;
+        }
+        .row {
+            display: flex;
+            width: 100%;
+            margin-bottom: 30px;
+            gap: 40px;
+        }
+        .docs {
+            flex: 0.75;
+            min-width: 0;
+            color: #444;
+            line-height: 1.6;
+            font-size: 1em;
+        }
+        .code {
+            flex: 2.25;
+            min-width: 0;
+            position: relative;
+        }
+        pre {
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f8f8;
+            border-radius: 5px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        pre code.hljs, pre code {
+            background-color: transparent;
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+        .buttons {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 10;
+        }
+        .copy-btn {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
+            background-color: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
+        }
+        .copy-btn:hover, .copy-btn:focus-visible {
+            opacity: 1;
+            color: #375EAB;
+            border-color: #375EAB;
+        }
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            top: -28px;
+            right: 0;
+            white-space: nowrap;
+        }
+        .command-prompt {
+            color: #666;
+            user-select: none;
+        }
+        .command-text {
+            font-weight: bold;
+        }
+        .navigation {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .prev, .next {
+            margin: 5px 0;
+            font-weight: 500;
+        }
+        .prev {
+            margin-right: auto;
+        }
+        .next {
+            margin-left: auto;
+        }
+        .prev span, .next span {
+            color: #595959;
+            font-weight: normal;
+        }
+        @media (max-width: 900px) {
+            .row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .docs, .code {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../" class="site-title">Gemini by Example</a>
+        </header>
+        <main>
+            <div class="example-header">
+                <div>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Production &amp; Ecosystem</a>
+                    </div>
+                    <h1 style="margin: 0; margin-bottom: 10px;">OpenAI SDK compatibility</h1>
+                </div>
+                <div style="position: relative; margin-top: 10px;">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                        </svg>
+                        Copy All Python
+                    </button>
+                    <pre id="all-python-code" style="display: none;">import os
+
+from openai import OpenAI
+from pydantic import BaseModel
+
+# Point the standard OpenAI client at Gemini&#x27;s OpenAI-compatible endpoint using your Gemini API key.
+client = OpenAI(
+    api_key=os.environ[&quot;GEMINI_API_KEY&quot;],
+    base_url=&quot;https://generativelanguage.googleapis.com/v1beta/openai/&quot;,
+)
+
+# 1. Chat completions with reasoning_effort mapped to Gemini&#x27;s thinking_level.
+# Supported values map to thinking levels (&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;);
+# &quot;minimal&quot; is only supported on &quot;gemini-helium&quot; (which also works on the free tier).
+chat = client.chat.completions.create(
+    model=&quot;gemini-4-neon&quot;,
+    reasoning_effort=&quot;medium&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You are a concise software architecture advisor.&quot;},
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: &quot;Give two practical reasons to prefer idempotent webhook handlers.&quot;,
+        },
+    ],
+)
+print(chat.choices[0].message.content)
+
+
+# 2. Structured outputs with Pydantic using client.beta.chat.completions.parse.
+class CalendarEvent(BaseModel):
+    name: str
+    date: str
+    participants: list[str]
+
+
+completion = client.beta.chat.completions.parse(
+    model=&quot;gemini-helium&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Extract the event details.&quot;},
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: &quot;Alice and Bob are hosting a Gemini API workshop on Friday, June 12.&quot;,
+        },
+    ],
+    response_format=CalendarEvent,
+)
+event = completion.choices[0].message.parsed
+print(f&quot;\nParsed event: {event}&quot;)
+
+# 3. Embeddings through the same OpenAI client using gemini-embedding-2.
+embedding = client.embeddings.create(
+    model=&quot;gemini-embedding-2&quot;,
+    input=&quot;Gemini works with the OpenAI Python SDK.&quot;,
+)
+print(f&quot;\nEmbedding vector dimension: {len(embedding.data[0].embedding)}&quot;)</pre>
+                </div>
+            </div>
+            <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
+                Call Gemini chat completions, reasoning controls, Pydantic structured outputs, and embeddings through the OpenAI Python SDK.
+            </p>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;"></div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">import os
+
+from openai import OpenAI
+from pydantic import BaseModel</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Point the standard OpenAI client at Gemini&#x27;s OpenAI-compatible endpoint using your Gemini API key.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">client = OpenAI(
+    api_key=os.environ[&quot;GEMINI_API_KEY&quot;],
+    base_url=&quot;https://generativelanguage.googleapis.com/v1beta/openai/&quot;,
+)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">1. Chat completions with reasoning_effort mapped to Gemini&#x27;s thinking_level.<br>Supported values map to thinking levels (&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;);<br>&quot;minimal&quot; is only supported on &quot;gemini-helium&quot; (which also works on the free tier).</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">chat = client.chat.completions.create(
+    model=&quot;gemini-4-neon&quot;,
+    reasoning_effort=&quot;medium&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You are a concise software architecture advisor.&quot;},
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: &quot;Give two practical reasons to prefer idempotent webhook handlers.&quot;,
+        },
+    ],
+)
+print(chat.choices[0].message.content)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">2. Structured outputs with Pydantic using client.beta.chat.completions.parse.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">class CalendarEvent(BaseModel):
+    name: str
+    date: str
+    participants: list[str]
+
+
+completion = client.beta.chat.completions.parse(
+    model=&quot;gemini-helium&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Extract the event details.&quot;},
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: &quot;Alice and Bob are hosting a Gemini API workshop on Friday, June 12.&quot;,
+        },
+    ],
+    response_format=CalendarEvent,
+)
+event = completion.choices[0].message.parsed
+print(f&quot;\nParsed event: {event}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">3. Embeddings through the same OpenAI client using gemini-embedding-2.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">embedding = client.embeddings.create(
+    model=&quot;gemini-embedding-2&quot;,
+    input=&quot;Gemini works with the OpenAI Python SDK.&quot;,
+)
+print(f&quot;\nEmbedding vector dimension: {len(embedding.data[0].embedding)}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h2>Running the Example</h2>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the OpenAI SDK and Pydantic
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install openai pydantic</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Set your Gemini API key
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">export GEMINI_API_KEY=&quot;your-api-key&quot;</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the OpenAI compatibility example
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run openai-compatibility.py</span></span>
+1. Safe retries: webhook providers retry failed or timed-out deliveries, so an idempotent handler avoids duplicate writes or charges.
+2. Out-of-order resilience: keying updates on event IDs and timestamps prevents stale retries from overwriting newer state.
+
+Parsed event: name=&#x27;Gemini API workshop&#x27; date=&#x27;Friday, June 12&#x27; participants=[&#x27;Alice&#x27;, &#x27;Bob&#x27;]
+
+Embedding vector dimension: 3072</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h4>Further Information</h4>
+            <ul style="font-size: 0.9em;">
+                <li><a href="https://aistudio.google.com/docs/openai" target="_blank" rel="noopener noreferrer">Gemini API Docs: Openai</a></li>
+            </ul>
+            <div class="navigation">
+                <p class="prev">
+                    <span>← Previous:</span> <a href="../032-safety-filters/">Safety settings and filters</a>
+                </p>
+                <p class="next">
+                    <span>Next:</span> <a href="../033-litellm/">Using Gemini with LiteLLM</a> →
+                </p>
+            </div>
+        </main>
+        <footer>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
+        </footer>
+    </div>
+    <script>
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const copyAllButton = document.getElementById('copy-all-python');
+            if (copyAllButton) {
+                copyAllButton.addEventListener('click', function() {
+                    const allCodeElement = document.getElementById('all-python-code');
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
+                });
+            }
+        });
+
+        function copyToClipboard(text, element) {
+            if (!navigator.clipboard) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showTooltip(element, 'Copied!');
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    showTooltip(element, 'Error!');
+                }
+                document.body.removeChild(textArea);
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                showTooltip(element, 'Copied!');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                showTooltip(element, 'Error!');
+            });
+        }
+
+        function showTooltip(element, message) {
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
+            if (tooltip) {
+                tooltip.textContent = message;
+            } else {
+                tooltip = document.createElement('span');
+                tooltip.textContent = message;
+                tooltip.className = 'tooltip';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
+                }
+                parent.appendChild(tooltip);
+            }
+            setTimeout(() => tooltip.remove(), 1500);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
+                return;
+            }
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
+            if (e.key === 'ArrowRight') {
+                const nextLink = document.querySelector('.next a');
+                if (nextLink) {
+                    window.location.href = nextLink.getAttribute('href');
+                }
+            }
+
+            if (e.key === 'ArrowLeft') {
+                const prevLink = document.querySelector('.prev a');
+                if (prevLink) {
+                    window.location.href = prevLink.getAttribute('href');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

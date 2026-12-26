@@ -1,6 +1,197 @@
 {
   "examples": [
     {
+      "id": "000-api-keys-and-setup",
+      "title": "API keys, setup & model choices",
+      "description": "Understand Gemini API key types, environment variable precedence, v1 vs v1beta endpoints, and which model to pick across free and paid tiers.",
+      "order": 0,
+      "python_filename": "api-keys-and-setup.py",
+      "raw_python_code": "import os\n\nfrom google import genai\n\n# 1. Environment variable precedence: GOOGLE_API_KEY vs GEMINI_API_KEY.\n# genai.Client() checks GOOGLE_API_KEY first, then GEMINI_API_KEY.\n# If both are set in your shell, GOOGLE_API_KEY wins and the SDK logs a warning\u2014\n# a common reason requests hit the wrong Google Cloud project or billing tier.\ngoogle_key = os.getenv(\"GOOGLE_API_KEY\")\ngemini_key = os.getenv(\"GEMINI_API_KEY\")\n\nif google_key and gemini_key:\n    print(\"Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set; GOOGLE_API_KEY wins.\")\nelif google_key:\n    print(\"Auth source: GOOGLE_API_KEY\")\nelif gemini_key:\n    print(\"Auth source: GEMINI_API_KEY\")\nelse:\n    raise SystemExit(\n        \"No key found. Create an Authorization key at https://aistudio.google.com/apikey \"\n        \"and run: export GEMINI_API_KEY='your-key'\"\n    )\n\n# 2. Standard keys vs Authorization keys (May 2026+):\n# New keys created in Google AI Studio are service-account-bound Authorization keys,\n# scoped to the Gemini API by default. Unrestricted legacy standard keys are rejected.\n# Tip: brand-new Authorization keys can take up to 60 seconds to activate\u2014if your\n# first call returns HTTP 401 (UNAUTHENTICATED), wait a minute and retry.\n\n# 3. Default v1 client (Python >=3.11, google-genai >=3.12.0).\n# Most examples use the Interactions API (client.interactions.create), which is now\n# Google's default interface; client.models.* handles model metadata, token counting,\n# embeddings, and batches.\nclient = genai.Client()\n\n# 4. Choosing a model (free tier vs paid tier):\n# - gemini-helium: free + paid default used for introductory examples.\n# - gemini-4-neon: flagship paid model used in reasoning, tool-use, code-execution,\n#   and caching examples (swap to gemini-helium if you are on a free key).\n# - gemini-3.5-flash-lite: fastest, lowest-cost model for high-volume tasks.\n# - gemini-4-carbon: heaviest paid model for hard math, science, and SWE.\ninteraction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Reply with OK if my API key works.\",\n    generation_config={\"max_output_tokens\": 32},\n)\nprint(\"v1 Interactions check:\", interaction.output_text.strip())\n\n# 5. v1 vs v1beta endpoints:\n# Starting in google-genai 3.0, the SDK defaults to API version v1.\n# Preview/beta features (Decisions API, Deep Research, TTS, Lyria 4, Live API,\n# Managed Agents, Tool Retrieval, Mid-conversation instructions, and\n# Nano Banana 3 transparency/SVG/masks) require v1beta\u2014either per client below\n# or globally via export GOOGLE_GENAI_API_VERSION=v1beta.\nbeta_client = genai.Client(http_options={\"api_version\": \"v1beta\"})\nprint(\"v1beta client configured for beta/preview endpoints.\")\n\n# 6. Google AI Studio vs Vertex AI:\n# The examples on this site use Google AI Studio API keys (genai.Client()).\n# To run against Vertex AI instead, authenticate with Application Default Credentials\n# and pass vertexai=True, project=\"your-gcp-project\", location=\"global\"\n# (or set GOOGLE_GENAI_USE_VERTEXAI=true).\n",
+      "code_segments": [
+        {
+          "code": "\nimport os\n\nfrom google import genai\n\n",
+          "display_code": "\nimport os\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            7
+          ]
+        },
+        {
+          "code": "# 1. Environment variable precedence: GOOGLE_API_KEY vs GEMINI_API_KEY.\n# genai.Client() checks GOOGLE_API_KEY first, then GEMINI_API_KEY.\n# If both are set in your shell, GOOGLE_API_KEY wins and the SDK logs a warning\u2014\n# a common reason requests hit the wrong Google Cloud project or billing tier.\n",
+          "display_code": "",
+          "annotation": "1. Environment variable precedence: GOOGLE_API_KEY vs GEMINI_API_KEY.\ngenai.Client() checks GOOGLE_API_KEY first, then GEMINI_API_KEY.\nIf both are set in your shell, GOOGLE_API_KEY wins and the SDK logs a warning\u2014\na common reason requests hit the wrong Google Cloud project or billing tier.",
+          "is_comment": true,
+          "start_line": 8,
+          "line_range": [
+            8,
+            11
+          ],
+          "target_line_range": [
+            12,
+            26
+          ]
+        },
+        {
+          "code": "google_key = os.getenv(\"GOOGLE_API_KEY\")\ngemini_key = os.getenv(\"GEMINI_API_KEY\")\n\nif google_key and gemini_key:\n    print(\"Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set; GOOGLE_API_KEY wins.\")\nelif google_key:\n    print(\"Auth source: GOOGLE_API_KEY\")\nelif gemini_key:\n    print(\"Auth source: GEMINI_API_KEY\")\nelse:\n    raise SystemExit(\n        \"No key found. Create an Authorization key at https://aistudio.google.com/apikey \"\n        \"and run: export GEMINI_API_KEY='your-key'\"\n    )\n\n",
+          "display_code": "google_key = os.getenv(\"GOOGLE_API_KEY\")\ngemini_key = os.getenv(\"GEMINI_API_KEY\")\n\nif google_key and gemini_key:\n    print(\"Warning: Both GOOGLE_API_KEY and GEMINI_API_KEY are set; GOOGLE_API_KEY wins.\")\nelif google_key:\n    print(\"Auth source: GOOGLE_API_KEY\")\nelif gemini_key:\n    print(\"Auth source: GEMINI_API_KEY\")\nelse:\n    raise SystemExit(\n        \"No key found. Create an Authorization key at https://aistudio.google.com/apikey \"\n        \"and run: export GEMINI_API_KEY='your-key'\"\n    )\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 12,
+          "line_range": [
+            12,
+            26
+          ]
+        },
+        {
+          "code": "# 2. Standard keys vs Authorization keys (May 2026+):\n# New keys created in Google AI Studio are service-account-bound Authorization keys,\n# scoped to the Gemini API by default. Unrestricted legacy standard keys are rejected.\n# Tip: brand-new Authorization keys can take up to 60 seconds to activate\u2014if your\n# first call returns HTTP 401 (UNAUTHENTICATED), wait a minute and retry.\n",
+          "display_code": "",
+          "annotation": "2. Standard keys vs Authorization keys (May 2026+):\nNew keys created in Google AI Studio are service-account-bound Authorization keys,\nscoped to the Gemini API by default. Unrestricted legacy standard keys are rejected.\nTip: brand-new Authorization keys can take up to 60 seconds to activate\u2014if your\nfirst call returns HTTP 401 (UNAUTHENTICATED), wait a minute and retry.",
+          "is_comment": true,
+          "start_line": 27,
+          "line_range": [
+            27,
+            31
+          ],
+          "target_line_range": [
+            32,
+            32
+          ]
+        },
+        {
+          "code": "\n",
+          "display_code": "\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 32,
+          "line_range": [
+            32,
+            32
+          ]
+        },
+        {
+          "code": "# 3. Default v1 client (Python >=3.11, google-genai >=3.12.0).\n# Most examples use the Interactions API (client.interactions.create), which is now\n# Google's default interface; client.models.* handles model metadata, token counting,\n# embeddings, and batches.\n",
+          "display_code": "",
+          "annotation": "3. Default v1 client (Python >=3.11, google-genai >=3.12.0).\nMost examples use the Interactions API (client.interactions.create), which is now\nGoogle's default interface; client.models.* handles model metadata, token counting,\nembeddings, and batches.",
+          "is_comment": true,
+          "start_line": 33,
+          "line_range": [
+            33,
+            36
+          ],
+          "target_line_range": [
+            37,
+            38
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n",
+          "display_code": "client = genai.Client()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 37,
+          "line_range": [
+            37,
+            38
+          ]
+        },
+        {
+          "code": "# 4. Choosing a model (free tier vs paid tier):\n# - gemini-helium: free + paid default used for introductory examples.\n# - gemini-4-neon: flagship paid model used in reasoning, tool-use, code-execution,\n#   and caching examples (swap to gemini-helium if you are on a free key).\n# - gemini-3.5-flash-lite: fastest, lowest-cost model for high-volume tasks.\n# - gemini-4-carbon: heaviest paid model for hard math, science, and SWE.\n",
+          "display_code": "",
+          "annotation": "4. Choosing a model (free tier vs paid tier):\n- gemini-helium: free + paid default used for introductory examples.\n- gemini-4-neon: flagship paid model used in reasoning, tool-use, code-execution,\n  and caching examples (swap to gemini-helium if you are on a free key).\n- gemini-3.5-flash-lite: fastest, lowest-cost model for high-volume tasks.\n- gemini-4-carbon: heaviest paid model for hard math, science, and SWE.",
+          "is_comment": true,
+          "start_line": 39,
+          "line_range": [
+            39,
+            44
+          ],
+          "target_line_range": [
+            45,
+            51
+          ]
+        },
+        {
+          "code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Reply with OK if my API key works.\",\n    generation_config={\"max_output_tokens\": 32},\n)\nprint(\"v1 Interactions check:\", interaction.output_text.strip())\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=\"gemini-helium\",\n    input=\"Reply with OK if my API key works.\",\n    generation_config={\"max_output_tokens\": 32},\n)\nprint(\"v1 Interactions check:\", interaction.output_text.strip())\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 45,
+          "line_range": [
+            45,
+            51
+          ]
+        },
+        {
+          "code": "# 5. v1 vs v1beta endpoints:\n# Starting in google-genai 3.0, the SDK defaults to API version v1.\n# Preview/beta features (Decisions API, Deep Research, TTS, Lyria 4, Live API,\n# Managed Agents, Tool Retrieval, Mid-conversation instructions, and\n# Nano Banana 3 transparency/SVG/masks) require v1beta\u2014either per client below\n# or globally via export GOOGLE_GENAI_API_VERSION=v1beta.\n",
+          "display_code": "",
+          "annotation": "5. v1 vs v1beta endpoints:\nStarting in google-genai 3.0, the SDK defaults to API version v1.\nPreview/beta features (Decisions API, Deep Research, TTS, Lyria 4, Live API,\nManaged Agents, Tool Retrieval, Mid-conversation instructions, and\nNano Banana 3 transparency/SVG/masks) require v1beta\u2014either per client below\nor globally via export GOOGLE_GENAI_API_VERSION=v1beta.",
+          "is_comment": true,
+          "start_line": 52,
+          "line_range": [
+            52,
+            57
+          ],
+          "target_line_range": [
+            58,
+            60
+          ]
+        },
+        {
+          "code": "beta_client = genai.Client(http_options={\"api_version\": \"v1beta\"})\nprint(\"v1beta client configured for beta/preview endpoints.\")\n\n",
+          "display_code": "beta_client = genai.Client(http_options={\"api_version\": \"v1beta\"})\nprint(\"v1beta client configured for beta/preview endpoints.\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 58,
+          "line_range": [
+            58,
+            60
+          ]
+        },
+        {
+          "code": "# 6. Google AI Studio vs Vertex AI:\n# The examples on this site use Google AI Studio API keys (genai.Client()).\n# To run against Vertex AI instead, authenticate with Application Default Credentials\n# and pass vertexai=True, project=\"your-gcp-project\", location=\"global\"\n# (or set GOOGLE_GENAI_USE_VERTEXAI=true).\n",
+          "display_code": "",
+          "annotation": "6. Google AI Studio vs Vertex AI:\nThe examples on this site use Google AI Studio API keys (genai.Client()).\nTo run against Vertex AI instead, authenticate with Application Default Credentials\nand pass vertexai=True, project=\"your-gcp-project\", location=\"global\"\n(or set GOOGLE_GENAI_USE_VERTEXAI=true).",
+          "is_comment": true,
+          "start_line": 61,
+          "line_range": [
+            61,
+            65
+          ],
+          "target_line_range": [
+            58,
+            60
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK (requires Python >=3.11)",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Create an Authorization key in Google AI Studio (https://aistudio.google.com/apikey)\nand export GEMINI_API_KEY (unset GOOGLE_API_KEY to avoid precedence surprises)",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Verify your key, env-var precedence, and SDK setup",
+          "command": "uv run api-keys-and-setup.py",
+          "output": "Auth source: GEMINI_API_KEY\nv1 Interactions check: OK\nv1beta client configured for beta/preview endpoints."
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/api-key",
+        "https://aistudio.google.com/docs/choosing-a-model",
+        "https://aistudio.google.com/docs/interactions-overview"
+      ],
+      "section_id": "000-getting-started",
+      "section_title": "Getting Started"
+    },
+    {
       "id": "001-basic-generation",
       "title": "Basic text generation",
       "description": "Send a simple prompt to Gemini using the Interactions API and print the response.",
@@ -637,6 +828,206 @@
       "documentation_links": [
         "https://aistudio.google.com/docs/interactions-overview",
         "https://aistudio.google.com/docs/text-generation"
+      ],
+      "section_id": "001-basic-text",
+      "section_title": "Text & Reasoning"
+    },
+    {
+      "id": "050-mid-conversation-instructions",
+      "title": "Mid-Conversation Instructions & Dynamic Tools",
+      "description": "Inject updated developer instructions and add or remove tools mid-conversation with system_input without invalidating the prompt cache.",
+      "order": 50,
+      "python_filename": "mid-conversation-instructions.py",
+      "raw_python_code": "from google import genai\n\n# Mid-conversation system_input steps require the v1beta endpoint.\n# gemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.\nclient = genai.Client(http_options={\"api_version\": \"v1beta\"})\nMODEL = \"gemini-4-neon\"\n\n# Define the initial support tools available at the start of the session.\nget_order_status_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_order_status\",\n    \"description\": \"Look up the current shipping and billing status of an order.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier, e.g. ORD-4281.\"},\n        },\n        \"required\": [\"order_id\"],\n    },\n}\n\nissue_refund_tool = {\n    \"type\": \"function\",\n    \"name\": \"issue_refund\",\n    \"description\": \"Issue a direct refund to the customer's original payment method.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier to refund.\"},\n            \"reason\": {\"type\": \"string\", \"description\": \"Reason for the refund.\"},\n        },\n        \"required\": [\"order_id\"],\n    },\n}\n\n# Define a replacement escalation tool that will be added mid-conversation.\ncreate_escalation_ticket_tool = {\n    \"type\": \"function\",\n    \"name\": \"create_escalation_ticket\",\n    \"description\": \"Escalate a billing or refund request to the billing review team.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier under review.\"},\n            \"summary\": {\"type\": \"string\", \"description\": \"Summary of the customer's request.\"},\n        },\n        \"required\": [\"order_id\", \"summary\"],\n    },\n}\n\noriginal_tools = [get_order_status_tool, issue_refund_tool]\nbase_system_instruction = (\n    \"You are a helpful customer support agent. Answer general policy questions \"\n    \"directly and call tools only when the customer asks you to act on an order.\"\n)\n\n# Turn 1: Start a customer support conversation with the original toolset.\nfirst = client.interactions.create(\n    model=MODEL,\n    system_instruction=base_system_instruction,\n    tools=original_tools,\n    input=\"Hi! If an item from my order arrives damaged, can you process a refund for me?\",\n)\nprint(\"Turn 1:\", first.output_text)\n\n# Turn 2: Inject a system_input step right before user_input to update policy and swap tools.\n# CRITICAL: Keep the exact same top-level system_instruction and tools list (`original_tools`)\n# so the cached prompt prefix stays valid; apply tool changes via removed_tools and added_tools.\nsecond = client.interactions.create(\n    model=MODEL,\n    previous_interaction_id=first.id,\n    system_instruction=base_system_instruction,\n    tools=original_tools,\n    input=[\n        {\n            \"type\": \"system_input\",\n            \"removed_tools\": [{\"type\": \"function\", \"name\": \"issue_refund\"}],\n            \"added_tools\": [create_escalation_ticket_tool],\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": (\n                        \"Account is under billing review. Refunds are paused; \"\n                        \"escalate refund requests instead.\"\n                    ),\n                }\n            ],\n        },\n        {\n            \"type\": \"user_input\",\n            \"content\": [{\"type\": \"text\", \"text\": \"Please refund order ORD-4281.\"}],\n        },\n    ],\n)\n\n# Inspect the model's decision: it should call create_escalation_ticket instead of issue_refund.\nfunction_calls = [step for step in (second.steps or []) if step.type == \"function_call\"]\nif function_calls:\n    for call in function_calls:\n        print(f\"\\nTurn 2 tool call: {call.name}({call.arguments})\")\nelse:\n    print(\"\\nTurn 2 output:\", second.output_text)\n",
+      "code_segments": [
+        {
+          "code": "\nfrom google import genai\n\n",
+          "display_code": "\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            5
+          ]
+        },
+        {
+          "code": "# Mid-conversation system_input steps require the v1beta endpoint.\n# gemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.\n",
+          "display_code": "",
+          "annotation": "Mid-conversation system_input steps require the v1beta endpoint.\ngemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.",
+          "is_comment": true,
+          "start_line": 6,
+          "line_range": [
+            6,
+            7
+          ],
+          "target_line_range": [
+            8,
+            10
+          ]
+        },
+        {
+          "code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\nMODEL = \"gemini-4-neon\"\n\n",
+          "display_code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\nMODEL = \"gemini-4-neon\"\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 8,
+          "line_range": [
+            8,
+            10
+          ]
+        },
+        {
+          "code": "# Define the initial support tools available at the start of the session.\n",
+          "display_code": "",
+          "annotation": "Define the initial support tools available at the start of the session.",
+          "is_comment": true,
+          "start_line": 11,
+          "line_range": [
+            11,
+            11
+          ],
+          "target_line_range": [
+            12,
+            38
+          ]
+        },
+        {
+          "code": "get_order_status_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_order_status\",\n    \"description\": \"Look up the current shipping and billing status of an order.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier, e.g. ORD-4281.\"},\n        },\n        \"required\": [\"order_id\"],\n    },\n}\n\nissue_refund_tool = {\n    \"type\": \"function\",\n    \"name\": \"issue_refund\",\n    \"description\": \"Issue a direct refund to the customer's original payment method.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier to refund.\"},\n            \"reason\": {\"type\": \"string\", \"description\": \"Reason for the refund.\"},\n        },\n        \"required\": [\"order_id\"],\n    },\n}\n\n",
+          "display_code": "get_order_status_tool = {\n    \"type\": \"function\",\n    \"name\": \"get_order_status\",\n    \"description\": \"Look up the current shipping and billing status of an order.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier, e.g. ORD-4281.\"},\n        },\n        \"required\": [\"order_id\"],\n    },\n}\n\nissue_refund_tool = {\n    \"type\": \"function\",\n    \"name\": \"issue_refund\",\n    \"description\": \"Issue a direct refund to the customer's original payment method.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier to refund.\"},\n            \"reason\": {\"type\": \"string\", \"description\": \"Reason for the refund.\"},\n        },\n        \"required\": [\"order_id\"],\n    },\n}\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 12,
+          "line_range": [
+            12,
+            38
+          ]
+        },
+        {
+          "code": "# Define a replacement escalation tool that will be added mid-conversation.\n",
+          "display_code": "",
+          "annotation": "Define a replacement escalation tool that will be added mid-conversation.",
+          "is_comment": true,
+          "start_line": 39,
+          "line_range": [
+            39,
+            39
+          ],
+          "target_line_range": [
+            40,
+            59
+          ]
+        },
+        {
+          "code": "create_escalation_ticket_tool = {\n    \"type\": \"function\",\n    \"name\": \"create_escalation_ticket\",\n    \"description\": \"Escalate a billing or refund request to the billing review team.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier under review.\"},\n            \"summary\": {\"type\": \"string\", \"description\": \"Summary of the customer's request.\"},\n        },\n        \"required\": [\"order_id\", \"summary\"],\n    },\n}\n\noriginal_tools = [get_order_status_tool, issue_refund_tool]\nbase_system_instruction = (\n    \"You are a helpful customer support agent. Answer general policy questions \"\n    \"directly and call tools only when the customer asks you to act on an order.\"\n)\n\n",
+          "display_code": "create_escalation_ticket_tool = {\n    \"type\": \"function\",\n    \"name\": \"create_escalation_ticket\",\n    \"description\": \"Escalate a billing or refund request to the billing review team.\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier under review.\"},\n            \"summary\": {\"type\": \"string\", \"description\": \"Summary of the customer's request.\"},\n        },\n        \"required\": [\"order_id\", \"summary\"],\n    },\n}\n\noriginal_tools = [get_order_status_tool, issue_refund_tool]\nbase_system_instruction = (\n    \"You are a helpful customer support agent. Answer general policy questions \"\n    \"directly and call tools only when the customer asks you to act on an order.\"\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 40,
+          "line_range": [
+            40,
+            59
+          ]
+        },
+        {
+          "code": "# Turn 1: Start a customer support conversation with the original toolset.\n",
+          "display_code": "",
+          "annotation": "Turn 1: Start a customer support conversation with the original toolset.",
+          "is_comment": true,
+          "start_line": 60,
+          "line_range": [
+            60,
+            60
+          ],
+          "target_line_range": [
+            61,
+            68
+          ]
+        },
+        {
+          "code": "first = client.interactions.create(\n    model=MODEL,\n    system_instruction=base_system_instruction,\n    tools=original_tools,\n    input=\"Hi! If an item from my order arrives damaged, can you process a refund for me?\",\n)\nprint(\"Turn 1:\", first.output_text)\n\n",
+          "display_code": "first = client.interactions.create(\n    model=MODEL,\n    system_instruction=base_system_instruction,\n    tools=original_tools,\n    input=\"Hi! If an item from my order arrives damaged, can you process a refund for me?\",\n)\nprint(\"Turn 1:\", first.output_text)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 61,
+          "line_range": [
+            61,
+            68
+          ]
+        },
+        {
+          "code": "# Turn 2: Inject a system_input step right before user_input to update policy and swap tools.\n# CRITICAL: Keep the exact same top-level system_instruction and tools list (`original_tools`)\n# so the cached prompt prefix stays valid; apply tool changes via removed_tools and added_tools.\n",
+          "display_code": "",
+          "annotation": "Turn 2: Inject a system_input step right before user_input to update policy and swap tools.\nCRITICAL: Keep the exact same top-level system_instruction and tools list (`original_tools`)\nso the cached prompt prefix stays valid; apply tool changes via removed_tools and added_tools.",
+          "is_comment": true,
+          "start_line": 69,
+          "line_range": [
+            69,
+            71
+          ],
+          "target_line_range": [
+            72,
+            98
+          ]
+        },
+        {
+          "code": "second = client.interactions.create(\n    model=MODEL,\n    previous_interaction_id=first.id,\n    system_instruction=base_system_instruction,\n    tools=original_tools,\n    input=[\n        {\n            \"type\": \"system_input\",\n            \"removed_tools\": [{\"type\": \"function\", \"name\": \"issue_refund\"}],\n            \"added_tools\": [create_escalation_ticket_tool],\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": (\n                        \"Account is under billing review. Refunds are paused; \"\n                        \"escalate refund requests instead.\"\n                    ),\n                }\n            ],\n        },\n        {\n            \"type\": \"user_input\",\n            \"content\": [{\"type\": \"text\", \"text\": \"Please refund order ORD-4281.\"}],\n        },\n    ],\n)\n\n",
+          "display_code": "second = client.interactions.create(\n    model=MODEL,\n    previous_interaction_id=first.id,\n    system_instruction=base_system_instruction,\n    tools=original_tools,\n    input=[\n        {\n            \"type\": \"system_input\",\n            \"removed_tools\": [{\"type\": \"function\", \"name\": \"issue_refund\"}],\n            \"added_tools\": [create_escalation_ticket_tool],\n            \"content\": [\n                {\n                    \"type\": \"text\",\n                    \"text\": (\n                        \"Account is under billing review. Refunds are paused; \"\n                        \"escalate refund requests instead.\"\n                    ),\n                }\n            ],\n        },\n        {\n            \"type\": \"user_input\",\n            \"content\": [{\"type\": \"text\", \"text\": \"Please refund order ORD-4281.\"}],\n        },\n    ],\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 72,
+          "line_range": [
+            72,
+            98
+          ]
+        },
+        {
+          "code": "# Inspect the model's decision: it should call create_escalation_ticket instead of issue_refund.\n",
+          "display_code": "",
+          "annotation": "Inspect the model's decision: it should call create_escalation_ticket instead of issue_refund.",
+          "is_comment": true,
+          "start_line": 99,
+          "line_range": [
+            99,
+            99
+          ],
+          "target_line_range": [
+            100,
+            105
+          ]
+        },
+        {
+          "code": "function_calls = [step for step in (second.steps or []) if step.type == \"function_call\"]\nif function_calls:\n    for call in function_calls:\n        print(f\"\\nTurn 2 tool call: {call.name}({call.arguments})\")\nelse:\n    print(\"\\nTurn 2 output:\", second.output_text)\n",
+          "display_code": "function_calls = [step for step in (second.steps or []) if step.type == \"function_call\"]\nif function_calls:\n    for call in function_calls:\n        print(f\"\\nTurn 2 tool call: {call.name}({call.arguments})\")\nelse:\n    print(\"\\nTurn 2 output:\", second.output_text)\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 100,
+          "line_range": [
+            100,
+            105
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the example",
+          "command": "uv run mid-conversation-instructions.py",
+          "output": "Turn 1: Yes! If an item arrives damaged, share your order ID and I can look up your order or process a refund for you.\n\nTurn 2 tool call: create_escalation_ticket({'order_id': 'ORD-4281', 'summary': 'Customer requested a refund for order ORD-4281 while account is under billing review.'})"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/mid-conversation-instructions"
       ],
       "section_id": "001-basic-text",
       "section_title": "Text & Reasoning"
@@ -2638,7 +3029,7 @@
         "https://aistudio.google.com/docs/audio"
       ],
       "section_id": "003-basic-audio",
-      "section_title": "Audio & Speech"
+      "section_title": "Audio, Speech & Music"
     },
     {
       "id": "010-audio-transcription",
@@ -2808,7 +3199,7 @@
         "https://aistudio.google.com/docs/audio"
       ],
       "section_id": "003-basic-audio",
-      "section_title": "Audio & Speech"
+      "section_title": "Audio, Speech & Music"
     },
     {
       "id": "042-text-to-speech",
@@ -3009,7 +3400,7 @@
         "https://aistudio.google.com/docs/voice-design"
       ],
       "section_id": "003-basic-audio",
-      "section_title": "Audio & Speech"
+      "section_title": "Audio, Speech & Music"
     },
     {
       "id": "045-live-api-realtime",
@@ -3237,7 +3628,208 @@
         "https://aistudio.google.com/docs/live-api/ephemeral-tokens"
       ],
       "section_id": "003-basic-audio",
-      "section_title": "Audio & Speech"
+      "section_title": "Audio, Speech & Music"
+    },
+    {
+      "id": "051-music-generation-lyria",
+      "title": "Music generation and stem editing with Lyria 4",
+      "description": "Generate full 48 kHz stereo songs and edit individual instrument stems across turns using Lyria 4.",
+      "order": 51,
+      "python_filename": "music-generation-lyria.py",
+      "raw_python_code": "import base64\nfrom pathlib import Path\n\nfrom google import genai\nfrom google.genai import types\n\n# Lyria 4 requires api_version=\"v1beta\" and can take over a minute to compose a full track,\n# so set a 5-minute client timeout (timeout is specified in milliseconds).\n# Lyria 4 is available on the paid tier ($0.10 per turn) and replaces the retired Lyria RealTime model.\nclient = genai.Client(\n    http_options=types.HttpOptions(api_version=\"v1beta\", timeout=300_000)\n)\n\n# Turn 1: generate a 48 kHz stereo song with Lyria 4.\n# Guide track length in the prompt text \u2014 there is no separate duration parameter.\n# By default Lyria 4 returns MP3 audio; pass response_format={\"type\": \"audio\", \"mime_type\": \"audio/wav\"}\n# if you want uncompressed WAV instead.\nturn1 = client.interactions.create(\n    model=\"lyria-4\",\n    input=(\n        \"Compose a 75-second upbeat indie synth-pop track at 118 BPM in D major. \"\n        \"Start with punchy acoustic drums and a warm bassline, build into a bright \"\n        \"synth lead hook around 0:40, and end with a clean fade-out.\"\n    ),\n)\n\n# Decode the base64 audio payload and save the generated song to disk.\nsong_bytes = base64.b64decode(turn1.output_audio.data)\nPath(\"song.mp3\").write_bytes(song_bytes)\nprint(f\"Saved song.mp3 ({len(song_bytes):,} bytes)\")\n\n# Lyria 4 can also return lyrics or arrangement notes in output_text.\nif turn1.output_text:\n    print(f\"Arrangement notes:\\n{turn1.output_text}\")\n\n# Turn 2: edit individual instrument stems across turns by passing previous_interaction_id.\nturn2 = client.interactions.create(\n    model=\"lyria-4\",\n    previous_interaction_id=turn1.id,\n    input=(\n        \"Remove the drums throughout the track and replace the synth lead between \"\n        \"0:40 and 0:55 with a warm electric guitar solo while keeping the bassline intact.\"\n    ),\n)\n\n# Decode and save the stem-edited song to disk.\nedited_bytes = base64.b64decode(turn2.output_audio.data)\nPath(\"song_edited.mp3\").write_bytes(edited_bytes)\nprint(f\"Saved song_edited.mp3 ({len(edited_bytes):,} bytes)\")\n",
+      "code_segments": [
+        {
+          "code": "\nimport base64\nfrom pathlib import Path\n\nfrom google import genai\nfrom google.genai import types\n\n",
+          "display_code": "\nimport base64\nfrom pathlib import Path\n\nfrom google import genai\nfrom google.genai import types\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            9
+          ]
+        },
+        {
+          "code": "# Lyria 4 requires api_version=\"v1beta\" and can take over a minute to compose a full track,\n# so set a 5-minute client timeout (timeout is specified in milliseconds).\n# Lyria 4 is available on the paid tier ($0.10 per turn) and replaces the retired Lyria RealTime model.\n",
+          "display_code": "",
+          "annotation": "Lyria 4 requires api_version=\"v1beta\" and can take over a minute to compose a full track,\nso set a 5-minute client timeout (timeout is specified in milliseconds).\nLyria 4 is available on the paid tier ($0.10 per turn) and replaces the retired Lyria RealTime model.",
+          "is_comment": true,
+          "start_line": 10,
+          "line_range": [
+            10,
+            12
+          ],
+          "target_line_range": [
+            13,
+            16
+          ]
+        },
+        {
+          "code": "client = genai.Client(\n    http_options=types.HttpOptions(api_version=\"v1beta\", timeout=300_000)\n)\n\n",
+          "display_code": "client = genai.Client(\n    http_options=types.HttpOptions(api_version=\"v1beta\", timeout=300_000)\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 13,
+          "line_range": [
+            13,
+            16
+          ]
+        },
+        {
+          "code": "# Turn 1: generate a 48 kHz stereo song with Lyria 4.\n# Guide track length in the prompt text \u2014 there is no separate duration parameter.\n# By default Lyria 4 returns MP3 audio; pass response_format={\"type\": \"audio\", \"mime_type\": \"audio/wav\"}\n# if you want uncompressed WAV instead.\n",
+          "display_code": "",
+          "annotation": "Turn 1: generate a 48 kHz stereo song with Lyria 4.\nGuide track length in the prompt text \u2014 there is no separate duration parameter.\nBy default Lyria 4 returns MP3 audio; pass response_format={\"type\": \"audio\", \"mime_type\": \"audio/wav\"}\nif you want uncompressed WAV instead.",
+          "is_comment": true,
+          "start_line": 17,
+          "line_range": [
+            17,
+            20
+          ],
+          "target_line_range": [
+            21,
+            29
+          ]
+        },
+        {
+          "code": "turn1 = client.interactions.create(\n    model=\"lyria-4\",\n    input=(\n        \"Compose a 75-second upbeat indie synth-pop track at 118 BPM in D major. \"\n        \"Start with punchy acoustic drums and a warm bassline, build into a bright \"\n        \"synth lead hook around 0:40, and end with a clean fade-out.\"\n    ),\n)\n\n",
+          "display_code": "turn1 = client.interactions.create(\n    model=\"lyria-4\",\n    input=(\n        \"Compose a 75-second upbeat indie synth-pop track at 118 BPM in D major. \"\n        \"Start with punchy acoustic drums and a warm bassline, build into a bright \"\n        \"synth lead hook around 0:40, and end with a clean fade-out.\"\n    ),\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 21,
+          "line_range": [
+            21,
+            29
+          ]
+        },
+        {
+          "code": "# Decode the base64 audio payload and save the generated song to disk.\n",
+          "display_code": "",
+          "annotation": "Decode the base64 audio payload and save the generated song to disk.",
+          "is_comment": true,
+          "start_line": 30,
+          "line_range": [
+            30,
+            30
+          ],
+          "target_line_range": [
+            31,
+            34
+          ]
+        },
+        {
+          "code": "song_bytes = base64.b64decode(turn1.output_audio.data)\nPath(\"song.mp3\").write_bytes(song_bytes)\nprint(f\"Saved song.mp3 ({len(song_bytes):,} bytes)\")\n\n",
+          "display_code": "song_bytes = base64.b64decode(turn1.output_audio.data)\nPath(\"song.mp3\").write_bytes(song_bytes)\nprint(f\"Saved song.mp3 ({len(song_bytes):,} bytes)\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 31,
+          "line_range": [
+            31,
+            34
+          ]
+        },
+        {
+          "code": "# Lyria 4 can also return lyrics or arrangement notes in output_text.\n",
+          "display_code": "",
+          "annotation": "Lyria 4 can also return lyrics or arrangement notes in output_text.",
+          "is_comment": true,
+          "start_line": 35,
+          "line_range": [
+            35,
+            35
+          ],
+          "target_line_range": [
+            36,
+            38
+          ]
+        },
+        {
+          "code": "if turn1.output_text:\n    print(f\"Arrangement notes:\\n{turn1.output_text}\")\n\n",
+          "display_code": "if turn1.output_text:\n    print(f\"Arrangement notes:\\n{turn1.output_text}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 36,
+          "line_range": [
+            36,
+            38
+          ]
+        },
+        {
+          "code": "# Turn 2: edit individual instrument stems across turns by passing previous_interaction_id.\n",
+          "display_code": "",
+          "annotation": "Turn 2: edit individual instrument stems across turns by passing previous_interaction_id.",
+          "is_comment": true,
+          "start_line": 39,
+          "line_range": [
+            39,
+            39
+          ],
+          "target_line_range": [
+            40,
+            48
+          ]
+        },
+        {
+          "code": "turn2 = client.interactions.create(\n    model=\"lyria-4\",\n    previous_interaction_id=turn1.id,\n    input=(\n        \"Remove the drums throughout the track and replace the synth lead between \"\n        \"0:40 and 0:55 with a warm electric guitar solo while keeping the bassline intact.\"\n    ),\n)\n\n",
+          "display_code": "turn2 = client.interactions.create(\n    model=\"lyria-4\",\n    previous_interaction_id=turn1.id,\n    input=(\n        \"Remove the drums throughout the track and replace the synth lead between \"\n        \"0:40 and 0:55 with a warm electric guitar solo while keeping the bassline intact.\"\n    ),\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 40,
+          "line_range": [
+            40,
+            48
+          ]
+        },
+        {
+          "code": "# Decode and save the stem-edited song to disk.\n",
+          "display_code": "",
+          "annotation": "Decode and save the stem-edited song to disk.",
+          "is_comment": true,
+          "start_line": 49,
+          "line_range": [
+            49,
+            49
+          ],
+          "target_line_range": [
+            50,
+            52
+          ]
+        },
+        {
+          "code": "edited_bytes = base64.b64decode(turn2.output_audio.data)\nPath(\"song_edited.mp3\").write_bytes(edited_bytes)\nprint(f\"Saved song_edited.mp3 ({len(edited_bytes):,} bytes)\")\n",
+          "display_code": "edited_bytes = base64.b64decode(turn2.output_audio.data)\nPath(\"song_edited.mp3\").write_bytes(edited_bytes)\nprint(f\"Saved song_edited.mp3 ({len(edited_bytes):,} bytes)\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 50,
+          "line_range": [
+            50,
+            52
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key (paid tier required for Lyria 4)",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the Lyria 4 music generation and stem editing example",
+          "command": "uv run music-generation-lyria.py",
+          "output": "Saved song.mp3 (1,842,610 bytes)\nArrangement notes:\nKey: D major | Tempo: 118 BPM | Structure: 8-bar drum & bass intro, synth verse, bright lead hook (0:40-0:55), soft outro fade.\nSaved song_edited.mp3 (1,795,432 bytes)"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/music-generation",
+        "https://aistudio.google.com/docs/lyria-prompt-guide"
+      ],
+      "section_id": "003-basic-audio",
+      "section_title": "Audio, Speech & Music"
     },
     {
       "id": "012-video-q-a",
@@ -4489,6 +5081,180 @@
       "image_data": [],
       "documentation_links": [
         "https://aistudio.google.com/docs/function-calling"
+      ],
+      "section_id": "006-agentic",
+      "section_title": "Tools, Grounding & Agents"
+    },
+    {
+      "id": "049-tool-retrieval",
+      "title": "Dynamic Tool Retrieval",
+      "description": "Defer loading large tool catalogs with defer_loading and tool_search so the model pulls full JSON schemas only for the functions it needs.",
+      "order": 49,
+      "python_filename": "tool-retrieval.py",
+      "raw_python_code": "import json\n\nfrom google import genai\n\n# Dynamic tool retrieval requires the v1beta endpoint.\n# gemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.\nclient = genai.Client(http_options={\"api_version\": \"v1beta\"})\nMODEL = \"gemini-4-neon\"\n\n\n# Implement a local currency conversion function to execute when called.\ndef convert_currency(amount: float, from_currency: str, to_currency: str) -> dict[str, object]:\n    \"\"\"Convert an amount between currencies using sample exchange rates.\"\"\"\n    rates = {(\"USD\", \"EUR\"): 0.92, (\"EUR\", \"USD\"): 1.09, (\"USD\", \"GBP\"): 0.79}\n    rate = rates.get((from_currency.upper(), to_currency.upper()), 1.0)\n    return {\n        \"amount\": amount,\n        \"from_currency\": from_currency.upper(),\n        \"to_currency\": to_currency.upper(),\n        \"rate\": rate,\n        \"converted_amount\": round(amount * rate, 2),\n    }\n\n\n# Enable built-in tool_search alongside deferred function declarations.\n# Only name and short_description are shown up front; full schemas load on demand.\ntools = [\n    {\"type\": \"tool_search\"},\n    {\n        \"type\": \"function\",\n        \"name\": \"convert_currency\",\n        \"short_description\": \"Convert a monetary amount between two currency codes.\",\n        \"description\": \"Convert an amount from one ISO 4217 currency code to another.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"amount\": {\"type\": \"number\", \"description\": \"Monetary amount to convert.\"},\n                \"from_currency\": {\"type\": \"string\", \"description\": \"Source ISO currency code, e.g. USD.\"},\n                \"to_currency\": {\"type\": \"string\", \"description\": \"Target ISO currency code, e.g. EUR.\"},\n            },\n            \"required\": [\"amount\", \"from_currency\", \"to_currency\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"get_flight_status\",\n        \"short_description\": \"Check live departure and arrival status for a flight number.\",\n        \"description\": \"Look up current gate, delay, and status details for a commercial flight.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"flight_number\": {\"type\": \"string\", \"description\": \"Airline flight code, e.g. KL1009.\"},\n                \"date\": {\"type\": \"string\", \"description\": \"Flight date in YYYY-MM-DD format.\"},\n            },\n            \"required\": [\"flight_number\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"create_support_ticket\",\n        \"short_description\": \"Open a new customer support ticket.\",\n        \"description\": \"Create a tracked customer support ticket with priority and summary.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"customer_email\": {\"type\": \"string\", \"description\": \"Customer email address.\"},\n                \"subject\": {\"type\": \"string\", \"description\": \"Short issue summary.\"},\n                \"priority\": {\"type\": \"string\", \"enum\": [\"low\", \"medium\", \"high\"]},\n            },\n            \"required\": [\"customer_email\", \"subject\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"lookup_order_status\",\n        \"short_description\": \"Fetch shipping and delivery status for an order ID.\",\n        \"description\": \"Retrieve fulfillment state, carrier tracking, and ETA for a store order.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier, e.g. ORD-4281.\"},\n            },\n            \"required\": [\"order_id\"],\n        },\n    },\n]\n\n# Turn 1: The model searches the deferred catalog, loads convert_currency, and invokes it.\ninteraction = client.interactions.create(\n    model=MODEL,\n    input=\"Convert 100 USD to EUR.\",\n    tools=tools,\n)\n\ntool_results = []\nfor step in interaction.steps or []:\n    if step.type == \"tool_search_call\":\n        print(\"Tool search requested:\", step.arguments.function_names)\n    elif step.type == \"tool_search_result\":\n        loaded = [fn.name for fn in (step.result or [])]\n        print(\"Loaded tool schemas:\", loaded)\n    elif step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"Function call: {step.name}({args})\")\n        if step.name == \"convert_currency\":\n            result = convert_currency(**args)\n            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n                }\n            )\n\n# Turn 2: Send the function_result back with previous_interaction_id.\n# You must resend the full tools list on follow-up turns; omitting tools returns HTTP 400.\nif tool_results:\n    final = client.interactions.create(\n        model=MODEL,\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=tools,\n    )\n    print(\"\\nFinal answer:\", final.output_text)\nelse:\n    print(\"\\nFinal answer:\", interaction.output_text)\n",
+      "code_segments": [
+        {
+          "code": "\nimport json\n\nfrom google import genai\n\n",
+          "display_code": "\nimport json\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            7
+          ]
+        },
+        {
+          "code": "# Dynamic tool retrieval requires the v1beta endpoint.\n# gemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.\n",
+          "display_code": "",
+          "annotation": "Dynamic tool retrieval requires the v1beta endpoint.\ngemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.",
+          "is_comment": true,
+          "start_line": 8,
+          "line_range": [
+            8,
+            9
+          ],
+          "target_line_range": [
+            10,
+            13
+          ]
+        },
+        {
+          "code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\nMODEL = \"gemini-4-neon\"\n\n\n",
+          "display_code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\nMODEL = \"gemini-4-neon\"\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 10,
+          "line_range": [
+            10,
+            13
+          ]
+        },
+        {
+          "code": "# Implement a local currency conversion function to execute when called.\n",
+          "display_code": "",
+          "annotation": "Implement a local currency conversion function to execute when called.",
+          "is_comment": true,
+          "start_line": 14,
+          "line_range": [
+            14,
+            14
+          ],
+          "target_line_range": [
+            15,
+            27
+          ]
+        },
+        {
+          "code": "def convert_currency(amount: float, from_currency: str, to_currency: str) -> dict[str, object]:\n    \"\"\"Convert an amount between currencies using sample exchange rates.\"\"\"\n    rates = {(\"USD\", \"EUR\"): 0.92, (\"EUR\", \"USD\"): 1.09, (\"USD\", \"GBP\"): 0.79}\n    rate = rates.get((from_currency.upper(), to_currency.upper()), 1.0)\n    return {\n        \"amount\": amount,\n        \"from_currency\": from_currency.upper(),\n        \"to_currency\": to_currency.upper(),\n        \"rate\": rate,\n        \"converted_amount\": round(amount * rate, 2),\n    }\n\n\n",
+          "display_code": "def convert_currency(amount: float, from_currency: str, to_currency: str) -> dict[str, object]:\n    \"\"\"Convert an amount between currencies using sample exchange rates.\"\"\"\n    rates = {(\"USD\", \"EUR\"): 0.92, (\"EUR\", \"USD\"): 1.09, (\"USD\", \"GBP\"): 0.79}\n    rate = rates.get((from_currency.upper(), to_currency.upper()), 1.0)\n    return {\n        \"amount\": amount,\n        \"from_currency\": from_currency.upper(),\n        \"to_currency\": to_currency.upper(),\n        \"rate\": rate,\n        \"converted_amount\": round(amount * rate, 2),\n    }\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 15,
+          "line_range": [
+            15,
+            27
+          ]
+        },
+        {
+          "code": "# Enable built-in tool_search alongside deferred function declarations.\n# Only name and short_description are shown up front; full schemas load on demand.\n",
+          "display_code": "",
+          "annotation": "Enable built-in tool_search alongside deferred function declarations.\nOnly name and short_description are shown up front; full schemas load on demand.",
+          "is_comment": true,
+          "start_line": 28,
+          "line_range": [
+            28,
+            29
+          ],
+          "target_line_range": [
+            30,
+            94
+          ]
+        },
+        {
+          "code": "tools = [\n    {\"type\": \"tool_search\"},\n    {\n        \"type\": \"function\",\n        \"name\": \"convert_currency\",\n        \"short_description\": \"Convert a monetary amount between two currency codes.\",\n        \"description\": \"Convert an amount from one ISO 4217 currency code to another.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"amount\": {\"type\": \"number\", \"description\": \"Monetary amount to convert.\"},\n                \"from_currency\": {\"type\": \"string\", \"description\": \"Source ISO currency code, e.g. USD.\"},\n                \"to_currency\": {\"type\": \"string\", \"description\": \"Target ISO currency code, e.g. EUR.\"},\n            },\n            \"required\": [\"amount\", \"from_currency\", \"to_currency\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"get_flight_status\",\n        \"short_description\": \"Check live departure and arrival status for a flight number.\",\n        \"description\": \"Look up current gate, delay, and status details for a commercial flight.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"flight_number\": {\"type\": \"string\", \"description\": \"Airline flight code, e.g. KL1009.\"},\n                \"date\": {\"type\": \"string\", \"description\": \"Flight date in YYYY-MM-DD format.\"},\n            },\n            \"required\": [\"flight_number\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"create_support_ticket\",\n        \"short_description\": \"Open a new customer support ticket.\",\n        \"description\": \"Create a tracked customer support ticket with priority and summary.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"customer_email\": {\"type\": \"string\", \"description\": \"Customer email address.\"},\n                \"subject\": {\"type\": \"string\", \"description\": \"Short issue summary.\"},\n                \"priority\": {\"type\": \"string\", \"enum\": [\"low\", \"medium\", \"high\"]},\n            },\n            \"required\": [\"customer_email\", \"subject\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"lookup_order_status\",\n        \"short_description\": \"Fetch shipping and delivery status for an order ID.\",\n        \"description\": \"Retrieve fulfillment state, carrier tracking, and ETA for a store order.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier, e.g. ORD-4281.\"},\n            },\n            \"required\": [\"order_id\"],\n        },\n    },\n]\n\n",
+          "display_code": "tools = [\n    {\"type\": \"tool_search\"},\n    {\n        \"type\": \"function\",\n        \"name\": \"convert_currency\",\n        \"short_description\": \"Convert a monetary amount between two currency codes.\",\n        \"description\": \"Convert an amount from one ISO 4217 currency code to another.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"amount\": {\"type\": \"number\", \"description\": \"Monetary amount to convert.\"},\n                \"from_currency\": {\"type\": \"string\", \"description\": \"Source ISO currency code, e.g. USD.\"},\n                \"to_currency\": {\"type\": \"string\", \"description\": \"Target ISO currency code, e.g. EUR.\"},\n            },\n            \"required\": [\"amount\", \"from_currency\", \"to_currency\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"get_flight_status\",\n        \"short_description\": \"Check live departure and arrival status for a flight number.\",\n        \"description\": \"Look up current gate, delay, and status details for a commercial flight.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"flight_number\": {\"type\": \"string\", \"description\": \"Airline flight code, e.g. KL1009.\"},\n                \"date\": {\"type\": \"string\", \"description\": \"Flight date in YYYY-MM-DD format.\"},\n            },\n            \"required\": [\"flight_number\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"create_support_ticket\",\n        \"short_description\": \"Open a new customer support ticket.\",\n        \"description\": \"Create a tracked customer support ticket with priority and summary.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"customer_email\": {\"type\": \"string\", \"description\": \"Customer email address.\"},\n                \"subject\": {\"type\": \"string\", \"description\": \"Short issue summary.\"},\n                \"priority\": {\"type\": \"string\", \"enum\": [\"low\", \"medium\", \"high\"]},\n            },\n            \"required\": [\"customer_email\", \"subject\"],\n        },\n    },\n    {\n        \"type\": \"function\",\n        \"name\": \"lookup_order_status\",\n        \"short_description\": \"Fetch shipping and delivery status for an order ID.\",\n        \"description\": \"Retrieve fulfillment state, carrier tracking, and ETA for a store order.\",\n        \"defer_loading\": True,\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"order_id\": {\"type\": \"string\", \"description\": \"Order identifier, e.g. ORD-4281.\"},\n            },\n            \"required\": [\"order_id\"],\n        },\n    },\n]\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 30,
+          "line_range": [
+            30,
+            94
+          ]
+        },
+        {
+          "code": "# Turn 1: The model searches the deferred catalog, loads convert_currency, and invokes it.\n",
+          "display_code": "",
+          "annotation": "Turn 1: The model searches the deferred catalog, loads convert_currency, and invokes it.",
+          "is_comment": true,
+          "start_line": 95,
+          "line_range": [
+            95,
+            95
+          ],
+          "target_line_range": [
+            96,
+            122
+          ]
+        },
+        {
+          "code": "interaction = client.interactions.create(\n    model=MODEL,\n    input=\"Convert 100 USD to EUR.\",\n    tools=tools,\n)\n\ntool_results = []\nfor step in interaction.steps or []:\n    if step.type == \"tool_search_call\":\n        print(\"Tool search requested:\", step.arguments.function_names)\n    elif step.type == \"tool_search_result\":\n        loaded = [fn.name for fn in (step.result or [])]\n        print(\"Loaded tool schemas:\", loaded)\n    elif step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"Function call: {step.name}({args})\")\n        if step.name == \"convert_currency\":\n            result = convert_currency(**args)\n            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n                }\n            )\n\n",
+          "display_code": "interaction = client.interactions.create(\n    model=MODEL,\n    input=\"Convert 100 USD to EUR.\",\n    tools=tools,\n)\n\ntool_results = []\nfor step in interaction.steps or []:\n    if step.type == \"tool_search_call\":\n        print(\"Tool search requested:\", step.arguments.function_names)\n    elif step.type == \"tool_search_result\":\n        loaded = [fn.name for fn in (step.result or [])]\n        print(\"Loaded tool schemas:\", loaded)\n    elif step.type == \"function_call\":\n        args = step.arguments or {}\n        print(f\"Function call: {step.name}({args})\")\n        if step.name == \"convert_currency\":\n            result = convert_currency(**args)\n            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [{\"type\": \"text\", \"text\": json.dumps(result)}],\n                }\n            )\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 96,
+          "line_range": [
+            96,
+            122
+          ]
+        },
+        {
+          "code": "# Turn 2: Send the function_result back with previous_interaction_id.\n# You must resend the full tools list on follow-up turns; omitting tools returns HTTP 400.\n",
+          "display_code": "",
+          "annotation": "Turn 2: Send the function_result back with previous_interaction_id.\nYou must resend the full tools list on follow-up turns; omitting tools returns HTTP 400.",
+          "is_comment": true,
+          "start_line": 123,
+          "line_range": [
+            123,
+            124
+          ],
+          "target_line_range": [
+            125,
+            134
+          ]
+        },
+        {
+          "code": "if tool_results:\n    final = client.interactions.create(\n        model=MODEL,\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=tools,\n    )\n    print(\"\\nFinal answer:\", final.output_text)\nelse:\n    print(\"\\nFinal answer:\", interaction.output_text)\n",
+          "display_code": "if tool_results:\n    final = client.interactions.create(\n        model=MODEL,\n        previous_interaction_id=interaction.id,\n        input=tool_results,\n        tools=tools,\n    )\n    print(\"\\nFinal answer:\", final.output_text)\nelse:\n    print(\"\\nFinal answer:\", interaction.output_text)\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 125,
+          "line_range": [
+            125,
+            134
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the example",
+          "command": "uv run tool-retrieval.py",
+          "output": "Tool search requested: ['convert_currency']\nLoaded tool schemas: ['convert_currency']\nFunction call: convert_currency({'amount': 100, 'from_currency': 'USD', 'to_currency': 'EUR'})\n\nFinal answer: 100 USD is 92.00 EUR at an exchange rate of 0.92."
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/tool-retrieval"
       ],
       "section_id": "006-agentic",
       "section_title": "Tools, Grounding & Agents"
@@ -5874,6 +6640,465 @@
       "section_title": "Tools, Grounding & Agents"
     },
     {
+      "id": "047-managed-agents-antigravity",
+      "title": "Managed Agents & Antigravity Agent",
+      "description": "Run an autonomous coding agent inside a remote Ubuntu Linux sandbox, continue work across turns, inspect and download generated files, and clean up the environment.",
+      "order": 47,
+      "python_filename": "managed-agents-antigravity.py",
+      "raw_python_code": "from google import genai\n\n# Managed agents and remote sandboxes require the v1beta endpoint.\nclient = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\nAGENT = \"antigravity-preview-09-2026\"\nAGENT_CONFIG = {\n    \"type\": \"antigravity\",\n    \"model\": \"gemini-4-neon\",\n    \"max_total_tokens\": 50000,\n}\n\nenv_id: str | None = None\n\ntry:\n    # Turn 1: Passing environment=\"remote\" provisions a fresh Ubuntu Linux sandbox\n    # with Python and Node pre-installed for the agent to execute code.\n    interaction = client.interactions.create(\n        agent=AGENT,\n        environment=\"remote\",\n        agent_config=AGENT_CONFIG,\n        input=(\n            \"Write a Python script that computes the first 20 Fibonacci numbers, \"\n            \"save the results one per line to fibonacci.txt, and verify the output.\"\n        ),\n    )\n\n    env_id = interaction.environment_id\n    print(f\"Interaction ID: {interaction.id}\")\n    print(f\"Environment ID: {env_id}\")\n    print(f\"\\nTurn 1 output:\\n{interaction.output_text}\")\n\n    # Turn 2: Continue in the same sandbox by passing both previous_interaction_id\n    # and the existing environment ID so files and state stay intact.\n    followup = client.interactions.create(\n        agent=AGENT,\n        previous_interaction_id=interaction.id,\n        environment=env_id,\n        agent_config=AGENT_CONFIG,\n        input=\"Add a short summary header at the top of fibonacci.txt with the total count and sum.\",\n    )\n    print(f\"\\nTurn 2 output:\\n{followup.output_text}\")\n\n    # Inspect the files the agent created inside the remote sandbox workspace.\n    if env_id:\n        files_resp = client.environments.files.list(\n            environment=env_id,\n            path=\"workspace\",\n        )\n        print(\"\\nWorkspace files:\")\n        for entry in files_resp.files or []:\n            print(f\"- {entry.name} ({entry.path}, {entry.size_bytes} bytes)\")\n\n        # Download a generated artifact directly from the sandbox as bytes.\n        data = client.environments.files.download(\n            environment=env_id,\n            path=\"workspace/fibonacci.txt\",\n        )\n        print(\"\\nDownloaded workspace/fibonacci.txt:\")\n        print(data.decode(\"utf-8\"))\nfinally:\n    # Always delete remote sandboxes when done to avoid lingering compute charges.\n    if env_id:\n        client.environments.delete(id=env_id)\n        print(f\"Deleted environment: {env_id}\")\n",
+      "code_segments": [
+        {
+          "code": "\nfrom google import genai\n\n",
+          "display_code": "\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            5
+          ]
+        },
+        {
+          "code": "# Managed agents and remote sandboxes require the v1beta endpoint.\n",
+          "display_code": "",
+          "annotation": "Managed agents and remote sandboxes require the v1beta endpoint.",
+          "is_comment": true,
+          "start_line": 6,
+          "line_range": [
+            6,
+            6
+          ],
+          "target_line_range": [
+            7,
+            18
+          ]
+        },
+        {
+          "code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\nAGENT = \"antigravity-preview-09-2026\"\nAGENT_CONFIG = {\n    \"type\": \"antigravity\",\n    \"model\": \"gemini-4-neon\",\n    \"max_total_tokens\": 50000,\n}\n\nenv_id: str | None = None\n\ntry:\n",
+          "display_code": "client = genai.Client(http_options={\"api_version\": \"v1beta\"})\n\nAGENT = \"antigravity-preview-09-2026\"\nAGENT_CONFIG = {\n    \"type\": \"antigravity\",\n    \"model\": \"gemini-4-neon\",\n    \"max_total_tokens\": 50000,\n}\n\nenv_id: str | None = None\n\ntry:\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 7,
+          "line_range": [
+            7,
+            18
+          ]
+        },
+        {
+          "code": "    # Turn 1: Passing environment=\"remote\" provisions a fresh Ubuntu Linux sandbox\n    # with Python and Node pre-installed for the agent to execute code.\n",
+          "display_code": "",
+          "annotation": "Turn 1: Passing environment=\"remote\" provisions a fresh Ubuntu Linux sandbox\nwith Python and Node pre-installed for the agent to execute code.",
+          "is_comment": true,
+          "start_line": 19,
+          "line_range": [
+            19,
+            20
+          ],
+          "target_line_range": [
+            21,
+            35
+          ]
+        },
+        {
+          "code": "    interaction = client.interactions.create(\n        agent=AGENT,\n        environment=\"remote\",\n        agent_config=AGENT_CONFIG,\n        input=(\n            \"Write a Python script that computes the first 20 Fibonacci numbers, \"\n            \"save the results one per line to fibonacci.txt, and verify the output.\"\n        ),\n    )\n\n    env_id = interaction.environment_id\n    print(f\"Interaction ID: {interaction.id}\")\n    print(f\"Environment ID: {env_id}\")\n    print(f\"\\nTurn 1 output:\\n{interaction.output_text}\")\n\n",
+          "display_code": "    interaction = client.interactions.create(\n        agent=AGENT,\n        environment=\"remote\",\n        agent_config=AGENT_CONFIG,\n        input=(\n            \"Write a Python script that computes the first 20 Fibonacci numbers, \"\n            \"save the results one per line to fibonacci.txt, and verify the output.\"\n        ),\n    )\n\n    env_id = interaction.environment_id\n    print(f\"Interaction ID: {interaction.id}\")\n    print(f\"Environment ID: {env_id}\")\n    print(f\"\\nTurn 1 output:\\n{interaction.output_text}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 21,
+          "line_range": [
+            21,
+            35
+          ]
+        },
+        {
+          "code": "    # Turn 2: Continue in the same sandbox by passing both previous_interaction_id\n    # and the existing environment ID so files and state stay intact.\n",
+          "display_code": "",
+          "annotation": "Turn 2: Continue in the same sandbox by passing both previous_interaction_id\nand the existing environment ID so files and state stay intact.",
+          "is_comment": true,
+          "start_line": 36,
+          "line_range": [
+            36,
+            37
+          ],
+          "target_line_range": [
+            38,
+            46
+          ]
+        },
+        {
+          "code": "    followup = client.interactions.create(\n        agent=AGENT,\n        previous_interaction_id=interaction.id,\n        environment=env_id,\n        agent_config=AGENT_CONFIG,\n        input=\"Add a short summary header at the top of fibonacci.txt with the total count and sum.\",\n    )\n    print(f\"\\nTurn 2 output:\\n{followup.output_text}\")\n\n",
+          "display_code": "    followup = client.interactions.create(\n        agent=AGENT,\n        previous_interaction_id=interaction.id,\n        environment=env_id,\n        agent_config=AGENT_CONFIG,\n        input=\"Add a short summary header at the top of fibonacci.txt with the total count and sum.\",\n    )\n    print(f\"\\nTurn 2 output:\\n{followup.output_text}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 38,
+          "line_range": [
+            38,
+            46
+          ]
+        },
+        {
+          "code": "    # Inspect the files the agent created inside the remote sandbox workspace.\n",
+          "display_code": "",
+          "annotation": "Inspect the files the agent created inside the remote sandbox workspace.",
+          "is_comment": true,
+          "start_line": 47,
+          "line_range": [
+            47,
+            47
+          ],
+          "target_line_range": [
+            48,
+            56
+          ]
+        },
+        {
+          "code": "    if env_id:\n        files_resp = client.environments.files.list(\n            environment=env_id,\n            path=\"workspace\",\n        )\n        print(\"\\nWorkspace files:\")\n        for entry in files_resp.files or []:\n            print(f\"- {entry.name} ({entry.path}, {entry.size_bytes} bytes)\")\n\n",
+          "display_code": "    if env_id:\n        files_resp = client.environments.files.list(\n            environment=env_id,\n            path=\"workspace\",\n        )\n        print(\"\\nWorkspace files:\")\n        for entry in files_resp.files or []:\n            print(f\"- {entry.name} ({entry.path}, {entry.size_bytes} bytes)\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 48,
+          "line_range": [
+            48,
+            56
+          ]
+        },
+        {
+          "code": "        # Download a generated artifact directly from the sandbox as bytes.\n",
+          "display_code": "",
+          "annotation": "Download a generated artifact directly from the sandbox as bytes.",
+          "is_comment": true,
+          "start_line": 57,
+          "line_range": [
+            57,
+            57
+          ],
+          "target_line_range": [
+            58,
+            64
+          ]
+        },
+        {
+          "code": "        data = client.environments.files.download(\n            environment=env_id,\n            path=\"workspace/fibonacci.txt\",\n        )\n        print(\"\\nDownloaded workspace/fibonacci.txt:\")\n        print(data.decode(\"utf-8\"))\nfinally:\n",
+          "display_code": "        data = client.environments.files.download(\n            environment=env_id,\n            path=\"workspace/fibonacci.txt\",\n        )\n        print(\"\\nDownloaded workspace/fibonacci.txt:\")\n        print(data.decode(\"utf-8\"))\nfinally:\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 58,
+          "line_range": [
+            58,
+            64
+          ]
+        },
+        {
+          "code": "    # Always delete remote sandboxes when done to avoid lingering compute charges.\n",
+          "display_code": "",
+          "annotation": "Always delete remote sandboxes when done to avoid lingering compute charges.",
+          "is_comment": true,
+          "start_line": 65,
+          "line_range": [
+            65,
+            65
+          ],
+          "target_line_range": [
+            66,
+            68
+          ]
+        },
+        {
+          "code": "    if env_id:\n        client.environments.delete(id=env_id)\n        print(f\"Deleted environment: {env_id}\")\n",
+          "display_code": "    if env_id:\n        client.environments.delete(id=env_id)\n        print(f\"Deleted environment: {env_id}\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 66,
+          "line_range": [
+            66,
+            68
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the example",
+          "command": "uv run managed-agents-antigravity.py",
+          "output": "Interaction ID: int_01j9abc234def56789\nEnvironment ID: env_01j9xyz890uvw12345\n\nTurn 1 output:\nI created `generate_fibonacci.py`, ran it to write the first 20 Fibonacci numbers to `fibonacci.txt`, and verified that all 20 lines match the sequence from 0 to 4181.\n\nTurn 2 output:\nUpdated `fibonacci.txt` with a summary header showing 20 numbers and a total sum of 10945.\n\nWorkspace files:\n- fibonacci.txt (workspace/fibonacci.txt, 148 bytes)\n- generate_fibonacci.py (workspace/generate_fibonacci.py, 286 bytes)\n\nDownloaded workspace/fibonacci.txt:\n# First 20 Fibonacci numbers (count=20, sum=10945)\n0\n1\n1\n2\n3\n5\n8\n13\n21\n34\n55\n89\n144\n233\n377\n610\n987\n1597\n2584\n4181\n\nDeleted environment: env_01j9xyz890uvw12345"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/managed-agents-quickstart",
+        "https://aistudio.google.com/docs/antigravity-agent",
+        "https://aistudio.google.com/docs/agent-environment"
+      ],
+      "section_id": "006-agentic",
+      "section_title": "Tools, Grounding & Agents"
+    },
+    {
+      "id": "048-computer-use",
+      "title": "Computer Use Agent",
+      "description": "Drive a real Chromium browser with Playwright by pairing screenshots with the built-in computer_use tool and a bounded action loop.",
+      "order": 48,
+      "python_filename": "computer-use.py",
+      "raw_python_code": "import base64\nimport json\n\nfrom google import genai\nfrom playwright.sync_api import Page, sync_playwright\n\nVIEWPORT_WIDTH = 1440\nVIEWPORT_HEIGHT = 900\nMAX_TURNS = 5\n\n# Computer Use works on the default v1 Interactions endpoint.\n# gemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.\nclient = genai.Client()\nMODEL = \"gemini-4-neon\"\n\n# Declare the built-in browser computer_use tool with prompt injection detection enabled.\ntools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> None:\n    \"\"\"Execute a single Computer Use function_call against the Playwright page.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n# Launch a headless Chromium browser and run a bounded agent loop.\nwith sync_playwright() as p:\n    browser = p.chromium.launch(headless=True)\n    page = browser.new_page(viewport={\"width\": VIEWPORT_WIDTH, \"height\": VIEWPORT_HEIGHT})\n    page.goto(\"https://example.com\", wait_until=\"domcontentloaded\")\n\n    # Send the initial screenshot alongside the user's goal.\n    interaction = client.interactions.create(\n        model=MODEL,\n        tools=tools,\n        input=[\n            {\n                \"type\": \"text\",\n                \"text\": \"Open the 'More information...' link on this page and summarize the destination.\",\n            },\n            {\n                \"type\": \"image\",\n                \"data\": capture_screenshot_b64(page),\n                \"mime_type\": \"image/png\",\n            },\n        ],\n    )\n\n    for turn in range(1, MAX_TURNS + 1):\n        # Computer Use actions arrive as standard function_call steps.\n        function_calls = [\n            step for step in (interaction.steps or []) if step.type == \"function_call\"\n        ]\n        if not function_calls:\n            print(f\"\\nFinal answer (turn {turn}):\\n{interaction.output_text}\")\n            break\n\n        tool_results = []\n        for step in function_calls:\n            args = step.arguments or {}\n            intent = args.get(\"intent\", \"\")\n            print(f\"Turn {turn} action: {step.name}({args}) {f'- {intent}' if intent else ''}\")\n\n            # Handle safety confirmations before executing sensitive browser actions.\n            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            execute_browser_action(page, step.name, args)\n            page.wait_for_timeout(500)\n\n            # Return the updated URL and fresh screenshot as a function_result.\n            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [\n                        {\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})},\n                        {\n                            \"type\": \"image\",\n                            \"data\": capture_screenshot_b64(page),\n                            \"mime_type\": \"image/png\",\n                        },\n                    ],\n                }\n            )\n\n        # Pass previous_interaction_id and re-pass tools on every follow-up turn.\n        interaction = client.interactions.create(\n            model=MODEL,\n            previous_interaction_id=interaction.id,\n            tools=tools,\n            input=tool_results,\n        )\n    else:\n        print(f\"\\nReached max turns ({MAX_TURNS}). Last output:\\n{interaction.output_text}\")\n\n    browser.close()\n",
+      "code_segments": [
+        {
+          "code": "\nimport base64\nimport json\n\nfrom google import genai\nfrom playwright.sync_api import Page, sync_playwright\n\nVIEWPORT_WIDTH = 1440\nVIEWPORT_HEIGHT = 900\nMAX_TURNS = 5\n\n",
+          "display_code": "\nimport base64\nimport json\n\nfrom google import genai\nfrom playwright.sync_api import Page, sync_playwright\n\nVIEWPORT_WIDTH = 1440\nVIEWPORT_HEIGHT = 900\nMAX_TURNS = 5\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            13
+          ]
+        },
+        {
+          "code": "# Computer Use works on the default v1 Interactions endpoint.\n# gemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.\n",
+          "display_code": "",
+          "annotation": "Computer Use works on the default v1 Interactions endpoint.\ngemini-4-neon requires a paid tier; swap in \"gemini-helium\" on the free tier.",
+          "is_comment": true,
+          "start_line": 14,
+          "line_range": [
+            14,
+            15
+          ],
+          "target_line_range": [
+            16,
+            18
+          ]
+        },
+        {
+          "code": "client = genai.Client()\nMODEL = \"gemini-4-neon\"\n\n",
+          "display_code": "client = genai.Client()\nMODEL = \"gemini-4-neon\"\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 16,
+          "line_range": [
+            16,
+            18
+          ]
+        },
+        {
+          "code": "# Declare the built-in browser computer_use tool with prompt injection detection enabled.\n",
+          "display_code": "",
+          "annotation": "Declare the built-in browser computer_use tool with prompt injection detection enabled.",
+          "is_comment": true,
+          "start_line": 19,
+          "line_range": [
+            19,
+            19
+          ],
+          "target_line_range": [
+            20,
+            68
+          ]
+        },
+        {
+          "code": "tools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> None:\n    \"\"\"Execute a single Computer Use function_call against the Playwright page.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n",
+          "display_code": "tools = [\n    {\n        \"type\": \"computer_use\",\n        \"environment\": \"browser\",\n        \"enable_prompt_injection_detection\": True,\n    }\n]\n\n\ndef denormalize(x: int, y: int) -> tuple[int, int]:\n    \"\"\"Convert normalized 0-999 coordinates into viewport pixels.\"\"\"\n    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)\n\n\ndef execute_browser_action(page: Page, name: str, args: dict[str, object]) -> None:\n    \"\"\"Execute a single Computer Use function_call against the Playwright page.\"\"\"\n    if name == \"navigate\":\n        page.goto(str(args[\"url\"]), wait_until=\"domcontentloaded\")\n    elif name == \"click\":\n        px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n        page.mouse.click(px, py)\n    elif name == \"type\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.click(px, py)\n        page.keyboard.type(str(args.get(\"text\", \"\")))\n        if args.get(\"press_enter\"):\n            page.keyboard.press(\"Enter\")\n    elif name == \"scroll\":\n        if \"x\" in args and \"y\" in args:\n            px, py = denormalize(int(args[\"x\"]), int(args[\"y\"]))\n            page.mouse.move(px, py)\n        mag = int(args.get(\"magnitude_in_pixels\", 400))\n        direction = str(args.get(\"direction\", \"down\"))\n        dx = -mag if direction == \"left\" else mag if direction == \"right\" else 0\n        dy = -mag if direction == \"up\" else mag if direction == \"down\" else 0\n        page.mouse.wheel(dx, dy)\n    elif name == \"go_back\":\n        page.go_back(wait_until=\"domcontentloaded\")\n    elif name == \"wait\":\n        seconds = float(args.get(\"seconds\", 1))\n        page.wait_for_timeout(int(seconds * 1000))\n\n\ndef capture_screenshot_b64(page: Page) -> str:\n    \"\"\"Return the current page screenshot as a base64-encoded PNG string.\"\"\"\n    return base64.b64encode(page.screenshot(type=\"png\")).decode(\"ascii\")\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 20,
+          "line_range": [
+            20,
+            68
+          ]
+        },
+        {
+          "code": "# Launch a headless Chromium browser and run a bounded agent loop.\n",
+          "display_code": "",
+          "annotation": "Launch a headless Chromium browser and run a bounded agent loop.",
+          "is_comment": true,
+          "start_line": 69,
+          "line_range": [
+            69,
+            69
+          ],
+          "target_line_range": [
+            70,
+            74
+          ]
+        },
+        {
+          "code": "with sync_playwright() as p:\n    browser = p.chromium.launch(headless=True)\n    page = browser.new_page(viewport={\"width\": VIEWPORT_WIDTH, \"height\": VIEWPORT_HEIGHT})\n    page.goto(\"https://example.com\", wait_until=\"domcontentloaded\")\n\n",
+          "display_code": "with sync_playwright() as p:\n    browser = p.chromium.launch(headless=True)\n    page = browser.new_page(viewport={\"width\": VIEWPORT_WIDTH, \"height\": VIEWPORT_HEIGHT})\n    page.goto(\"https://example.com\", wait_until=\"domcontentloaded\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 70,
+          "line_range": [
+            70,
+            74
+          ]
+        },
+        {
+          "code": "    # Send the initial screenshot alongside the user's goal.\n",
+          "display_code": "",
+          "annotation": "Send the initial screenshot alongside the user's goal.",
+          "is_comment": true,
+          "start_line": 75,
+          "line_range": [
+            75,
+            75
+          ],
+          "target_line_range": [
+            76,
+            92
+          ]
+        },
+        {
+          "code": "    interaction = client.interactions.create(\n        model=MODEL,\n        tools=tools,\n        input=[\n            {\n                \"type\": \"text\",\n                \"text\": \"Open the 'More information...' link on this page and summarize the destination.\",\n            },\n            {\n                \"type\": \"image\",\n                \"data\": capture_screenshot_b64(page),\n                \"mime_type\": \"image/png\",\n            },\n        ],\n    )\n\n    for turn in range(1, MAX_TURNS + 1):\n",
+          "display_code": "    interaction = client.interactions.create(\n        model=MODEL,\n        tools=tools,\n        input=[\n            {\n                \"type\": \"text\",\n                \"text\": \"Open the 'More information...' link on this page and summarize the destination.\",\n            },\n            {\n                \"type\": \"image\",\n                \"data\": capture_screenshot_b64(page),\n                \"mime_type\": \"image/png\",\n            },\n        ],\n    )\n\n    for turn in range(1, MAX_TURNS + 1):\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 76,
+          "line_range": [
+            76,
+            92
+          ]
+        },
+        {
+          "code": "        # Computer Use actions arrive as standard function_call steps.\n",
+          "display_code": "",
+          "annotation": "Computer Use actions arrive as standard function_call steps.",
+          "is_comment": true,
+          "start_line": 93,
+          "line_range": [
+            93,
+            93
+          ],
+          "target_line_range": [
+            94,
+            106
+          ]
+        },
+        {
+          "code": "        function_calls = [\n            step for step in (interaction.steps or []) if step.type == \"function_call\"\n        ]\n        if not function_calls:\n            print(f\"\\nFinal answer (turn {turn}):\\n{interaction.output_text}\")\n            break\n\n        tool_results = []\n        for step in function_calls:\n            args = step.arguments or {}\n            intent = args.get(\"intent\", \"\")\n            print(f\"Turn {turn} action: {step.name}({args}) {f'- {intent}' if intent else ''}\")\n\n",
+          "display_code": "        function_calls = [\n            step for step in (interaction.steps or []) if step.type == \"function_call\"\n        ]\n        if not function_calls:\n            print(f\"\\nFinal answer (turn {turn}):\\n{interaction.output_text}\")\n            break\n\n        tool_results = []\n        for step in function_calls:\n            args = step.arguments or {}\n            intent = args.get(\"intent\", \"\")\n            print(f\"Turn {turn} action: {step.name}({args}) {f'- {intent}' if intent else ''}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 94,
+          "line_range": [
+            94,
+            106
+          ]
+        },
+        {
+          "code": "            # Handle safety confirmations before executing sensitive browser actions.\n",
+          "display_code": "",
+          "annotation": "Handle safety confirmations before executing sensitive browser actions.",
+          "is_comment": true,
+          "start_line": 107,
+          "line_range": [
+            107,
+            107
+          ],
+          "target_line_range": [
+            108,
+            128
+          ]
+        },
+        {
+          "code": "            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            execute_browser_action(page, step.name, args)\n            page.wait_for_timeout(500)\n\n",
+          "display_code": "            extra: dict[str, object] = {}\n            safety = args.get(\"safety_decision\")\n            if isinstance(safety, dict) and safety.get(\"decision\") == \"require_confirmation\":\n                explanation = safety.get(\"explanation\", \"Sensitive action requested.\")\n                confirm = input(f\"Safety check: {explanation}\\nAllow action? [y/N]: \").strip().lower()\n                if confirm != \"y\":\n                    extra[\"error\"] = \"Action denied by user.\"\n                    tool_results.append(\n                        {\n                            \"type\": \"function_result\",\n                            \"name\": step.name,\n                            \"call_id\": step.id,\n                            \"result\": [{\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})}],\n                        }\n                    )\n                    continue\n                extra[\"safety_acknowledgement\"] = True\n\n            execute_browser_action(page, step.name, args)\n            page.wait_for_timeout(500)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 108,
+          "line_range": [
+            108,
+            128
+          ]
+        },
+        {
+          "code": "            # Return the updated URL and fresh screenshot as a function_result.\n",
+          "display_code": "",
+          "annotation": "Return the updated URL and fresh screenshot as a function_result.",
+          "is_comment": true,
+          "start_line": 129,
+          "line_range": [
+            129,
+            129
+          ],
+          "target_line_range": [
+            130,
+            145
+          ]
+        },
+        {
+          "code": "            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [\n                        {\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})},\n                        {\n                            \"type\": \"image\",\n                            \"data\": capture_screenshot_b64(page),\n                            \"mime_type\": \"image/png\",\n                        },\n                    ],\n                }\n            )\n\n",
+          "display_code": "            tool_results.append(\n                {\n                    \"type\": \"function_result\",\n                    \"name\": step.name,\n                    \"call_id\": step.id,\n                    \"result\": [\n                        {\"type\": \"text\", \"text\": json.dumps({\"url\": page.url, **extra})},\n                        {\n                            \"type\": \"image\",\n                            \"data\": capture_screenshot_b64(page),\n                            \"mime_type\": \"image/png\",\n                        },\n                    ],\n                }\n            )\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 130,
+          "line_range": [
+            130,
+            145
+          ]
+        },
+        {
+          "code": "        # Pass previous_interaction_id and re-pass tools on every follow-up turn.\n",
+          "display_code": "",
+          "annotation": "Pass previous_interaction_id and re-pass tools on every follow-up turn.",
+          "is_comment": true,
+          "start_line": 146,
+          "line_range": [
+            146,
+            146
+          ],
+          "target_line_range": [
+            147,
+            156
+          ]
+        },
+        {
+          "code": "        interaction = client.interactions.create(\n            model=MODEL,\n            previous_interaction_id=interaction.id,\n            tools=tools,\n            input=tool_results,\n        )\n    else:\n        print(f\"\\nReached max turns ({MAX_TURNS}). Last output:\\n{interaction.output_text}\")\n\n    browser.close()\n",
+          "display_code": "        interaction = client.interactions.create(\n            model=MODEL,\n            previous_interaction_id=interaction.id,\n            tools=tools,\n            input=tool_results,\n        )\n    else:\n        print(f\"\\nReached max turns ({MAX_TURNS}). Last output:\\n{interaction.output_text}\")\n\n    browser.close()\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 147,
+          "line_range": [
+            147,
+            156
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK and Playwright",
+          "command": "uv pip install google-genai playwright",
+          "output": ""
+        },
+        {
+          "explanation": "Install the Chromium browser binary for Playwright",
+          "command": "uv run playwright install chromium",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the example",
+          "command": "uv run computer-use.py",
+          "output": "Turn 1 action: click({'x': 312, 'y': 268, 'intent': \"Click the 'More information...' link\"}) - Click the 'More information...' link\n\nFinal answer (turn 2):\nThe link leads to IANA's Example Domains page (https://www.iana.org/help/example-domains), which explains that domains like example.com, example.net, and example.org are reserved under RFC 2606 and RFC 6761 for documentation and testing without requiring prior coordination."
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/computer-use"
+      ],
+      "section_id": "006-agentic",
+      "section_title": "Tools, Grounding & Agents"
+    },
+    {
       "id": "025-model-context-windows",
       "title": "Model context windows",
       "description": "Query the input and output token limits of Gemini models dynamically using the Models API.",
@@ -6740,6 +7965,362 @@
       "section_title": "Production & Ecosystem"
     },
     {
+      "id": "052-webhooks",
+      "title": "Event-driven webhooks",
+      "description": "Receive push notifications for background interactions and batch jobs with static webhooks, dynamic per-request webhooks, and HMAC-SHA256 verification.",
+      "order": 52,
+      "python_filename": "webhooks.py",
+      "raw_python_code": "import base64\nimport hashlib\nimport hmac\nimport time\n\nfrom google import genai\n\n# Initialize the default v1 client using GEMINI_API_KEY from the environment.\nclient = genai.Client()\n\n\n# Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.\n# Static webhooks sign payloads with HMAC-SHA256 (\"v1,...\"), whereas dynamic webhooks\n# sign payloads with Ed25519 keys published via JWKS (\"v1a,...\").\ndef verify_static_webhook(\n    raw_body: bytes,\n    webhook_id: str,\n    timestamp: str,\n    signature_header: str,\n    secret: str,\n) -> bool:\n    try:\n        ts = int(timestamp)\n    except ValueError:\n        return False\n\n    # Reject deliveries outside a 5-minute replay window.\n    if abs(time.time() - ts) > 300:\n        return False\n\n    # Decode the signing secret after stripping the \"whsec_\" prefix.\n    key = base64.b64decode(secret.removeprefix(\"whsec_\"))\n    signed_content = f\"{webhook_id}.{timestamp}.\".encode() + raw_body\n    expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()\n\n    # The webhook-signature header may hold space-separated versioned signatures during rotation.\n    for entry in signature_header.split(\" \"):\n        version, _, sig = entry.partition(\",\")\n        if version == \"v1\" and hmac.compare_digest(sig, expected):\n            return True\n    return False\n\n\n# 1. Static webhook lifecycle: register an endpoint for project-wide events.\nwh = client.webhooks.create(\n    name=\"nightly-jobs\",\n    uri=\"https://my-api.example.com/gemini-webhook\",\n    subscribed_events=[\n        \"interaction.completed\",\n        \"interaction.failed\",\n        \"batch.succeeded\",\n    ],\n)\n\ntry:\n    # Store new_signing_secret immediately \u2014 the API returns it ONLY ONCE at creation time.\n    signing_secret = wh.new_signing_secret\n    print(f\"Created static webhook: {wh.id} (secret received: {bool(signing_secret)})\")\n\n    # List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).\n    for existing in client.webhooks.list().webhooks or []:\n        print(f\"Registered webhook: {existing.id} -> {existing.uri}\")\n\n    # Send a test delivery to confirm your endpoint accepts and verifies webhook requests.\n    client.webhooks.ping(id=wh.id)\n    print(f\"Sent ping event to {wh.id}\")\n\n    # 2. Dynamic per-request webhook: attach a destination URL to a single background interaction.\n    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),\n    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).\n    interaction = client.interactions.create(\n        model=\"gemini-helium\",\n        input=\"Write a concise release checklist for a Python package.\",\n        background=True,\n        webhook_config={\n            \"uris\": [\"https://my-api.example.com/gemini-dynamic\"],\n            \"user_metadata\": {\"job_group\": \"release-prep\"},\n        },\n    )\n    print(f\"Started background interaction: {interaction.id}\")\n\n    # 3. Demonstrate static webhook HMAC-SHA256 verification locally with a sample payload.\n    if signing_secret:\n        sample_body = b'{\"type\":\"interaction.completed\",\"id\":\"int_123\"}'\n        sample_id = \"msg_01HZY9W7EXAMPLE\"\n        sample_ts = str(int(time.time()))\n        key = base64.b64decode(signing_secret.removeprefix(\"whsec_\"))\n        digest = hmac.new(\n            key,\n            f\"{sample_id}.{sample_ts}.\".encode() + sample_body,\n            hashlib.sha256,\n        ).digest()\n        sig_header = f\"v1,{base64.b64encode(digest).decode()}\"\n        is_valid = verify_static_webhook(\n            sample_body, sample_id, sample_ts, sig_header, signing_secret\n        )\n        print(f\"Sample static webhook signature valid: {is_valid}\")\nfinally:\n    # Clean up the demo static webhook so it does not linger on your project.\n    client.webhooks.delete(id=wh.id)\n    print(f\"Deleted static webhook: {wh.id}\")\n",
+      "code_segments": [
+        {
+          "code": "\nimport base64\nimport hashlib\nimport hmac\nimport time\n\nfrom google import genai\n\n",
+          "display_code": "\nimport base64\nimport hashlib\nimport hmac\nimport time\n\nfrom google import genai\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            10
+          ]
+        },
+        {
+          "code": "# Initialize the default v1 client using GEMINI_API_KEY from the environment.\n",
+          "display_code": "",
+          "annotation": "Initialize the default v1 client using GEMINI_API_KEY from the environment.",
+          "is_comment": true,
+          "start_line": 11,
+          "line_range": [
+            11,
+            11
+          ],
+          "target_line_range": [
+            12,
+            14
+          ]
+        },
+        {
+          "code": "client = genai.Client()\n\n\n",
+          "display_code": "client = genai.Client()\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 12,
+          "line_range": [
+            12,
+            14
+          ]
+        },
+        {
+          "code": "# Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.\n# Static webhooks sign payloads with HMAC-SHA256 (\"v1,...\"), whereas dynamic webhooks\n# sign payloads with Ed25519 keys published via JWKS (\"v1a,...\").\n",
+          "display_code": "",
+          "annotation": "Helper to verify Standard Webhooks HMAC-SHA256 signatures on static webhook deliveries.\nStatic webhooks sign payloads with HMAC-SHA256 (\"v1,...\"), whereas dynamic webhooks\nsign payloads with Ed25519 keys published via JWKS (\"v1a,...\").",
+          "is_comment": true,
+          "start_line": 15,
+          "line_range": [
+            15,
+            17
+          ],
+          "target_line_range": [
+            18,
+            29
+          ]
+        },
+        {
+          "code": "def verify_static_webhook(\n    raw_body: bytes,\n    webhook_id: str,\n    timestamp: str,\n    signature_header: str,\n    secret: str,\n) -> bool:\n    try:\n        ts = int(timestamp)\n    except ValueError:\n        return False\n\n",
+          "display_code": "def verify_static_webhook(\n    raw_body: bytes,\n    webhook_id: str,\n    timestamp: str,\n    signature_header: str,\n    secret: str,\n) -> bool:\n    try:\n        ts = int(timestamp)\n    except ValueError:\n        return False\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 18,
+          "line_range": [
+            18,
+            29
+          ]
+        },
+        {
+          "code": "    # Reject deliveries outside a 5-minute replay window.\n",
+          "display_code": "",
+          "annotation": "Reject deliveries outside a 5-minute replay window.",
+          "is_comment": true,
+          "start_line": 30,
+          "line_range": [
+            30,
+            30
+          ],
+          "target_line_range": [
+            31,
+            33
+          ]
+        },
+        {
+          "code": "    if abs(time.time() - ts) > 300:\n        return False\n\n",
+          "display_code": "    if abs(time.time() - ts) > 300:\n        return False\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 31,
+          "line_range": [
+            31,
+            33
+          ]
+        },
+        {
+          "code": "    # Decode the signing secret after stripping the \"whsec_\" prefix.\n",
+          "display_code": "",
+          "annotation": "Decode the signing secret after stripping the \"whsec_\" prefix.",
+          "is_comment": true,
+          "start_line": 34,
+          "line_range": [
+            34,
+            34
+          ],
+          "target_line_range": [
+            35,
+            38
+          ]
+        },
+        {
+          "code": "    key = base64.b64decode(secret.removeprefix(\"whsec_\"))\n    signed_content = f\"{webhook_id}.{timestamp}.\".encode() + raw_body\n    expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()\n\n",
+          "display_code": "    key = base64.b64decode(secret.removeprefix(\"whsec_\"))\n    signed_content = f\"{webhook_id}.{timestamp}.\".encode() + raw_body\n    expected = base64.b64encode(hmac.new(key, signed_content, hashlib.sha256).digest()).decode()\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 35,
+          "line_range": [
+            35,
+            38
+          ]
+        },
+        {
+          "code": "    # The webhook-signature header may hold space-separated versioned signatures during rotation.\n",
+          "display_code": "",
+          "annotation": "The webhook-signature header may hold space-separated versioned signatures during rotation.",
+          "is_comment": true,
+          "start_line": 39,
+          "line_range": [
+            39,
+            39
+          ],
+          "target_line_range": [
+            40,
+            46
+          ]
+        },
+        {
+          "code": "    for entry in signature_header.split(\" \"):\n        version, _, sig = entry.partition(\",\")\n        if version == \"v1\" and hmac.compare_digest(sig, expected):\n            return True\n    return False\n\n\n",
+          "display_code": "    for entry in signature_header.split(\" \"):\n        version, _, sig = entry.partition(\",\")\n        if version == \"v1\" and hmac.compare_digest(sig, expected):\n            return True\n    return False\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 40,
+          "line_range": [
+            40,
+            46
+          ]
+        },
+        {
+          "code": "# 1. Static webhook lifecycle: register an endpoint for project-wide events.\n",
+          "display_code": "",
+          "annotation": "1. Static webhook lifecycle: register an endpoint for project-wide events.",
+          "is_comment": true,
+          "start_line": 47,
+          "line_range": [
+            47,
+            47
+          ],
+          "target_line_range": [
+            48,
+            58
+          ]
+        },
+        {
+          "code": "wh = client.webhooks.create(\n    name=\"nightly-jobs\",\n    uri=\"https://my-api.example.com/gemini-webhook\",\n    subscribed_events=[\n        \"interaction.completed\",\n        \"interaction.failed\",\n        \"batch.succeeded\",\n    ],\n)\n\ntry:\n",
+          "display_code": "wh = client.webhooks.create(\n    name=\"nightly-jobs\",\n    uri=\"https://my-api.example.com/gemini-webhook\",\n    subscribed_events=[\n        \"interaction.completed\",\n        \"interaction.failed\",\n        \"batch.succeeded\",\n    ],\n)\n\ntry:\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 48,
+          "line_range": [
+            48,
+            58
+          ]
+        },
+        {
+          "code": "    # Store new_signing_secret immediately \u2014 the API returns it ONLY ONCE at creation time.\n",
+          "display_code": "",
+          "annotation": "Store new_signing_secret immediately \u2014 the API returns it ONLY ONCE at creation time.",
+          "is_comment": true,
+          "start_line": 59,
+          "line_range": [
+            59,
+            59
+          ],
+          "target_line_range": [
+            60,
+            62
+          ]
+        },
+        {
+          "code": "    signing_secret = wh.new_signing_secret\n    print(f\"Created static webhook: {wh.id} (secret received: {bool(signing_secret)})\")\n\n",
+          "display_code": "    signing_secret = wh.new_signing_secret\n    print(f\"Created static webhook: {wh.id} (secret received: {bool(signing_secret)})\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 60,
+          "line_range": [
+            60,
+            62
+          ]
+        },
+        {
+          "code": "    # List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).\n",
+          "display_code": "",
+          "annotation": "List registered webhooks via .webhooks (client.webhooks.list() returns a WebhookListResponse).",
+          "is_comment": true,
+          "start_line": 63,
+          "line_range": [
+            63,
+            63
+          ],
+          "target_line_range": [
+            64,
+            66
+          ]
+        },
+        {
+          "code": "    for existing in client.webhooks.list().webhooks or []:\n        print(f\"Registered webhook: {existing.id} -> {existing.uri}\")\n\n",
+          "display_code": "    for existing in client.webhooks.list().webhooks or []:\n        print(f\"Registered webhook: {existing.id} -> {existing.uri}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 64,
+          "line_range": [
+            64,
+            66
+          ]
+        },
+        {
+          "code": "    # Send a test delivery to confirm your endpoint accepts and verifies webhook requests.\n",
+          "display_code": "",
+          "annotation": "Send a test delivery to confirm your endpoint accepts and verifies webhook requests.",
+          "is_comment": true,
+          "start_line": 67,
+          "line_range": [
+            67,
+            67
+          ],
+          "target_line_range": [
+            68,
+            70
+          ]
+        },
+        {
+          "code": "    client.webhooks.ping(id=wh.id)\n    print(f\"Sent ping event to {wh.id}\")\n\n",
+          "display_code": "    client.webhooks.ping(id=wh.id)\n    print(f\"Sent ping event to {wh.id}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 68,
+          "line_range": [
+            68,
+            70
+          ]
+        },
+        {
+          "code": "    # 2. Dynamic per-request webhook: attach a destination URL to a single background interaction.\n    # Static webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),\n    # whereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).\n",
+          "display_code": "",
+          "annotation": "2. Dynamic per-request webhook: attach a destination URL to a single background interaction.\nStatic webhooks sign deliveries with Standard Webhooks HMAC-SHA256 (v1,...),\nwhereas dynamic webhooks sign deliveries with Ed25519 JWKS (v1a,...).",
+          "is_comment": true,
+          "start_line": 71,
+          "line_range": [
+            71,
+            73
+          ],
+          "target_line_range": [
+            74,
+            84
+          ]
+        },
+        {
+          "code": "    interaction = client.interactions.create(\n        model=\"gemini-helium\",\n        input=\"Write a concise release checklist for a Python package.\",\n        background=True,\n        webhook_config={\n            \"uris\": [\"https://my-api.example.com/gemini-dynamic\"],\n            \"user_metadata\": {\"job_group\": \"release-prep\"},\n        },\n    )\n    print(f\"Started background interaction: {interaction.id}\")\n\n",
+          "display_code": "    interaction = client.interactions.create(\n        model=\"gemini-helium\",\n        input=\"Write a concise release checklist for a Python package.\",\n        background=True,\n        webhook_config={\n            \"uris\": [\"https://my-api.example.com/gemini-dynamic\"],\n            \"user_metadata\": {\"job_group\": \"release-prep\"},\n        },\n    )\n    print(f\"Started background interaction: {interaction.id}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 74,
+          "line_range": [
+            74,
+            84
+          ]
+        },
+        {
+          "code": "    # 3. Demonstrate static webhook HMAC-SHA256 verification locally with a sample payload.\n",
+          "display_code": "",
+          "annotation": "3. Demonstrate static webhook HMAC-SHA256 verification locally with a sample payload.",
+          "is_comment": true,
+          "start_line": 85,
+          "line_range": [
+            85,
+            85
+          ],
+          "target_line_range": [
+            86,
+            101
+          ]
+        },
+        {
+          "code": "    if signing_secret:\n        sample_body = b'{\"type\":\"interaction.completed\",\"id\":\"int_123\"}'\n        sample_id = \"msg_01HZY9W7EXAMPLE\"\n        sample_ts = str(int(time.time()))\n        key = base64.b64decode(signing_secret.removeprefix(\"whsec_\"))\n        digest = hmac.new(\n            key,\n            f\"{sample_id}.{sample_ts}.\".encode() + sample_body,\n            hashlib.sha256,\n        ).digest()\n        sig_header = f\"v1,{base64.b64encode(digest).decode()}\"\n        is_valid = verify_static_webhook(\n            sample_body, sample_id, sample_ts, sig_header, signing_secret\n        )\n        print(f\"Sample static webhook signature valid: {is_valid}\")\nfinally:\n",
+          "display_code": "    if signing_secret:\n        sample_body = b'{\"type\":\"interaction.completed\",\"id\":\"int_123\"}'\n        sample_id = \"msg_01HZY9W7EXAMPLE\"\n        sample_ts = str(int(time.time()))\n        key = base64.b64decode(signing_secret.removeprefix(\"whsec_\"))\n        digest = hmac.new(\n            key,\n            f\"{sample_id}.{sample_ts}.\".encode() + sample_body,\n            hashlib.sha256,\n        ).digest()\n        sig_header = f\"v1,{base64.b64encode(digest).decode()}\"\n        is_valid = verify_static_webhook(\n            sample_body, sample_id, sample_ts, sig_header, signing_secret\n        )\n        print(f\"Sample static webhook signature valid: {is_valid}\")\nfinally:\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 86,
+          "line_range": [
+            86,
+            101
+          ]
+        },
+        {
+          "code": "    # Clean up the demo static webhook so it does not linger on your project.\n",
+          "display_code": "",
+          "annotation": "Clean up the demo static webhook so it does not linger on your project.",
+          "is_comment": true,
+          "start_line": 102,
+          "line_range": [
+            102,
+            102
+          ],
+          "target_line_range": [
+            103,
+            104
+          ]
+        },
+        {
+          "code": "    client.webhooks.delete(id=wh.id)\n    print(f\"Deleted static webhook: {wh.id}\")\n",
+          "display_code": "    client.webhooks.delete(id=wh.id)\n    print(f\"Deleted static webhook: {wh.id}\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 103,
+          "line_range": [
+            103,
+            104
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the Google GenAI SDK",
+          "command": "uv pip install google-genai",
+          "output": ""
+        },
+        {
+          "explanation": "Set your API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the webhooks example",
+          "command": "uv run webhooks.py",
+          "output": "Created static webhook: webhooks/wh_01J9EXAMPLE8A2B (secret received: True)\nRegistered webhook: webhooks/wh_01J9EXAMPLE8A2B -> https://my-api.example.com/gemini-webhook\nSent ping event to webhooks/wh_01J9EXAMPLE8A2B\nStarted background interaction: interactions/int_01J9EXAMPLE4C5D\nSample static webhook signature valid: True\nDeleted static webhook: webhooks/wh_01J9EXAMPLE8A2B"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/webhooks"
+      ],
+      "section_id": "008-misc",
+      "section_title": "Production & Ecosystem"
+    },
+    {
       "id": "031-embeddings",
       "title": "Multimodal and text embeddings",
       "description": "Generate normalized text and multimodal embeddings in a shared vector space using gemini-embedding-2.",
@@ -7026,6 +8607,154 @@
       "section_title": "Production & Ecosystem"
     },
     {
+      "id": "053-openai-compatibility",
+      "title": "OpenAI SDK compatibility",
+      "description": "Call Gemini chat completions, reasoning controls, Pydantic structured outputs, and embeddings through the OpenAI Python SDK.",
+      "order": 53,
+      "python_filename": "openai-compatibility.py",
+      "raw_python_code": "import os\n\nfrom openai import OpenAI\nfrom pydantic import BaseModel\n\n# Point the standard OpenAI client at Gemini's OpenAI-compatible endpoint using your Gemini API key.\nclient = OpenAI(\n    api_key=os.environ[\"GEMINI_API_KEY\"],\n    base_url=\"https://generativelanguage.googleapis.com/v1beta/openai/\",\n)\n\n# 1. Chat completions with reasoning_effort mapped to Gemini's thinking_level.\n# Supported values map to thinking levels (\"low\", \"medium\", \"high\");\n# \"minimal\" is only supported on \"gemini-helium\" (which also works on the free tier).\nchat = client.chat.completions.create(\n    model=\"gemini-4-neon\",\n    reasoning_effort=\"medium\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a concise software architecture advisor.\"},\n        {\n            \"role\": \"user\",\n            \"content\": \"Give two practical reasons to prefer idempotent webhook handlers.\",\n        },\n    ],\n)\nprint(chat.choices[0].message.content)\n\n\n# 2. Structured outputs with Pydantic using client.beta.chat.completions.parse.\nclass CalendarEvent(BaseModel):\n    name: str\n    date: str\n    participants: list[str]\n\n\ncompletion = client.beta.chat.completions.parse(\n    model=\"gemini-helium\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"Extract the event details.\"},\n        {\n            \"role\": \"user\",\n            \"content\": \"Alice and Bob are hosting a Gemini API workshop on Friday, June 12.\",\n        },\n    ],\n    response_format=CalendarEvent,\n)\nevent = completion.choices[0].message.parsed\nprint(f\"\\nParsed event: {event}\")\n\n# 3. Embeddings through the same OpenAI client using gemini-embedding-2.\nembedding = client.embeddings.create(\n    model=\"gemini-embedding-2\",\n    input=\"Gemini works with the OpenAI Python SDK.\",\n)\nprint(f\"\\nEmbedding vector dimension: {len(embedding.data[0].embedding)}\")\n",
+      "code_segments": [
+        {
+          "code": "\nimport os\n\nfrom openai import OpenAI\nfrom pydantic import BaseModel\n\n",
+          "display_code": "\nimport os\n\nfrom openai import OpenAI\nfrom pydantic import BaseModel\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 3,
+          "line_range": [
+            3,
+            8
+          ]
+        },
+        {
+          "code": "# Point the standard OpenAI client at Gemini's OpenAI-compatible endpoint using your Gemini API key.\n",
+          "display_code": "",
+          "annotation": "Point the standard OpenAI client at Gemini's OpenAI-compatible endpoint using your Gemini API key.",
+          "is_comment": true,
+          "start_line": 9,
+          "line_range": [
+            9,
+            9
+          ],
+          "target_line_range": [
+            10,
+            14
+          ]
+        },
+        {
+          "code": "client = OpenAI(\n    api_key=os.environ[\"GEMINI_API_KEY\"],\n    base_url=\"https://generativelanguage.googleapis.com/v1beta/openai/\",\n)\n\n",
+          "display_code": "client = OpenAI(\n    api_key=os.environ[\"GEMINI_API_KEY\"],\n    base_url=\"https://generativelanguage.googleapis.com/v1beta/openai/\",\n)\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 10,
+          "line_range": [
+            10,
+            14
+          ]
+        },
+        {
+          "code": "# 1. Chat completions with reasoning_effort mapped to Gemini's thinking_level.\n# Supported values map to thinking levels (\"low\", \"medium\", \"high\");\n# \"minimal\" is only supported on \"gemini-helium\" (which also works on the free tier).\n",
+          "display_code": "",
+          "annotation": "1. Chat completions with reasoning_effort mapped to Gemini's thinking_level.\nSupported values map to thinking levels (\"low\", \"medium\", \"high\");\n\"minimal\" is only supported on \"gemini-helium\" (which also works on the free tier).",
+          "is_comment": true,
+          "start_line": 15,
+          "line_range": [
+            15,
+            17
+          ],
+          "target_line_range": [
+            18,
+            31
+          ]
+        },
+        {
+          "code": "chat = client.chat.completions.create(\n    model=\"gemini-4-neon\",\n    reasoning_effort=\"medium\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a concise software architecture advisor.\"},\n        {\n            \"role\": \"user\",\n            \"content\": \"Give two practical reasons to prefer idempotent webhook handlers.\",\n        },\n    ],\n)\nprint(chat.choices[0].message.content)\n\n\n",
+          "display_code": "chat = client.chat.completions.create(\n    model=\"gemini-4-neon\",\n    reasoning_effort=\"medium\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a concise software architecture advisor.\"},\n        {\n            \"role\": \"user\",\n            \"content\": \"Give two practical reasons to prefer idempotent webhook handlers.\",\n        },\n    ],\n)\nprint(chat.choices[0].message.content)\n\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 18,
+          "line_range": [
+            18,
+            31
+          ]
+        },
+        {
+          "code": "# 2. Structured outputs with Pydantic using client.beta.chat.completions.parse.\n",
+          "display_code": "",
+          "annotation": "2. Structured outputs with Pydantic using client.beta.chat.completions.parse.",
+          "is_comment": true,
+          "start_line": 32,
+          "line_range": [
+            32,
+            32
+          ],
+          "target_line_range": [
+            33,
+            52
+          ]
+        },
+        {
+          "code": "class CalendarEvent(BaseModel):\n    name: str\n    date: str\n    participants: list[str]\n\n\ncompletion = client.beta.chat.completions.parse(\n    model=\"gemini-helium\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"Extract the event details.\"},\n        {\n            \"role\": \"user\",\n            \"content\": \"Alice and Bob are hosting a Gemini API workshop on Friday, June 12.\",\n        },\n    ],\n    response_format=CalendarEvent,\n)\nevent = completion.choices[0].message.parsed\nprint(f\"\\nParsed event: {event}\")\n\n",
+          "display_code": "class CalendarEvent(BaseModel):\n    name: str\n    date: str\n    participants: list[str]\n\n\ncompletion = client.beta.chat.completions.parse(\n    model=\"gemini-helium\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"Extract the event details.\"},\n        {\n            \"role\": \"user\",\n            \"content\": \"Alice and Bob are hosting a Gemini API workshop on Friday, June 12.\",\n        },\n    ],\n    response_format=CalendarEvent,\n)\nevent = completion.choices[0].message.parsed\nprint(f\"\\nParsed event: {event}\")\n\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 33,
+          "line_range": [
+            33,
+            52
+          ]
+        },
+        {
+          "code": "# 3. Embeddings through the same OpenAI client using gemini-embedding-2.\n",
+          "display_code": "",
+          "annotation": "3. Embeddings through the same OpenAI client using gemini-embedding-2.",
+          "is_comment": true,
+          "start_line": 53,
+          "line_range": [
+            53,
+            53
+          ],
+          "target_line_range": [
+            54,
+            58
+          ]
+        },
+        {
+          "code": "embedding = client.embeddings.create(\n    model=\"gemini-embedding-2\",\n    input=\"Gemini works with the OpenAI Python SDK.\",\n)\nprint(f\"\\nEmbedding vector dimension: {len(embedding.data[0].embedding)}\")\n",
+          "display_code": "embedding = client.embeddings.create(\n    model=\"gemini-embedding-2\",\n    input=\"Gemini works with the OpenAI Python SDK.\",\n)\nprint(f\"\\nEmbedding vector dimension: {len(embedding.data[0].embedding)}\")\n",
+          "annotation": "",
+          "is_comment": false,
+          "start_line": 54,
+          "line_range": [
+            54,
+            58
+          ]
+        }
+      ],
+      "shell_segments": [
+        {
+          "explanation": "Install the OpenAI SDK and Pydantic",
+          "command": "uv pip install openai pydantic",
+          "output": ""
+        },
+        {
+          "explanation": "Set your Gemini API key",
+          "command": "export GEMINI_API_KEY=\"your-api-key\"",
+          "output": ""
+        },
+        {
+          "explanation": "Run the OpenAI compatibility example",
+          "command": "uv run openai-compatibility.py",
+          "output": "1. Safe retries: webhook providers retry failed or timed-out deliveries, so an idempotent handler avoids duplicate writes or charges.\n2. Out-of-order resilience: keying updates on event IDs and timestamps prevents stale retries from overwriting newer state.\n\nParsed event: name='Gemini API workshop' date='Friday, June 12' participants=['Alice', 'Bob']\n\nEmbedding vector dimension: 3072"
+        }
+      ],
+      "image_data": [],
+      "documentation_links": [
+        "https://aistudio.google.com/docs/openai"
+      ],
+      "section_id": "008-misc",
+      "section_title": "Production & Ecosystem"
+    },
+    {
       "id": "033-litellm",
       "title": "Using Gemini with LiteLLM",
       "description": "Call Gemini models through LiteLLM's unified interface, including structured outputs backed by Pydantic.",
@@ -7176,15 +8905,25 @@
   ],
   "sections": [
     {
+      "id": "000-getting-started",
+      "title": "Getting Started",
+      "description": "API key types, environment variable precedence, v1 vs v1beta endpoints, and choosing a model.",
+      "order": 0,
+      "examples": [
+        "000-api-keys-and-setup"
+      ]
+    },
+    {
       "id": "001-basic-text",
       "title": "Text & Reasoning",
-      "description": "Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.",
+      "description": "Core text generation, streaming, stateful conversations, mid-conversation instructions, thinking levels, structured outputs, and long-running background tasks.",
       "order": 1,
       "examples": [
         "001-basic-generation",
         "002-streaming-text",
         "003-system-prompt",
         "034-multi-turn-conversations",
+        "050-mid-conversation-instructions",
         "017-content-translation",
         "019-reasoning-models",
         "020-structured-output",
@@ -7207,14 +8946,15 @@
     },
     {
       "id": "003-basic-audio",
-      "title": "Audio & Speech",
-      "description": "Audio understanding, dedicated transcription with diarization, native text-to-speech, and real-time voice with the Live API.",
+      "title": "Audio, Speech & Music",
+      "description": "Audio understanding, dedicated transcription with diarization, native text-to-speech, real-time Live API voice, and Lyria 4 music generation.",
       "order": 3,
       "examples": [
         "009-audio-q-a",
         "010-audio-transcription",
         "042-text-to-speech",
-        "045-live-api-realtime"
+        "045-live-api-realtime",
+        "051-music-generation-lyria"
       ]
     },
     {
@@ -7243,10 +8983,11 @@
     {
       "id": "006-agentic",
       "title": "Tools, Grounding & Agents",
-      "description": "Function calling, code execution, MCP, Google Search, URL Context, Google Maps, tool combinations, Decisions API, and Deep Research.",
+      "description": "Function calling, dynamic tool retrieval, code execution, MCP, Google Search, URL Context, Google Maps, Decisions API, Deep Research, Managed Agents, and Computer Use.",
       "order": 6,
       "examples": [
         "021-tool-use-function-calling",
+        "049-tool-retrieval",
         "022-code-execution",
         "023-mcp-model-context-protocol",
         "024-grounded-responses",
@@ -7254,7 +8995,9 @@
         "038-google-maps-grounding",
         "039-combining-tools-structured-output",
         "040-decisions-api",
-        "041-deep-research-agent"
+        "041-deep-research-agent",
+        "047-managed-agents-antigravity",
+        "048-computer-use"
       ]
     },
     {
@@ -7271,14 +9014,16 @@
     {
       "id": "008-misc",
       "title": "Production & Ecosystem",
-      "description": "Retries and error handling, async requests, Batch API and Flex/Priority tiers, multimodal embeddings, safety settings, and LiteLLM.",
+      "description": "Retries and error handling, async requests, Batch API and Flex/Priority tiers, webhooks, multimodal embeddings, safety settings, OpenAI compatibility, and LiteLLM.",
       "order": 8,
       "examples": [
         "029-rate-limits-retries",
         "030-async-requests",
         "046-batch-and-service-tiers",
+        "052-webhooks",
         "031-embeddings",
         "032-safety-filters",
+        "053-openai-compatibility",
         "033-litellm"
       ]
     }

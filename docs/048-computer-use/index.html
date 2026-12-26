@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Use Agent - Gemini by Example</title>
+    <meta name="description" content="Learn the Google Gemini API through annotated Python examples">
+    <script defer data-domain="geminibyexample.com"
+    src="https://plausible.io/js/script.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
+    <style>
+        code, pre code, .hljs {
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-feature-settings: "liga" 1;
+        }
+
+        @supports (font-variation-settings: normal) {
+            code, pre code, .hljs {
+                font-family: 'Fira Code VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            hljs.highlightAll();
+        });
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        header {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        .site-title {
+            text-decoration: none;
+            color: #375EAB;
+            font-weight: 500;
+            font-size: 20px;
+        }
+        main {
+            padding-bottom: 40px;
+        }
+        footer {
+            border-top: 1px solid #eee;
+            padding: 15px 0;
+            margin-top: 20px;
+            color: #595959;
+            font-size: 0.9em;
+        }
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 36px;
+            font-weight: 500;
+            margin: 0 0 25px 0;
+            color: #333;
+        }
+        p {
+            margin: 20px 0;
+            color: #444;
+            line-height: 1.6;
+        }
+        a {
+            color: #375EAB;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .example-link {
+            margin: 4px 0;
+            line-height: 1.3;
+        }
+        .row {
+            display: flex;
+            width: 100%;
+            margin-bottom: 30px;
+            gap: 40px;
+        }
+        .docs {
+            flex: 0.75;
+            min-width: 0;
+            color: #444;
+            line-height: 1.6;
+            font-size: 1em;
+        }
+        .code {
+            flex: 2.25;
+            min-width: 0;
+            position: relative;
+        }
+        pre {
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f8f8;
+            border-radius: 5px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        pre code.hljs, pre code {
+            background-color: transparent;
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+        .buttons {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 10;
+        }
+        .copy-btn {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            opacity: 0.7;
+            color: #555;
+            background-color: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 4px;
+        }
+        .copy-btn:hover, .copy-btn:focus-visible {
+            opacity: 1;
+            color: #375EAB;
+            border-color: #375EAB;
+        }
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            top: -28px;
+            right: 0;
+            white-space: nowrap;
+        }
+        .command-prompt {
+            color: #666;
+            user-select: none;
+        }
+        .command-text {
+            font-weight: bold;
+        }
+        .navigation {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .prev, .next {
+            margin: 5px 0;
+            font-weight: 500;
+        }
+        .prev {
+            margin-right: auto;
+        }
+        .next {
+            margin-left: auto;
+        }
+        .prev span, .next span {
+            color: #595959;
+            font-weight: normal;
+        }
+        @media (max-width: 900px) {
+            .row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .docs, .code {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../" class="site-title">Gemini by Example</a>
+        </header>
+        <main>
+            <div class="example-header">
+                <div>
+                    <div style="margin-bottom: 10px; color: #595959; font-size: 0.9em;">
+                        <a href="../" style="text-decoration: none; color: #595959;">Tools, Grounding &amp; Agents</a>
+                    </div>
+                    <h1 style="margin: 0; margin-bottom: 10px;">Computer Use Agent</h1>
+                </div>
+                <div style="position: relative; margin-top: 10px;">
+                    <button id="copy-all-python" type="button" style="background-color: #f1f8ff; border: 1px solid #c8e1ff; border-radius: 6px; padding: 6px 12px; font-size: 14px; color: #0366d6; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                        </svg>
+                        Copy All Python
+                    </button>
+                    <pre id="all-python-code" style="display: none;">import base64
+import json
+
+from google import genai
+from playwright.sync_api import Page, sync_playwright
+
+VIEWPORT_WIDTH = 1440
+VIEWPORT_HEIGHT = 900
+MAX_TURNS = 5
+
+# Computer Use works on the default v1 Interactions endpoint.
+# gemini-4-neon requires a paid tier; swap in &quot;gemini-helium&quot; on the free tier.
+client = genai.Client()
+MODEL = &quot;gemini-4-neon&quot;
+
+# Declare the built-in browser computer_use tool with prompt injection detection enabled.
+tools = [
+    {
+        &quot;type&quot;: &quot;computer_use&quot;,
+        &quot;environment&quot;: &quot;browser&quot;,
+        &quot;enable_prompt_injection_detection&quot;: True,
+    }
+]
+
+
+def denormalize(x: int, y: int) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;Convert normalized 0-999 coordinates into viewport pixels.&quot;&quot;&quot;
+    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)
+
+
+def execute_browser_action(page: Page, name: str, args: dict[str, object]) -&gt; None:
+    &quot;&quot;&quot;Execute a single Computer Use function_call against the Playwright page.&quot;&quot;&quot;
+    if name == &quot;navigate&quot;:
+        page.goto(str(args[&quot;url&quot;]), wait_until=&quot;domcontentloaded&quot;)
+    elif name == &quot;click&quot;:
+        px, py = denormalize(int(args[&quot;x&quot;]), int(args[&quot;y&quot;]))
+        page.mouse.click(px, py)
+    elif name == &quot;type&quot;:
+        if &quot;x&quot; in args and &quot;y&quot; in args:
+            px, py = denormalize(int(args[&quot;x&quot;]), int(args[&quot;y&quot;]))
+            page.mouse.click(px, py)
+        page.keyboard.type(str(args.get(&quot;text&quot;, &quot;&quot;)))
+        if args.get(&quot;press_enter&quot;):
+            page.keyboard.press(&quot;Enter&quot;)
+    elif name == &quot;scroll&quot;:
+        if &quot;x&quot; in args and &quot;y&quot; in args:
+            px, py = denormalize(int(args[&quot;x&quot;]), int(args[&quot;y&quot;]))
+            page.mouse.move(px, py)
+        mag = int(args.get(&quot;magnitude_in_pixels&quot;, 400))
+        direction = str(args.get(&quot;direction&quot;, &quot;down&quot;))
+        dx = -mag if direction == &quot;left&quot; else mag if direction == &quot;right&quot; else 0
+        dy = -mag if direction == &quot;up&quot; else mag if direction == &quot;down&quot; else 0
+        page.mouse.wheel(dx, dy)
+    elif name == &quot;go_back&quot;:
+        page.go_back(wait_until=&quot;domcontentloaded&quot;)
+    elif name == &quot;wait&quot;:
+        seconds = float(args.get(&quot;seconds&quot;, 1))
+        page.wait_for_timeout(int(seconds * 1000))
+
+
+def capture_screenshot_b64(page: Page) -&gt; str:
+    &quot;&quot;&quot;Return the current page screenshot as a base64-encoded PNG string.&quot;&quot;&quot;
+    return base64.b64encode(page.screenshot(type=&quot;png&quot;)).decode(&quot;ascii&quot;)
+
+
+# Launch a headless Chromium browser and run a bounded agent loop.
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    page = browser.new_page(viewport={&quot;width&quot;: VIEWPORT_WIDTH, &quot;height&quot;: VIEWPORT_HEIGHT})
+    page.goto(&quot;https://example.com&quot;, wait_until=&quot;domcontentloaded&quot;)
+
+    # Send the initial screenshot alongside the user&#x27;s goal.
+    interaction = client.interactions.create(
+        model=MODEL,
+        tools=tools,
+        input=[
+            {
+                &quot;type&quot;: &quot;text&quot;,
+                &quot;text&quot;: &quot;Open the &#x27;More information...&#x27; link on this page and summarize the destination.&quot;,
+            },
+            {
+                &quot;type&quot;: &quot;image&quot;,
+                &quot;data&quot;: capture_screenshot_b64(page),
+                &quot;mime_type&quot;: &quot;image/png&quot;,
+            },
+        ],
+    )
+
+    for turn in range(1, MAX_TURNS + 1):
+        # Computer Use actions arrive as standard function_call steps.
+        function_calls = [
+            step for step in (interaction.steps or []) if step.type == &quot;function_call&quot;
+        ]
+        if not function_calls:
+            print(f&quot;\nFinal answer (turn {turn}):\n{interaction.output_text}&quot;)
+            break
+
+        tool_results = []
+        for step in function_calls:
+            args = step.arguments or {}
+            intent = args.get(&quot;intent&quot;, &quot;&quot;)
+            print(f&quot;Turn {turn} action: {step.name}({args}) {f&#x27;- {intent}&#x27; if intent else &#x27;&#x27;}&quot;)
+
+            # Handle safety confirmations before executing sensitive browser actions.
+            extra: dict[str, object] = {}
+            safety = args.get(&quot;safety_decision&quot;)
+            if isinstance(safety, dict) and safety.get(&quot;decision&quot;) == &quot;require_confirmation&quot;:
+                explanation = safety.get(&quot;explanation&quot;, &quot;Sensitive action requested.&quot;)
+                confirm = input(f&quot;Safety check: {explanation}\nAllow action? [y/N]: &quot;).strip().lower()
+                if confirm != &quot;y&quot;:
+                    extra[&quot;error&quot;] = &quot;Action denied by user.&quot;
+                    tool_results.append(
+                        {
+                            &quot;type&quot;: &quot;function_result&quot;,
+                            &quot;name&quot;: step.name,
+                            &quot;call_id&quot;: step.id,
+                            &quot;result&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: json.dumps({&quot;url&quot;: page.url, **extra})}],
+                        }
+                    )
+                    continue
+                extra[&quot;safety_acknowledgement&quot;] = True
+
+            execute_browser_action(page, step.name, args)
+            page.wait_for_timeout(500)
+
+            # Return the updated URL and fresh screenshot as a function_result.
+            tool_results.append(
+                {
+                    &quot;type&quot;: &quot;function_result&quot;,
+                    &quot;name&quot;: step.name,
+                    &quot;call_id&quot;: step.id,
+                    &quot;result&quot;: [
+                        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: json.dumps({&quot;url&quot;: page.url, **extra})},
+                        {
+                            &quot;type&quot;: &quot;image&quot;,
+                            &quot;data&quot;: capture_screenshot_b64(page),
+                            &quot;mime_type&quot;: &quot;image/png&quot;,
+                        },
+                    ],
+                }
+            )
+
+        # Pass previous_interaction_id and re-pass tools on every follow-up turn.
+        interaction = client.interactions.create(
+            model=MODEL,
+            previous_interaction_id=interaction.id,
+            tools=tools,
+            input=tool_results,
+        )
+    else:
+        print(f&quot;\nReached max turns ({MAX_TURNS}). Last output:\n{interaction.output_text}&quot;)
+
+    browser.close()</pre>
+                </div>
+            </div>
+            <p style="margin: 20px 0 40px 0; color: #444; line-height: 1.6; font-size: 1.1em;">
+                Drive a real Chromium browser with Playwright by pairing screenshots with the built-in computer_use tool and a bounded action loop.
+            </p>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;"></div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">import base64
+import json
+
+from google import genai
+from playwright.sync_api import Page, sync_playwright
+
+VIEWPORT_WIDTH = 1440
+VIEWPORT_HEIGHT = 900
+MAX_TURNS = 5</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Computer Use works on the default v1 Interactions endpoint.<br>gemini-4-neon requires a paid tier; swap in &quot;gemini-helium&quot; on the free tier.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">client = genai.Client()
+MODEL = &quot;gemini-4-neon&quot;</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Declare the built-in browser computer_use tool with prompt injection detection enabled.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">tools = [
+    {
+        &quot;type&quot;: &quot;computer_use&quot;,
+        &quot;environment&quot;: &quot;browser&quot;,
+        &quot;enable_prompt_injection_detection&quot;: True,
+    }
+]
+
+
+def denormalize(x: int, y: int) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;Convert normalized 0-999 coordinates into viewport pixels.&quot;&quot;&quot;
+    return int(x / 1000 * VIEWPORT_WIDTH), int(y / 1000 * VIEWPORT_HEIGHT)
+
+
+def execute_browser_action(page: Page, name: str, args: dict[str, object]) -&gt; None:
+    &quot;&quot;&quot;Execute a single Computer Use function_call against the Playwright page.&quot;&quot;&quot;
+    if name == &quot;navigate&quot;:
+        page.goto(str(args[&quot;url&quot;]), wait_until=&quot;domcontentloaded&quot;)
+    elif name == &quot;click&quot;:
+        px, py = denormalize(int(args[&quot;x&quot;]), int(args[&quot;y&quot;]))
+        page.mouse.click(px, py)
+    elif name == &quot;type&quot;:
+        if &quot;x&quot; in args and &quot;y&quot; in args:
+            px, py = denormalize(int(args[&quot;x&quot;]), int(args[&quot;y&quot;]))
+            page.mouse.click(px, py)
+        page.keyboard.type(str(args.get(&quot;text&quot;, &quot;&quot;)))
+        if args.get(&quot;press_enter&quot;):
+            page.keyboard.press(&quot;Enter&quot;)
+    elif name == &quot;scroll&quot;:
+        if &quot;x&quot; in args and &quot;y&quot; in args:
+            px, py = denormalize(int(args[&quot;x&quot;]), int(args[&quot;y&quot;]))
+            page.mouse.move(px, py)
+        mag = int(args.get(&quot;magnitude_in_pixels&quot;, 400))
+        direction = str(args.get(&quot;direction&quot;, &quot;down&quot;))
+        dx = -mag if direction == &quot;left&quot; else mag if direction == &quot;right&quot; else 0
+        dy = -mag if direction == &quot;up&quot; else mag if direction == &quot;down&quot; else 0
+        page.mouse.wheel(dx, dy)
+    elif name == &quot;go_back&quot;:
+        page.go_back(wait_until=&quot;domcontentloaded&quot;)
+    elif name == &quot;wait&quot;:
+        seconds = float(args.get(&quot;seconds&quot;, 1))
+        page.wait_for_timeout(int(seconds * 1000))
+
+
+def capture_screenshot_b64(page: Page) -&gt; str:
+    &quot;&quot;&quot;Return the current page screenshot as a base64-encoded PNG string.&quot;&quot;&quot;
+    return base64.b64encode(page.screenshot(type=&quot;png&quot;)).decode(&quot;ascii&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Launch a headless Chromium browser and run a bounded agent loop.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    page = browser.new_page(viewport={&quot;width&quot;: VIEWPORT_WIDTH, &quot;height&quot;: VIEWPORT_HEIGHT})
+    page.goto(&quot;https://example.com&quot;, wait_until=&quot;domcontentloaded&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Send the initial screenshot alongside the user&#x27;s goal.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">    interaction = client.interactions.create(
+        model=MODEL,
+        tools=tools,
+        input=[
+            {
+                &quot;type&quot;: &quot;text&quot;,
+                &quot;text&quot;: &quot;Open the &#x27;More information...&#x27; link on this page and summarize the destination.&quot;,
+            },
+            {
+                &quot;type&quot;: &quot;image&quot;,
+                &quot;data&quot;: capture_screenshot_b64(page),
+                &quot;mime_type&quot;: &quot;image/png&quot;,
+            },
+        ],
+    )
+
+    for turn in range(1, MAX_TURNS + 1):</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Computer Use actions arrive as standard function_call steps.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">        function_calls = [
+            step for step in (interaction.steps or []) if step.type == &quot;function_call&quot;
+        ]
+        if not function_calls:
+            print(f&quot;\nFinal answer (turn {turn}):\n{interaction.output_text}&quot;)
+            break
+
+        tool_results = []
+        for step in function_calls:
+            args = step.arguments or {}
+            intent = args.get(&quot;intent&quot;, &quot;&quot;)
+            print(f&quot;Turn {turn} action: {step.name}({args}) {f&#x27;- {intent}&#x27; if intent else &#x27;&#x27;}&quot;)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Handle safety confirmations before executing sensitive browser actions.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">            extra: dict[str, object] = {}
+            safety = args.get(&quot;safety_decision&quot;)
+            if isinstance(safety, dict) and safety.get(&quot;decision&quot;) == &quot;require_confirmation&quot;:
+                explanation = safety.get(&quot;explanation&quot;, &quot;Sensitive action requested.&quot;)
+                confirm = input(f&quot;Safety check: {explanation}\nAllow action? [y/N]: &quot;).strip().lower()
+                if confirm != &quot;y&quot;:
+                    extra[&quot;error&quot;] = &quot;Action denied by user.&quot;
+                    tool_results.append(
+                        {
+                            &quot;type&quot;: &quot;function_result&quot;,
+                            &quot;name&quot;: step.name,
+                            &quot;call_id&quot;: step.id,
+                            &quot;result&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: json.dumps({&quot;url&quot;: page.url, **extra})}],
+                        }
+                    )
+                    continue
+                extra[&quot;safety_acknowledgement&quot;] = True
+
+            execute_browser_action(page, step.name, args)
+            page.wait_for_timeout(500)</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Return the updated URL and fresh screenshot as a function_result.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">            tool_results.append(
+                {
+                    &quot;type&quot;: &quot;function_result&quot;,
+                    &quot;name&quot;: step.name,
+                    &quot;call_id&quot;: step.id,
+                    &quot;result&quot;: [
+                        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: json.dumps({&quot;url&quot;: page.url, **extra})},
+                        {
+                            &quot;type&quot;: &quot;image&quot;,
+                            &quot;data&quot;: capture_screenshot_b64(page),
+                            &quot;mime_type&quot;: &quot;image/png&quot;,
+                        },
+                    ],
+                }
+            )</code></pre>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="docs">
+                    <div style="font-size: 0.9em; color: #555;">Pass previous_interaction_id and re-pass tools on every follow-up turn.</div>
+                </div>
+                <div class="code">
+                    <pre><code class="language-python">        interaction = client.interactions.create(
+            model=MODEL,
+            previous_interaction_id=interaction.id,
+            tools=tools,
+            input=tool_results,
+        )
+    else:
+        print(f&quot;\nReached max turns ({MAX_TURNS}). Last output:\n{interaction.output_text}&quot;)
+
+    browser.close()</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h2>Running the Example</h2>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Google GenAI SDK and Playwright
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv pip install google-genai playwright</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Install the Chromium browser binary for Playwright
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run playwright install chromium</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Set your API key
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">export GEMINI_API_KEY=&quot;your-api-key&quot;</span></span></code></pre>
+                </div>
+            </div>
+            <div class="row">
+                <div class="docs" style="font-size: 0.9em; color: #555;">
+                    Run the example
+                </div>
+                <div class="code">
+                    <div class="buttons">
+                        <button type="button" class="copy-btn" aria-label="Copy command" title="Copy command" onclick="copyCommand(this)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 1H4C2.9 1 2 1.9 2 3V17H4V3H16V1ZM19 5H8C6.9 5 6 5.9 6 7V21C6 22.1 6.9 23 8 23H19C20.1 23 21 22.1 21 21V7C21 5.9 20.1 5 19 5ZM19 21H8V7H19V21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre><code class="language-shell"><span><span class="command-prompt">$ </span><span class="command-text">uv run computer-use.py</span></span>
+Turn 1 action: click({&#x27;x&#x27;: 312, &#x27;y&#x27;: 268, &#x27;intent&#x27;: &quot;Click the &#x27;More information...&#x27; link&quot;}) - Click the &#x27;More information...&#x27; link
+
+Final answer (turn 2):
+The link leads to IANA&#x27;s Example Domains page (https://www.iana.org/help/example-domains), which explains that domains like example.com, example.net, and example.org are reserved under RFC 2606 and RFC 6761 for documentation and testing without requiring prior coordination.</code></pre>
+                </div>
+            </div>
+            <hr>
+            <h4>Further Information</h4>
+            <ul style="font-size: 0.9em;">
+                <li><a href="https://aistudio.google.com/docs/computer-use" target="_blank" rel="noopener noreferrer">Gemini API Docs: Computer Use</a></li>
+            </ul>
+            <div class="navigation">
+                <p class="prev">
+                    <span>← Previous:</span> <a href="../047-managed-agents-antigravity/">Managed Agents &amp; Antigravity Agent</a>
+                </p>
+                <p class="next">
+                    <span>Next:</span> <a href="../025-model-context-windows/">Model context windows</a> →
+                </p>
+            </div>
+        </main>
+        <footer>
+            <p>by <a href="https://linkedin.com/in/strickvl">Alex Strick van Linschoten</a> | <a href="https://mlops.systems">Blog</a> | <a href="https://github.com/strickvl/geminibyexample">Source</a> | <span style="color: #595959; font-size: 0.9em;">Last updated: December 26, 2026</span></p>
+        </footer>
+    </div>
+    <script>
+        function copyCommand(button) {
+            const codeContainer = button.closest('.code');
+            const cmdEl = codeContainer.querySelector('.command-text');
+            const text = cmdEl ? cmdEl.textContent : codeContainer.querySelector('pre').textContent;
+            copyToClipboard(text, button);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const copyAllButton = document.getElementById('copy-all-python');
+            if (copyAllButton) {
+                copyAllButton.addEventListener('click', function() {
+                    const allCodeElement = document.getElementById('all-python-code');
+                    copyToClipboard(allCodeElement.textContent, copyAllButton);
+                });
+            }
+        });
+
+        function copyToClipboard(text, element) {
+            if (!navigator.clipboard) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showTooltip(element, 'Copied!');
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    showTooltip(element, 'Error!');
+                }
+                document.body.removeChild(textArea);
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                showTooltip(element, 'Copied!');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                showTooltip(element, 'Error!');
+            });
+        }
+
+        function showTooltip(element, message) {
+            const parent = element.parentElement;
+            let tooltip = parent.querySelector('.tooltip');
+            if (tooltip) {
+                tooltip.textContent = message;
+            } else {
+                tooltip = document.createElement('span');
+                tooltip.textContent = message;
+                tooltip.className = 'tooltip';
+                if (getComputedStyle(parent).position === 'static') {
+                    parent.style.position = 'relative';
+                }
+                parent.appendChild(tooltip);
+            }
+            setTimeout(() => tooltip.remove(), 1500);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
+                return;
+            }
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                return;
+            }
+
+            if (e.key === 'ArrowRight') {
+                const nextLink = document.querySelector('.next a');
+                if (nextLink) {
+                    window.location.href = nextLink.getAttribute('href');
+                }
+            }
+
+            if (e.key === 'ArrowLeft') {
+                const prevLink = document.querySelector('.prev a');
+                if (prevLink) {
+                    window.location.href = prevLink.getAttribute('href');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

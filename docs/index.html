@@ -212,21 +212,19 @@
         <main>
 
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Gemini is Google's family of multimodal AI models for text, reasoning, code, images, audio, video, and agents. Visit the <a href="https://aistudio.google.com/docs" target="_blank" rel="noopener noreferrer">official Gemini API documentation</a> to learn more.
+                Gemini by Example is a hands-on introduction to the Google Gemini API in Python using annotated example programs, inspired by <a href="https://gobyexample.com" target="_blank" rel="noopener noreferrer">gobyexample.com</a>. Visit the <a href="https://aistudio.google.com/docs" target="_blank" rel="noopener noreferrer">official docs</a> to learn more.
             </p>
             <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Gemini by Example is a hands-on introduction to the Google Gemini API in Python using annotated code examples. Start with the <a href="001-basic-generation/">first example</a>
-                or browse the sections below. This site takes inspiration from <a href="https://gobyexample.com" target="_blank" rel="noopener noreferrer">gobyexample.com</a>. You can use the left and right arrow keys to move between examples.
-            </p>
-            <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                Examples assume Python <code>&gt;=3.11</code>, the latest <a href="https://pypi.org/project/google-genai/" target="_blank" rel="noopener noreferrer"><code>google-genai</code></a> SDK (<code>&gt;=3.12.0</code>), and a <code>GEMINI_API_KEY</code> environment variable. New workflows default to the <strong>Interactions API</strong> (<code>client.interactions.create</code>), with <code>client.models.*</code> used where appropriate.
-            </p>
-            <p style="margin: 20px 0; color: #444; line-height: 1.6;">
-                <strong>Model choices:</strong> Introductory examples use <code>gemini-helium</code> so they work out of the box on both free and paid API keys. Heavier reasoning, tool-use, code-execution, and context-caching examples use <code>gemini-4-neon</code> (paid tier — swap to <code>gemini-helium</code> on a free key), while high-volume demos use <code>gemini-3.5-flash-lite</code>.
+                New to Gemini? Start with <a href="000-api-keys-and-setup/">API keys, setup &amp; model choices</a> or browse the sections below. Use the left and right arrow keys to move between examples.
             </p>
             <div style="margin-top: 20px;">
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Getting Started</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">API key types, environment variable precedence, v1 vs v1beta endpoints, and choosing a model.</p>
+                <div class="example-link">
+                        <a href="000-api-keys-and-setup/">API keys, setup &amp; model choices</a>
+                    </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Text &amp; Reasoning</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Core text generation, streaming, stateful conversations, thinking levels, structured outputs, and long-running background tasks.</p>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Core text generation, streaming, stateful conversations, mid-conversation instructions, thinking levels, structured outputs, and long-running background tasks.</p>
                 <div class="example-link">
                         <a href="001-basic-generation/">Basic text generation</a>
                     </div>
@@ -238,6 +236,9 @@
                     </div>
                 <div class="example-link">
                         <a href="034-multi-turn-conversations/">Multi-turn conversations</a>
+                    </div>
+                <div class="example-link">
+                        <a href="050-mid-conversation-instructions/">Mid-Conversation Instructions &amp; Dynamic Tools</a>
                     </div>
                 <div class="example-link">
                         <a href="017-content-translation/">Content translation</a>
@@ -271,8 +272,8 @@
                 <div class="example-link">
                         <a href="008-image-segmentation/">Image segmentation</a>
                     </div>
-                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Audio &amp; Speech</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Audio understanding, dedicated transcription with diarization, native text-to-speech, and real-time voice with the Live API.</p>
+                <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Audio, Speech &amp; Music</h3>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Audio understanding, dedicated transcription with diarization, native text-to-speech, real-time Live API voice, and Lyria 4 music generation.</p>
                 <div class="example-link">
                         <a href="009-audio-q-a/">Audio Understanding (Q&amp;A &amp; Summarization)</a>
                     </div>
@@ -284,6 +285,9 @@
                     </div>
                 <div class="example-link">
                         <a href="045-live-api-realtime/">Real-time voice and ephemeral tokens (Live API)</a>
+                    </div>
+                <div class="example-link">
+                        <a href="051-music-generation-lyria/">Music generation and stem editing with Lyria 4</a>
                     </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Video</h3>
                 <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Video understanding with Auto/Agentic processing, transcription, YouTube summaries, and Omni 1.2 Flash video generation and editing.</p>
@@ -311,9 +315,12 @@
                         <a href="036-file-search-rag/">Managed RAG with File Search</a>
                     </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Tools, Grounding &amp; Agents</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Function calling, code execution, MCP, Google Search, URL Context, Google Maps, tool combinations, Decisions API, and Deep Research.</p>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Function calling, dynamic tool retrieval, code execution, MCP, Google Search, URL Context, Google Maps, Decisions API, Deep Research, Managed Agents, and Computer Use.</p>
                 <div class="example-link">
                         <a href="021-tool-use-function-calling/">Tool Use &amp; Function Calling</a>
+                    </div>
+                <div class="example-link">
+                        <a href="049-tool-retrieval/">Dynamic Tool Retrieval</a>
                     </div>
                 <div class="example-link">
                         <a href="022-code-execution/">Code Execution &amp; Agentic Vision</a>
@@ -339,6 +346,12 @@
                 <div class="example-link">
                         <a href="041-deep-research-agent/">Deep Research Agent</a>
                     </div>
+                <div class="example-link">
+                        <a href="047-managed-agents-antigravity/">Managed Agents &amp; Antigravity Agent</a>
+                    </div>
+                <div class="example-link">
+                        <a href="048-computer-use/">Computer Use Agent</a>
+                    </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Tokens, Models &amp; Caching</h3>
                 <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Inspecting model limits, counting text and multimodal tokens, and Gemini 4 implicit context caching.</p>
                 <div class="example-link">
@@ -351,7 +364,7 @@
                         <a href="028-context-caching/">Context caching</a>
                     </div>
                 <h3 style="margin-top: 25px; margin-bottom: 10px; color: #333; font-size: 1.3em;">Production &amp; Ecosystem</h3>
-                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Retries and error handling, async requests, Batch API and Flex/Priority tiers, multimodal embeddings, safety settings, and LiteLLM.</p>
+                <p style="margin: 0 0 10px 0; color: #555; font-size: 0.9em;">Retries and error handling, async requests, Batch API and Flex/Priority tiers, webhooks, multimodal embeddings, safety settings, OpenAI compatibility, and LiteLLM.</p>
                 <div class="example-link">
                         <a href="029-rate-limits-retries/">Rate limits and retries</a>
                     </div>
@@ -362,10 +375,16 @@
                         <a href="046-batch-and-service-tiers/">Batch API &amp; Service Tiers (Flex / Priority)</a>
                     </div>
                 <div class="example-link">
+                        <a href="052-webhooks/">Event-driven webhooks</a>
+                    </div>
+                <div class="example-link">
                         <a href="031-embeddings/">Multimodal and text embeddings</a>
                     </div>
                 <div class="example-link">
                         <a href="032-safety-filters/">Safety settings and filters</a>
+                    </div>
+                <div class="example-link">
+                        <a href="053-openai-compatibility/">OpenAI SDK compatibility</a>
                     </div>
                 <div class="example-link">
                         <a href="033-litellm/">Using Gemini with LiteLLM</a>
