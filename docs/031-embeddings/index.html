@@ -242,10 +242,11 @@ documents = [
     &quot;title: Cat nutrition | text: Balanced wet and dry food for healthy felines.&quot;,
 ]
 
-# Batch multiple texts in a single embed_content request.
+# Wrap each document in its own types.Content so gemini-embedding-2 returns one vector
+# per document (passing a flat list of strings aggregates them into a single embedding).
 text_result = client.models.embed_content(
     model=model,
-    contents=documents,
+    contents=[types.Content(parts=[types.Part.from_text(text=doc)]) for doc in documents],
     config=types.EmbedContentConfig(output_dimensionality=768),
 )
 
@@ -314,12 +315,12 @@ model = &quot;gemini-embedding-2&quot;</code></pre>
             <hr>
             <div class="row">
                 <div class="docs">
-                    <div style="font-size: 0.9em; color: #555;">Batch multiple texts in a single embed_content request.</div>
+                    <div style="font-size: 0.9em; color: #555;">Wrap each document in its own types.Content so gemini-embedding-2 returns one vector<br>per document (passing a flat list of strings aggregates them into a single embedding).</div>
                 </div>
                 <div class="code">
                     <pre><code class="language-python">text_result = client.models.embed_content(
     model=model,
-    contents=documents,
+    contents=[types.Content(parts=[types.Part.from_text(text=doc)]) for doc in documents],
     config=types.EmbedContentConfig(output_dimensionality=768),
 )
 

@@ -2977,10 +2977,11 @@ documents = [
     "title: Cat nutrition | text: Balanced wet and dry food for healthy felines.",
 ]
 
-# Batch multiple texts in a single embed_content request.
+# Wrap each document in its own types.Content so gemini-embedding-2 returns one vector
+# per document (passing a flat list of strings aggregates them into a single embedding).
 text_result = client.models.embed_content(
     model=model,
-    contents=documents,
+    contents=[types.Content(parts=[types.Part.from_text(text=doc)]) for doc in documents],
     config=types.EmbedContentConfig(output_dimensionality=768),
 )
 
